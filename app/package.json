@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Records Desk: public-records request handling on Jira Service Management",
   "scripts": {
-    "test": "node --test test/"
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "@forge/api": "8.6.1",
