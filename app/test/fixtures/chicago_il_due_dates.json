@@ -1,0 +1,1006 @@
+{
+"source": "City of Chicago FOIA Request Logs (data.cityofchicago.org), received/due dates only",
+"rule": "5 business days after receipt, 5 ILCS 140/3(d)",
+"cases": [
+{
+"received": "2011-02-05",
+"due": "2011-02-14",
+"dataset": "c323-fb2i"
+},
+{
+"received": "2011-06-30",
+"due": "2011-07-08",
+"dataset": "7avf-ek45"
+},
+{
+"received": "2011-07-01",
+"due": "2011-07-11",
+"dataset": "b989-387c"
+},
+{
+"received": "2011-08-28",
+"due": "2011-09-02",
+"dataset": "b989-387c"
+},
+{
+"received": "2011-09-27",
+"due": "2011-10-04",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2011-12-22",
+"due": "2011-12-30",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2011-12-28",
+"due": "2012-01-05",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2011-12-30",
+"due": "2012-01-09",
+"dataset": "fhb6-wwuu"
+},
+{
+"received": "2012-04-09",
+"due": "2012-04-16",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2012-06-28",
+"due": "2012-07-06",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2012-09-02",
+"due": "2012-09-10",
+"dataset": "b989-387c"
+},
+{
+"received": "2012-09-05",
+"due": "2012-09-12",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2012-09-14",
+"due": "2012-09-21",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2012-09-28",
+"due": "2012-10-05",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2012-10-02",
+"due": "2012-10-10",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2012-11-05",
+"due": "2012-11-13",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2012-12-24",
+"due": "2013-01-02",
+"dataset": "7zkx-3pp7"
+},
+{
+"received": "2013-02-11",
+"due": "2013-02-20",
+"dataset": "7avf-ek45"
+},
+{
+"received": "2013-04-08",
+"due": "2013-04-15",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2013-05-05",
+"due": "2013-05-10",
+"dataset": "4nng-j9hd"
+},
+{
+"received": "2013-05-23",
+"due": "2013-05-31",
+"dataset": "7avf-ek45"
+},
+{
+"received": "2013-06-30",
+"due": "2013-07-08",
+"dataset": "b989-387c"
+},
+{
+"received": "2013-07-08",
+"due": "2013-07-15",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2013-08-26",
+"due": "2013-09-03",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2013-08-27",
+"due": "2013-09-04",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2013-10-12",
+"due": "2013-10-21",
+"dataset": "b989-387c"
+},
+{
+"received": "2013-11-08",
+"due": "2013-11-18",
+"dataset": "7avf-ek45"
+},
+{
+"received": "2013-11-25",
+"due": "2013-12-03",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2013-11-26",
+"due": "2013-12-04",
+"dataset": "7avf-ek45"
+},
+{
+"received": "2013-12-27",
+"due": "2014-01-06",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2014-02-01",
+"due": "2014-02-07",
+"dataset": "srzw-dcvg"
+},
+{
+"received": "2014-02-12",
+"due": "2014-02-20",
+"dataset": "srzw-dcvg"
+},
+{
+"received": "2014-06-03",
+"due": "2014-06-10",
+"dataset": "52q7-yupi"
+},
+{
+"received": "2014-07-03",
+"due": "2014-07-11",
+"dataset": "4nng-j9hd"
+},
+{
+"received": "2014-10-07",
+"due": "2014-10-15",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2014-10-28",
+"due": "2014-11-04",
+"dataset": "7avf-ek45"
+},
+{
+"received": "2014-11-04",
+"due": "2014-11-12",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2014-11-22",
+"due": "2014-12-01",
+"dataset": "4nng-j9hd"
+},
+{
+"received": "2014-12-26",
+"due": "2015-01-05",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2015-02-23",
+"due": "2015-03-03",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2015-02-25",
+"due": "2015-03-05",
+"dataset": "4nkr-n688"
+},
+{
+"received": "2015-04-14",
+"due": "2015-04-21",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2015-06-08",
+"due": "2015-06-15",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2015-09-18",
+"due": "2015-09-25",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2015-10-09",
+"due": "2015-10-19",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2015-11-25",
+"due": "2015-12-03",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2015-12-18",
+"due": "2015-12-28",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2015-12-27",
+"due": "2016-01-04",
+"dataset": "b989-387c"
+},
+{
+"received": "2016-02-08",
+"due": "2016-02-17",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2016-03-01",
+"due": "2016-03-09",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2016-03-08",
+"due": "2016-03-15",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2016-03-09",
+"due": "2016-03-16",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2016-04-19",
+"due": "2016-04-26",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2016-07-27",
+"due": "2016-08-03",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2016-08-31",
+"due": "2016-09-08",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2016-09-03",
+"due": "2016-09-12",
+"dataset": "b989-387c"
+},
+{
+"received": "2016-10-05",
+"due": "2016-10-13",
+"dataset": "7avf-ek45"
+},
+{
+"received": "2016-10-14",
+"due": "2016-10-21",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2016-11-10",
+"due": "2016-11-18",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2016-11-17",
+"due": "2016-11-25",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2016-11-18",
+"due": "2016-11-28",
+"dataset": "7avf-ek45"
+},
+{
+"received": "2016-11-21",
+"due": "2016-11-29",
+"dataset": "4nng-j9hd"
+},
+{
+"received": "2016-12-31",
+"due": "2017-01-09",
+"dataset": "b989-387c"
+},
+{
+"received": "2017-02-10",
+"due": "2017-02-21",
+"dataset": "7avf-ek45"
+},
+{
+"received": "2017-02-16",
+"due": "2017-02-24",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2017-06-02",
+"due": "2017-06-09",
+"dataset": "7zkx-3pp7"
+},
+{
+"received": "2017-09-01",
+"due": "2017-09-11",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2017-10-09",
+"due": "2017-10-16",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2017-11-07",
+"due": "2017-11-15",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2017-11-09",
+"due": "2017-11-17",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2017-11-16",
+"due": "2017-11-24",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2018-01-11",
+"due": "2018-01-19",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2018-02-09",
+"due": "2018-02-20",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2018-02-13",
+"due": "2018-02-21",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2018-02-16",
+"due": "2018-02-26",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2018-02-22",
+"due": "2018-03-01",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2018-02-28",
+"due": "2018-03-08",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2018-03-15",
+"due": "2018-03-22",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2018-05-23",
+"due": "2018-05-31",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2018-06-29",
+"due": "2018-07-09",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2018-08-17",
+"due": "2018-08-24",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2018-08-28",
+"due": "2018-09-05",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2018-10-03",
+"due": "2018-10-11",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2018-11-05",
+"due": "2018-11-13",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2018-11-06",
+"due": "2018-11-14",
+"dataset": "72qm-3bwf"
+},
+{
+"received": "2018-11-07",
+"due": "2018-11-15",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2018-11-16",
+"due": "2018-11-26",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2018-11-20",
+"due": "2018-11-28",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2018-11-21",
+"due": "2018-11-29",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2018-12-18",
+"due": "2018-12-26",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2018-12-19",
+"due": "2018-12-27",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2018-12-20",
+"due": "2018-12-28",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2018-12-26",
+"due": "2019-01-03",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2019-02-06",
+"due": "2019-02-14",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2019-02-11",
+"due": "2019-02-20",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2019-02-28",
+"due": "2019-03-08",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2019-05-10",
+"due": "2019-05-17",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2019-05-20",
+"due": "2019-05-28",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2019-05-22",
+"due": "2019-05-30",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2019-08-29",
+"due": "2019-09-06",
+"dataset": "52q7-yupi"
+},
+{
+"received": "2019-10-03",
+"due": "2019-10-10",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2019-10-11",
+"due": "2019-10-21",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2019-12-28",
+"due": "2020-01-06",
+"dataset": "8pxc-mzcv"
+},
+{
+"received": "2020-01-02",
+"due": "2020-01-09",
+"dataset": "44bx-ncpi"
+},
+{
+"received": "2020-02-07",
+"due": "2020-02-18",
+"dataset": "72qm-3bwf"
+},
+{
+"received": "2020-03-12",
+"due": "2020-03-19",
+"dataset": "52q7-yupi"
+},
+{
+"received": "2020-09-03",
+"due": "2020-09-11",
+"dataset": "7avf-ek45"
+},
+{
+"received": "2020-10-06",
+"due": "2020-10-14",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2020-10-07",
+"due": "2020-10-15",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2020-10-08",
+"due": "2020-10-16",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2020-11-06",
+"due": "2020-11-16",
+"dataset": "7avf-ek45"
+},
+{
+"received": "2020-12-03",
+"due": "2020-12-10",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2021-02-08",
+"due": "2021-02-17",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2021-02-22",
+"due": "2021-03-02",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2021-03-26",
+"due": "2021-04-02",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2021-04-08",
+"due": "2021-04-15",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2021-05-24",
+"due": "2021-06-01",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2021-06-29",
+"due": "2021-07-07",
+"dataset": "52q7-yupi"
+},
+{
+"received": "2021-08-17",
+"due": "2021-08-24",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2021-09-09",
+"due": "2021-09-16",
+"dataset": "72qm-3bwf"
+},
+{
+"received": "2021-10-07",
+"due": "2021-10-15",
+"dataset": "72qm-3bwf"
+},
+{
+"received": "2021-11-19",
+"due": "2021-11-29",
+"dataset": "72qm-3bwf"
+},
+{
+"received": "2021-11-21",
+"due": "2021-11-29",
+"dataset": "wjkc-agnm"
+},
+{
+"received": "2021-11-24",
+"due": "2021-12-02",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2022-02-08",
+"due": "2022-02-16",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2022-02-09",
+"due": "2022-02-17",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2022-02-15",
+"due": "2022-02-23",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2022-03-28",
+"due": "2022-04-04",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2022-05-10",
+"due": "2022-05-17",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2022-05-23",
+"due": "2022-05-31",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2022-06-13",
+"due": "2022-06-21",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2022-06-14",
+"due": "2022-06-22",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2022-06-16",
+"due": "2022-06-24",
+"dataset": "72qm-3bwf"
+},
+{
+"received": "2022-09-28",
+"due": "2022-10-05",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2022-10-04",
+"due": "2022-10-12",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2022-12-19",
+"due": "2022-12-27",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2022-12-28",
+"due": "2023-01-05",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2022-12-30",
+"due": "2023-01-09",
+"dataset": "7avf-ek45"
+},
+{
+"received": "2023-02-15",
+"due": "2023-02-23",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2023-02-16",
+"due": "2023-02-24",
+"dataset": "72qm-3bwf"
+},
+{
+"received": "2023-03-15",
+"due": "2023-03-22",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2023-06-13",
+"due": "2023-06-21",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2023-07-24",
+"due": "2023-07-31",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2023-08-28",
+"due": "2023-09-05",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2023-10-04",
+"due": "2023-10-12",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2023-10-06",
+"due": "2023-10-16",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2024-01-11",
+"due": "2024-01-19",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2024-02-13",
+"due": "2024-02-21",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2024-04-05",
+"due": "2024-04-12",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2024-04-08",
+"due": "2024-04-15",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2024-06-13",
+"due": "2024-06-21",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2024-06-18",
+"due": "2024-06-26",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2024-06-27",
+"due": "2024-07-05",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2024-06-29",
+"due": "2024-07-08",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2024-07-01",
+"due": "2024-07-09",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2024-07-03",
+"due": "2024-07-11",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2024-08-27",
+"due": "2024-09-04",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2024-08-31",
+"due": "2024-09-09",
+"dataset": "wjkc-agnm"
+},
+{
+"received": "2024-10-10",
+"due": "2024-10-18",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2024-10-15",
+"due": "2024-10-22",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2024-10-29",
+"due": "2024-11-05",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2024-11-04",
+"due": "2024-11-12",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2024-11-07",
+"due": "2024-11-15",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2024-11-09",
+"due": "2024-11-18",
+"dataset": "wjkc-agnm"
+},
+{
+"received": "2024-11-22",
+"due": "2024-12-02",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2024-11-24",
+"due": "2024-12-02",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2024-11-27",
+"due": "2024-12-05",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2024-12-28",
+"due": "2025-01-06",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2024-12-31",
+"due": "2025-01-08",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2025-01-14",
+"due": "2025-01-22",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2025-01-16",
+"due": "2025-01-24",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2025-02-05",
+"due": "2025-02-13",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2025-02-10",
+"due": "2025-02-19",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2025-02-13",
+"due": "2025-02-21",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2025-02-14",
+"due": "2025-02-24",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2025-06-17",
+"due": "2025-06-25",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2025-08-26",
+"due": "2025-09-03",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2025-08-31",
+"due": "2025-09-08",
+"dataset": "ngnv-dvxx"
+},
+{
+"received": "2025-11-10",
+"due": "2025-11-18",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2026-01-02",
+"due": "2026-01-09",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2026-01-12",
+"due": "2026-01-20",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2026-02-05",
+"due": "2026-02-13",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2026-02-11",
+"due": "2026-02-20",
+"dataset": "72qm-3bwf"
+},
+{
+"received": "2026-02-12",
+"due": "2026-02-20",
+"dataset": "ybhx-inqb"
+},
+{
+"received": "2026-02-23",
+"due": "2026-03-03",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2026-02-25",
+"due": "2026-03-05",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2026-03-23",
+"due": "2026-03-30",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2026-04-22",
+"due": "2026-04-29",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2026-04-29",
+"due": "2026-05-06",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2026-05-18",
+"due": "2026-05-26",
+"dataset": "5ztz-espx"
+},
+{
+"received": "2026-06-15",
+"due": "2026-06-23",
+"dataset": "7avf-ek45"
+},
+{
+"received": "2026-06-20",
+"due": "2026-06-26",
+"dataset": "ybhx-inqb"
+},
+{
+"received": "2026-07-01",
+"due": "2026-07-09",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2026-07-02",
+"due": "2026-07-10",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2026-08-31",
+"due": "2026-09-08",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2026-09-22",
+"due": "2026-09-29",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2026-11-06",
+"due": "2026-11-16",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2026-11-19",
+"due": "2026-11-27",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2026-11-25",
+"due": "2026-12-03",
+"dataset": "4h87-zdcp"
+},
+{
+"received": "2026-12-10",
+"due": "2026-12-17",
+"dataset": "7avf-ek45"
+}
+]
+}
