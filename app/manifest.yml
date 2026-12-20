@@ -1,0 +1,18 @@
+app:
+  id: ari:cloud:ecosystem::app/d6488451-8ff1-424f-8813-72b963453509
+  runtime:
+    name: nodejs24.x
+modules:
+  webtrigger:
+    - key: spike-llm
+      function: spikeLlm
+  llm:
+    - key: records-llm
+      model:
+        - claude
+  function:
+    - key: spikeLlm
+      handler: spike.run
+permissions:
+  scopes:
+    - read:jira-work
