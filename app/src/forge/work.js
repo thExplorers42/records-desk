@@ -94,6 +94,8 @@ async function mutate(issueKey, fn) {
   const result = await fn({ issue, settings, state });
   const saved = await saveState(issueKey, state);
   const v = await view(issue, saved, settings);
+  // A change that queued a fresh preparation (turning a request back on) shows "updating…" until the job is done.
+  v.preparing = Boolean(await kvs.get(`preparing:${issueKey}`));
   return result ? { ...v, message: result.message || null } : v;
 }
 

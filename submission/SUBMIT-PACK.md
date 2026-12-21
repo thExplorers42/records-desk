@@ -173,7 +173,7 @@ and Rovo:
 - Jira and JSM APIs set the Due date, post replies and internal notes, link requests ("Shares records") and create
   search tasks; Confluence APIs write the reading-room pages.
 
-It stores nothing outside Atlassian and makes no outside calls. Production 3.7.0 is eligible for Runs on Atlassian.
+It stores nothing outside Atlassian and makes no outside calls. Production 3.8.0 is eligible for Runs on Atlassian.
 Built during the submission period: the first commit is from 20 Dec 2026.
 
 ## Testing
@@ -240,7 +240,7 @@ UI Kit (`@forge/react`). Optional: `claude-code` (named in the AI disclosure).
 4. Paste the link into README.md ("Install link for judges"), submission/JUDGE-INSTALL.md ("Installation link:")
    and Devpost (Try it out, and "Install for judges" in the story). Commit, and push if the repo is already public.
 
-Production **3.7.0** is the version the link installs, and the one the demo site runs.
+Production **3.8.0** is the version the link installs, and the one the demo site runs.
 
 ---
 
@@ -396,8 +396,8 @@ Gallery order on Devpost: 1 to 5, then the user flow, then the architecture.
 | Rovo: three questions, three actions; "There are 12 requests due within the next 5 business days. One request is currently overdue…" | `submission/proof/rovo-agent-production-2026-12-21.txt` (lines 1, 13) |
 | Today page: 12 due within 5 business days, 1 overdue | `submission/gallery/5-rovo-and-today.png` (12:21 UTC, before the portal request arrived; its README: "12 due then, 13 after") |
 | MCP: five tools under their production names, each answered in 0.3 to 1.3 s | `mcp-tools-production-2026-12-21.txt` (lines 28–33: 1190, 340, 304, 940, 358, 1305 ms) |
-| 72 of 72 unit tests pass; `forge lint` "No issues found" | `submission/proof/tests-and-lint.txt` (lines 76–86) |
-| Production 3.7.0 eligible for Runs on Atlassian | `submission/proof/forge-production-deploy.txt` (line 6) |
+| 72 of 72 unit tests pass; `forge lint` "No issues found" | `submission/proof/tests-and-lint.txt` (lines 74–85) |
+| Production 3.8.0 eligible for Runs on Atlassian | `submission/proof/forge-production-deploy.txt` (line 6) |
 | 363,559 requests; 11.4% have a near-copy within 30 days; in 46% of near-copy pairs a number differs | `DATA.md` (lines 22, 29, 31); `DEMO-NUMBERS.md` (line 141) |
 | Deadline engine matches 74.2% of 473,433 logged due dates (received → due pairs; 363,559 is the de-duplicated request count); 200 real date pairs in the tests | `DATA.md` (lines 38–40); `DEMO-NUMBERS.md` (line 142) |
 | "Covers July 1, 2014 to the present" (partly published) | The City's description "from July 1, 2014 until present" in `app/src/sample/reading-room.js` (line 62), read by `app/src/core/coverage.js`; the item dialog's line "It covers July 1, 2014 to the present…" (`REVIEW-FINAL.md` line 51, `README.md` line 69) |

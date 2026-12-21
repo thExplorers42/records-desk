@@ -38,7 +38,7 @@ submission/proof/production-walkthrough-2026-12-21.txt).
   Edit → turn sharing on and answer the privacy and security questions (Records Desk stores data only in Atlassian:
   Forge storage and Jira issue properties; no external calls; production is eligible for Runs on Atlassian) →
   Save → choose the **production** environment and Jira (Confluence is added with it) → copy the installation link
-  into README.md, submission/JUDGE-INSTALL.md and the Devpost form. Production **3.7.0** is deployed for this, and it
+  into README.md, submission/JUDGE-INSTALL.md and the Devpost form. Production **3.8.0** is deployed for this, and it
   is the install the demo site runs (D47); it is eligible for Runs on Atlassian.
 - Devpost submission, team names (README "Team", Devpost), and the YouTube upload of the film need the user's
   accounts.

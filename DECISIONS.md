@@ -232,3 +232,11 @@ five tools under their production names; both are in submission/proof/. Image 1 
 sessions" box; image 4 still shows it, because the panel's buttons sit level with it and a crop above it would cut the
 item. The Today table wraps request keys and dates when Rovo chat is open beside it. It stays legible, so it is left
 as it is.
+
+## D53 (2026-12-21 16:40 UTC): the panel shows what Jira holds straight after an action
+Found while walking production for USAGE-E2E.md (3.7.0): after **Extend** on PRR-154 the panel warned "The Due date
+field says 2026-12-24; the legal due date is 2027-01-04." although Jira already held 2027-01-04 (the view was drawn
+from the issue read before the write), and after **Turn on for this request** the footer kept "Prepared 5 hours ago"
+(the result lacked the `preparing` flag, so the panel did not wait for the new preparation). Fix: syncDueDate puts the
+written date on the issue object it was given; mutate() returns `preparing`. Tests 72/72, forge lint clean, production
+3.8.0 deployed 16:40. Not clicked again on production (the walk was stopped at the user's request at 16:55).

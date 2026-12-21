@@ -129,7 +129,7 @@ Each call took 0.3–1.2 s in the app (`forge logs`).
 |---|---|---|
 | Unit tests (`cd app && npm test`) | 72 of 72 pass | [tests-and-lint.txt](submission/proof/tests-and-lint.txt) |
 | `forge lint` | No issues found | same |
-| Production 3.7.0, `forge eligibility` | Eligible for Runs on Atlassian | [forge-production-deploy.txt](submission/proof/forge-production-deploy.txt) |
+| Production 3.8.0, `forge eligibility` | Eligible for Runs on Atlassian | [forge-production-deploy.txt](submission/proof/forge-production-deploy.txt) |
 
 ## 6. Cited numbers
 

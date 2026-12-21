@@ -1,0 +1,29 @@
+Records Desk: the usage walk for USAGE-E2E.md, production, 21 Dec 2026 (times UTC)
+Read back over REST and with `forge logs -e production`. No names, emails or site host.
+
+16:05  Space settings → Records Desk read (3.7.0): toggle "On: new requests are prepared as they arrive", law Illinois
+       FOIA, office time zone America/Chicago, reading room "City Records Office reading room" with 26 published
+       records, Model help On, "13 of 13 sample requests loaded.", the five JQL lines.
+16:06  PRR-163 How?: Received Mon 21 Dec 2026 → Tue 29 Dec 2026, skips Fri 25 Dec (Christmas Day), 5 ILCS 140/3(d),
+       "Change received date", Handled as "Standard request", "Read Illinois FOIA".
+16:06  PRR-163 item 2 dialog: "Search: gather the records"; partly published "Red Light Camera Violations"; related
+       "Red Light Camera Locations". Reply dialog opened and cancelled (nothing sent).
+16:10  Today: Due soon (13), To send (13), Waiting (0), Shared (1), Asked again (4), Answered (2).
+16:12  Extend on PRR-154 (3.7.0): Send notice 16:12:42; public comment 16:12:43; flag "Extension sent. Due Mon 4 Jan
+       2027."; REST duedate 2027-01-04. Panel at first still warned "The Due date field says 2026-12-24" (fixed in 3.8.0).
+16:13  PRR-152 Stop 16:13:21 ("Records Desk stopped for this request."), Turn on 16:13:31 ("Records Desk is preparing
+       this request again."), prepared again 16:13:35 from the cache. Footer stayed "Prepared 5 hours ago" until
+       reload (fixed in 3.8.0).
+16:29  JQL over REST (project = PRR AND ...): recordsStage = ready 12; recordsStage = waiting 0; recordsOutcome = shared
+       2; recordsOutcome = published 4; recordsDue <= 5d 8; recordsItems >= 5 2.
+16:30  MCP tools/list: get-due-work, find-published, find-similar-requests, explain-deadline, get-request-brief.
+       explain-deadline PRR-154 → due "Mon 4 Jan 2027" (received Thu 17 Dec 2026; 5 business days → Thu 24 Dec 2026
+       [5 ILCS 140/3(d)]; extension noticed Mon 21 Dec 2026, 5 business days more → Mon 4 Jan 2027 [5 ILCS 140/3(e)-(f)]).
+16:40  Production 3.8.0 deployed (see forge-production-deploy.txt).
+16:45  Portal request with PRR-156's text → PRR-164, created 16:45:05, prepared 16:45:10 from the cache (no model
+       call): due 2026-12-29, 1 item, outcome clarify 1, question drafted, internal note "Records Desk prepared this
+       request. … Nothing has been sent to the requester."
+16:47  A requester comment on PRR-164 at 16:47:17 recorded as a reply at 16:47:20 ({"recorded":true,"updated":[]}),
+       internal note "The requester replied on Mon 21 Dec 2026.", no model call.
+16:57  PRR-164 deleted over REST. The walk was stopped here (shared browser handed back): sending the question, the
+       answer read into the item, the two Rovo prompts and a demo reset were not run.

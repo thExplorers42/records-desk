@@ -84,6 +84,9 @@ export async function syncDueDate(issue, state, previous) {
   if (r.ok) {
     effects.dueWritten = due;
     delete effects.dueError;
+    // The panel is drawn from this same issue object straight after an extension, a received-date or track change:
+    // it must show what Jira now holds, not warn that the field still has the old date.
+    if (issue.fields) issue.fields.duedate = due;
   } else {
     effects.dueError = 'The Due date field could not be set. Add Due date to the request screens.';
     console.warn('records-desk: due date', issue.key, r.error);

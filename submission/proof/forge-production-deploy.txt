@@ -1,14 +1,16 @@
-# Production deploys on 21 Dec 2026 (UTC). Latest first. Read back at 12:58 with `forge deploy list -e production`
+# Production deploys on 21 Dec 2026 (UTC). Latest first. Read back at 16:40 with `forge deploy list -e production`
 # (contributor column left out; the version numbers are from each deploy's output), `forge eligibility -e production`
 # and `forge install list` (site name left out).
 #
 # forge eligibility -e production:
-ℹ The version of your app [3.7.0] that's deployed to [production] is eligible for the Runs on Atlassian program.
+ℹ The version of your app [3.8.0] that's deployed to [production] is eligible for the Runs on Atlassian program.
 #
 # forge install list:
 # 8d0ff045-631b-43a7-95ee-d591cc7a4c4e │ production │ Site │ <demo site>: Jira (required), <demo site>: Confluence │ 3 │ Up-to-date
 #
 # forge deploy list -e production (every deploy: major version 3, status Success):
+#   2026-12-21T16:40:09Z  3.8.0  the panel shows the Due date Jira now holds right after an extension, and "updating…"
+#                                after Turn on (DECISIONS.md D53, found while writing USAGE-E2E.md)
 #   2026-12-21T12:47:19Z  3.7.0  no Extend button once the due date has passed (DECISIONS.md D51)
 #   2026-12-21T12:41:58Z  3.6.0  an overdue request no longer says "by the due date" (D51)
 #   2026-12-21T11:51:08Z  3.5.0  panel footer wording; steps 3 to 11 of production-walkthrough-2026-12-21.txt ran on it
@@ -17,6 +19,22 @@
 #   2026-12-21T11:14:06Z  3.2.0  installed on the demo site at about 11:20, after the development install was removed
 #   2026-12-21T07:45:14Z  3.1.0  (output below)
 #   2026-12-21T07:00:48Z  3.0.0  (output below)
+#
+# scripts/deploy.sh production, 2026-12-21 16:40 UTC (Forge CLI 16.2.0): production 3.8.0
+Running forge lint...
+No issues found.
+Deploying Records Desk to production...
+ℹ Packaging app files
+ℹ Uploading app
+ℹ Validating manifest
+ℹ Deploying to environment
+✔ Deployed
+Deployed Records Desk to the production environment.
+ℹ The version of your app [3.8.0] that was just deployed to [production] is eligible for the Runs on Atlassian program.
+To know more about Runs on Atlassian, go to https://go.atlassian.com/runs-on-atlassian.
+Checking eligibility...
+✔ Checking eligibility...
+ℹ The version of your app [3.8.0] that's deployed to [production] is eligible for the Runs on Atlassian program.
 #
 # scripts/deploy.sh production, 2026-12-21 07:44 UTC (Forge CLI 16.2.0): production 3.1.0
 # The latest code (DECISIONS.md D42 tool messages and caller logging, D43 linked files). No new scopes, so no approval.

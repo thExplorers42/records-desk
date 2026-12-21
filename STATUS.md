@@ -1,5 +1,11 @@
 # STATUS: records-requests ("Records Desk")
 
+**DONE (2026-12-21 16:58 UTC): USAGE-E2E.md written** from the production walks (3.7.0, then 3.8.0 from 16:40); steps
+not walked by hand are marked "not verified" in it. Demo site after the walk: PRR-154 carries the walk's extension (due
+Mon 4 Jan 2027), PRR-152 was stopped and turned on again (on), the walk's portal request PRR-164 was deleted over REST.
+**Left for the coordinator:** `scripts/demo-reset.sh PRR` when the shared browser is free (needs the lock; not run,
+the user asked to finish by 17:05). Browser lock: none held by this thread.
+
 **Phase:** done (DONE.md). The final review's fixes (REVIEW-FINAL.md) are in, production 3.7.0 replaced the
 development install on the demo site, and the judge steps were walked by hand on it. Left: the install link, the film
 and the second-site install (the coordinator's, COORDINATION.md), and the Devpost form (a person). Deadline:

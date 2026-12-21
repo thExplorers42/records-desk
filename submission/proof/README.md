@@ -10,7 +10,7 @@ request keys, timings, counts and Forge invocation ids only.
 | [production-walkthrough-2026-12-21.txt](production-walkthrough-2026-12-21.txt) | The judge steps walked by hand on the production install (3.2.0 to 3.7.0) in a signed-in browser. It covers one-click setup (13 requests prepared within 87 s), the six-item letter and the `ignoreSelf` bug found and fixed on the way (DECISIONS.md D50), Today, sending a reply, one search task for two requesters, release and publish (9.4 s), the 3:00 am request kept apart, a follow-up raised in the customer portal (prepared in 6.7 s), Rovo, MCP, the overdue fixes (D51), the Forge LLM call count for one judge run (23 calls, about $0.03) and every `forge logs` line |
 | [rovo-agent-production-2026-12-21.txt](rovo-agent-production-2026-12-21.txt) | The Records Desk agent in Rovo chat on production: three questions, the action each called, the answers and the log lines. Screenshots: [rovo-production-find-published.png](rovo-production-find-published.png), [rovo-production-explain-deadline.png](rovo-production-explain-deadline.png) |
 | [mcp-tools-production-2026-12-21.txt](mcp-tools-production-2026-12-21.txt) | An MCP client listing and calling the five tools under their production names, the full answers, and the `forge logs` lines |
-| [forge-production-deploy.txt](forge-production-deploy.txt) | Every production deploy (3.0.0 to 3.7.0), 3.7.0 eligible for Runs on Atlassian, and the install |
+| [forge-production-deploy.txt](forge-production-deploy.txt) | Every production deploy (3.0.0 to 3.8.0), 3.8.0 eligible for Runs on Atlassian, and the install |
 | [tests-and-lint.txt](tests-and-lint.txt) | `npm test` (72 of 72) and `forge lint` (no issues) |
 
 ## Development install, earlier the same day

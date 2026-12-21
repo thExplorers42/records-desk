@@ -1,0 +1,508 @@
+# Records Desk: end-to-end usage
+
+**Who uses it, and for what.** A records officer at a city, county or university that runs Jira Service Management.
+Records Desk prepares every public-records request the moment it arrives (the legal due date, each item asked for,
+what is already published, which other requests want the same records) and drafts the reply; the officer checks it and
+sends it.
+
+**How this guide was checked.** Every step below was done by hand in a signed-in browser on the **production**
+install on the demo site, on 21 Dec 2026 (times are UTC), and read back over REST and with `forge logs -e production`.
+The first walk ran on production 3.2.0 to 3.7.0 and is logged line by line in
+[submission/proof/production-walkthrough-2026-12-21.txt](submission/proof/production-walkthrough-2026-12-21.txt);
+the second walk, for this guide, ran on 3.7.0 and, from 16:40, on 3.8.0, and is in
+[submission/proof/usage-walk-production-2026-12-21.txt](submission/proof/usage-walk-production-2026-12-21.txt).
+Pictures are production screenshots with the account's name, email and avatar removed. During the second walk the
+shared browser window could not take pictures, so those steps show the text copied from the screen instead.
+
+```mermaid
+flowchart LR
+    A["`**Requester**
+    writes in by email or the portal`"]
+    B["`**Records Desk**
+    sets the due date, splits the items, finds matches, drafts the reply`"]
+    C["`**Records officer**
+    checks the items and sends the reply`"]
+    D["`**Requester**
+    gets a link to the published records`"]
+    E["`**Records Desk**
+    makes one search task for all the requests that want the same records`"]
+    F["`**Records officer**
+    releases the records, and each requester gets their own reply`"]
+    G["`**Records Desk**
+    publishes them in the reading room`"]
+    A --> B --> C
+    C -->|"already published"| D
+    C -->|"needs a search"| E
+    E --> F --> G
+    G -.->|"the next request for them"| D
+    classDef person fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
+    classDef app fill:#F7F8F9,stroke:#8590A2,color:#172B4D
+    class A,C,D,F person
+    class B,E,G app
+```
+
+**Contents:** [1. Install](#1-install) ·
+[2. Every screen, in the order you meet it](#2-every-screen-in-the-order-you-meet-it) ·
+[3. The Rovo agent](#3-the-rovo-agent) · [4. MCP](#4-mcp) ·
+[5. What happens without anyone clicking](#5-what-happens-without-anyone-clicking) ·
+[6. Reset and demo data](#6-reset-and-demo-data) · [7. Limits and known gaps](#7-limits-and-known-gaps) ·
+[8. Troubleshooting](#8-troubleshooting)
+
+## 1. Install
+
+### What your site needs
+
+- An Atlassian Cloud site with **Jira Service Management**, **Confluence** and **Rovo**, where you are a site admin.
+  Cloud developer sites do not include Rovo; a Forge demo site does (`forge site provision`). The demo site used here
+  is one.
+- A Jira Service Management project (a service space). Records Desk acts only in projects you turn it on for.
+- Confluence holds the reading room. On a site without it, setup step 2 reads "Keep published records in Records
+  Desk (Confluence is not on this site)." (that path was not tried on the demo site, which has Confluence).
+
+### Install the app
+
+**Judges:** open the installation link, choose your site and approve. The link is made by the app owner in the
+Atlassian developer console (Distribution → sharing on → the **production** environment → Jira). On 21 Dec it did
+not exist yet; it goes into the README ("Install link for judges") and
+[submission/JUDGE-INSTALL.md](submission/JUDGE-INSTALL.md) when it does, and it installs the production version
+(3.8.0 at the time of writing). On the demo site the production installation shows **Jira + Confluence** in
+`forge install list`.
+
+Why each permission is there is in [submission/JUDGE-INSTALL.md](submission/JUDGE-INSTALL.md) ("Why these
+permissions") and [submission/ARCHITECTURE.md](submission/ARCHITECTURE.md). Records Desk makes no calls outside
+Atlassian, and production is eligible for Runs on Atlassian (`forge eligibility -e production`).
+
+**Developers:** to deploy your own copy, see [README → Run it yourself](README.md#run-it-yourself) (`forge register`,
+`forge deploy`, `forge install`).
+
+### First run: set up with sample data
+
+1. Open your service project → **Space settings → Records Desk** (sites that still say "project" call it Project
+   settings).
+2. Click **Set up with sample data**. A checklist runs:
+   1. "Turn Records Desk on for PRR."
+   2. "Create the reading room: a Confluence space, PRRROOM, for everything the office has published."
+   3. "Add 25 datasets the City of Chicago publishes, so requests have something to match."
+   4. "Load 13 requests from the City's FOIA logs. Records Desk prepares each one as it arrives."
+
+   On production it read **Ready** 26 s after the click (11:34:42 → 11:35:08), and all 13 requests were prepared
+   87 s after the click, each 10 to 65 s after it arrived.
+
+   ![Space settings → Records Desk after "Set up with sample data": four steps Done, then Ready and "Send the six-item letter now"](submission/usage/01-setup-ready.png)
+
+3. Click **Send the six-item letter now**. A 14th request arrives (summary "Red light and speed camera data") and is
+   prepared like any other: 8.9 s after it arrived with nothing cached (PRR-160, 11:46), 6.4 s after the click when
+   the model's reading came from the cache (PRR-163, 12:43).
+
+What setup creates:
+
+| Where | What |
+|---|---|
+| Jira project | A project property that turns Records Desk on (the panel and the queue page appear only where it is set) |
+| Jira | The "Shares records" issue link type (once per site) |
+| Confluence | The space `PRRROOM` ("City Records Office reading room") with 25 dataset pages |
+| JSM | 13 requests, raised on behalf of 13 portal customers with reserved `example.com` addresses (never delivered) |
+| Each request | Jira's **Due date** set to the legal due date; an internal note "Records Desk prepared this request. Due Thu 24 Dec 2026 (Illinois FOIA, 5 ILCS 140/3(d)). The due date field was set to match. 1 item: 1 needs a search. A reply is drafted in the Records Desk panel. Nothing has been sent to the requester." (PRR-154); look-alike requests linked with "shares records with" |
+
+### Turn on the MCP tools (optional)
+
+A site admin opens **admin.atlassian.com → Apps → Sites → your site → Connected apps → Records Desk → View app
+details → Expose tools to MCP-compatible apps → Enable tools → Enable**. On the demo site this switch was turned on at
+12:25:50 (with `apps/tools/mcp-enable`, which clicks the same switch); a reinstall turns it off again. Section 4 has
+the endpoint and the tools.
+
+## 2. Every screen, in the order you meet it
+
+### 2.1 Space settings → Records Desk
+
+The page you set up from. Read on production at 16:05, after setup, it has these sections:
+
+| Section | What is there |
+|---|---|
+| Records Desk on PRR | Toggle "On: new requests are prepared as they arrive" |
+| Law | Jurisdiction (Illinois FOIA (5 ILCS 140) here) and its rule in plain words: "Respond within 5 business days (5 ILCS 140/3(d))." "Asking for clarification does not stop the clock." "One extension of 5 business days (5 ILCS 140/3(e)-(f))." "Published records can be answered with a link (5 ILCS 140/8.5)." "Other tracks: Commercial purpose, Recurrent requester." and **Read the statute** |
+| Office | "Office name (signs replies)" with Save; "Time zone (decides the received date)": America/Chicago; "Office closures (not counted as business days)" with a date picker and Add ("Public holidays are already counted. Add days the office itself was closed.") |
+| Reading room | "City Records Office reading room", "26 published records" (25 datasets and one released set), **Check for new pages**, **Add the sample published datasets** |
+| Model help | Toggle **On** / "Off: rules only" |
+| Sample requests | **Send the six-item letter now**, **Prepare all open requests again**, "13 of 13 sample requests loaded." (when some are missing: **Load 13 sample requests** or **Load the remaining N sample requests**) |
+| Queues and filters | Five JQL lines to build JSM queues and filters (section 2.13) |
+
+The jurisdiction list has ten laws: Illinois FOIA, US federal FOIA, Texas PIA, Washington PRA, UK FOIA, New York
+FOIL, California CPRA, New Mexico IPRA, Florida Ch. 119 and India RTI. All but Illinois and the UK carry a "check
+this rule applies to your office" flag.
+
+### 2.2 Queues → Records Desk (the Today page)
+
+In the project sidebar under **Queues**. It shows only in projects where Records Desk is on: the "SDL" project on the
+same site has no Records Desk entry (checked 11:5x).
+
+![Today on production at 11:53: six counts, then tabs Due soon, To send, Waiting, Shared, Asked again, Answered](submission/usage/02-today.png)
+
+- The header names the day, the office and the law ("Mon 21 Dec 2026 · Records office · Illinois FOIA").
+- Six counts: due within 5 business days, overdue, to answer or extend today, answers ready to send, shared searches,
+  waiting for requesters. Only a reply that answers every item counts as an answer.
+- Tabs, as read at 16:10: **Due soon (13)**, **To send (13)**, **Waiting (0)**, **Shared (1)**, **Asked again (4)**
+  (look-alike pairs: PRR-148 ↔ PRR-153, PRR-147 ↔ PRR-150), **Answered (2)** ("Every item on these requests has its
+  answer. Resolve them in Jira when you are ready.").
+- Each row: the request key (opens it), summary, due date, time left ("1 business day overdue", "3 business days
+  left"), items ("5 items: 2 partly published, 3 need a search") and what is ready next ("Partial answer ready").
+- **Ask Records Desk in Rovo** opens Rovo chat with the agent and the question "What's due this week, and what must
+  go out today?" (section 3). **Refresh** reloads the counts.
+
+### 2.3 A request: the Records Desk panel
+
+Open any request. The **Records Desk** panel is in the request's details column (expand it if it is collapsed).
+
+![The six-item letter's panel on production: due date with How?, "Partial answer ready", six items with their outcomes](submission/gallery/1-letter-prepared.png)
+
+From top to bottom (the six-item letter, PRR-163):
+
+- **Due date**: "Due Tue 29 Dec 2026 · 5 business days left · Illinois FOIA · 5 ILCS 140/3(d) · How?"
+- **What is ready**: "Partial answer ready". "The reply links what is already published. 5 items still need a search
+  by the due date, or an extension notice." and **Review and send reply**. The other stages are "Answer ready" (every
+  item is published), "Acknowledgement ready" (nothing published yet), "Question ready" (an item is too broad),
+  "Searching" (after the reply) and "Waiting" (after a question).
+- **Items**: "6 items: 1 already published, 1 partly published, 4 need a search", then one row per item with its
+  outcome: Published, Partly published, Shared, Search or Clarify. Click a row to open the item (2.5).
+- **Buttons**: **Extend** (only while an extension is still allowed), **Prepare again**, **Stop**.
+- **Footer**: "Prepared 7 minutes ago · items read with the Forge LLM, quotes checked" (or "items read by rules, not
+  the Forge LLM" when the model was off or over its hourly limit).
+
+### 2.4 How? (how the due date was calculated)
+
+Click **How?** next to the due date. On PRR-163 at 16:06:
+
+> **How the due date was calculated**
+> Received Mon 21 Dec 2026.
+> 5 business days after receipt → Tue 29 Dec 2026. Skips Fri 25 Dec 2026 (Christmas Day).
+> 5 ILCS 140/3(d)
+> The received date is when the request was created in Jira. Change it for letters that arrived earlier by post or
+> email.
+> **Change received date** · Handled as: **Standard request** · Read Illinois FOIA · **Done**
+
+**Change received date** recalculates the due date from a date you pick; **Handled as** switches the request to
+another track of the same law (for Illinois: Commercial purpose, 21 working days, 5 ILCS 140/3.1(a); Recurrent
+requester, 21 business days, 5 ILCS 140/3.2(a)). *Not clicked by hand on production for this guide:* these two
+controls are covered by the automated tests only.
+
+### 2.5 An item
+
+Click an item row. The dialog shows the item in the requester's words, what Records Desk reads it as (editable), the
+outcome (editable) and why.
+
+![Item 1 of PRR-147: "Shared: same records as another request", the same records as PRR-150 item 1, with the reasons](submission/usage/04-item-dialog.png)
+
+- **In the requester's words**: the exact quote from the letter.
+- **What they are asking for**: a text box. "Changing the wording checks it again against published records and open
+  requests."
+- **Outcome**: Published, Search, Shared, Clarify, or Done, with the reason ("The same records as PRR-150 item 1.").
+- The evidence: **Same records as** (with "Same intersection: Fullerton & Narragansett", "Same date: 16 Sep 2019",
+  "Same time: 4:00–4:30 am"), **Partly published** ("Red Light Camera Violations. It covers July 1, 2014 to the
+  present, so earlier records are not in it." "Has the fields asked for: VIOLATIONS" "Checked against its
+  description and fields by the Forge LLM"), **Related, not the same**.
+- **Search task** → **Create search task**: "One task for every open request that needs these records." (2.7)
+- **Close**, or **Save** after a change.
+
+### 2.6 Review and send reply
+
+Click **Review and send reply** in the panel.
+
+![The reply to the six-item letter, ready to send: a link for the published item, the partly published item and what happens next](submission/usage/05-reply-dialog.png)
+
+- "This is posted as a public reply on the request, in your name. The requester gets it by email and in the portal."
+- The reply is editable. **Save draft** keeps your edits without sending; **Cancel** sends nothing.
+- "The item answered with a link is marked done when you send this."
+- **Send reply** (PRR-160, 11:53:54): a public comment in your name on the request; Jira Service Management notifies
+  the requester as it does for any public reply. The panel then reads "Searching · Last sent Mon 21 Dec 2026", and the
+  published item is Done: "Referred to Red Light Camera Locations on Mon 21 Dec 2026."
+- If the reply asks a question (an item is Clarify), the dialog also says what that does to the clock: under
+  Illinois FOIA "the due date does not change while you wait"; sending it moves the request to **Waiting for
+  customer** (2.10).
+
+### 2.7 Two requesters, the same records: one search task
+
+PRR-147 and PRR-150 ask for the same red-light camera footage in different words. Each panel says **Shared**, with
+the reasons (picture in 2.5). The 3:00 am request for the same corner (PRR-146) is kept apart: "Different times:
+4:00–4:30 am / 3:00–3:30 am".
+
+In the item dialog click **Create search task** (PRR-147, 11:54:46). Records Desk creates **PRR-161**:
+
+![The search task PRR-161: label records-desk-search, the records to gather, the two waiting requests, due on the earlier date](submission/usage/06-search-task.png)
+
+- a Task in the same project, summary "Search: Red light camera footage, Narragansett and Fullerton, 16 Sep 2019,
+  4:00–4:30 am", label `records-desk-search`;
+- its description names the records and each waiting request with its own due date, and ends "Attach the records to
+  this task, then open Records Desk on this task and choose Release.";
+- linked to both requests ("Shares records"), and **due on the earliest legal date** among them (Tue 22 Dec 2026);
+- its Records Desk panel shows "Shared search", "Due Tue 22 Dec 2026: the earliest date among the requests waiting on
+  it.", "2 requests need these records" with each one's time left, and **Files**.
+
+### 2.8 Release to each requester, publish for all
+
+Attach the records to the task (any file; Jira's own attachment button). In the task's Records Desk panel click
+**Release to 2 requests**.
+
+![Release: a preview of each requester's own reply, and "Also publish in the reading room"](submission/gallery/2-release-to-each.png)
+
+- The dialog previews each requester's reply, each naming that requester's own item. "Each requester gets their own
+  reply with the attached files. Nothing else in their request changes."
+- Tick **Also publish in the reading room, so the next person finds these records without asking**; the page title
+  is editable.
+- **Release** (12:08:27; done 9.4 s later): each request gets a public reply with the files attached, and its item
+  becomes Done ("Released on Mon 21 Dec 2026 and published."); a Confluence page is created in `PRRROOM` with the
+  files attached, and the reading room is re-read so the next request can match it. The task's panel then says
+  "Every waiting request has these records."
+
+![The reading-room page Records Desk published, with the released file](submission/gallery/3-reading-room-page.png)
+
+The requests stay open: the Answered tab on the Today page lists them for you to resolve in Jira.
+
+### 2.9 The next request for the same records (customer portal)
+
+In the project's customer portal, **Submit a request or incident**. "Raise this request on behalf of" defaults to you
+(an agent can pick a customer instead).
+
+![The portal form: summary and details of a new request for the same footage (the "on behalf of" name is removed here)](submission/usage/08-portal-form.png)
+
+Submitted 12:25:37 as PRR-162, prepared 6.7 s later: its one item is **Already published**, matched to the page from
+2.8 with "Same intersection", "Same date", "Same time", and the reply links the page.
+
+![PRR-162's panel: Answer ready, the item already published in the page released minutes earlier](submission/gallery/4-next-request-answered.png)
+
+### 2.10 A request that is too broad: the question, and the requester's answer
+
+On 3.8.0 at 16:45:04 a request was submitted in the portal with the same text as sample PRR-156 (summary "Red light and
+speed camera records"). It became PRR-164 and was prepared at 16:45:10 (the text matched a request already checked,
+so the cached result was used and no model call was made): due Tue 29 Dec 2026, one item, "All red light camera and
+speed camera violation fines and records", outcome **Needs clarification**, with this question drafted in the panel:
+
+> Could you tell us the time period you are interested in, such as a specific year or range of dates, and whether you
+> want citations, fine payment records, camera images, or something else?
+
+and this internal note on the request:
+
+> Records Desk prepared this request. Due Tue 29 Dec 2026 (Illinois FOIA, 5 ILCS 140/3(d)). The due date field was
+> set to match. 1 item: 1 needs clarification. A reply is drafted in the Records Desk panel. Nothing has been sent to
+> the requester.
+
+A public comment from the requester's portal account at 16:47:17 was recorded as the requester's reply within 3 s
+(internal note "The requester replied on Mon 21 Dec 2026.", no model call, because no question was waiting).
+
+*Not walked on production for this guide:* sending the question (**Send reply**; the code moves the request to
+**Waiting for customer** when the workflow has that status) and the requester's answer to it being read into the
+item. The walk was stopped before those steps when the shared browser had to be handed back.
+
+### 2.11 Extend the deadline
+
+**Extend** is in the panel while an extension is still allowed (Illinois: once, with notice sent within the original
+5 business days; the button is gone once the due date has passed). On PRR-154 (due Thu 24 Dec 2026) at 16:12:
+
+> **Extend the deadline**
+> Tell the requester why you need more time and the date they will get a response. Send it within 5 business days of
+> receipt.
+> 5 ILCS 140/3(e)-(f)
+> Reason [the records must be collected from another office]
+> **New due date: Mon 4 Jan 2027**
+> [the notice, editable]
+> Sent as a public reply in your name.
+> Cancel · **Send notice**
+
+**Send notice** (16:12:42) posted this public reply in the account's name:
+
+> Hello,
+> We need more time to respond to your request because the records must be collected from another office. We will
+> respond by Mon 4 Jan 2027 (5 ILCS 140/3(e)-(f)).
+> Kind regards,
+> Records office
+
+Jira's Due date field changed from 2026-12-24 to 2027-01-04 (read over REST), the flag said "Extension sent. Due Mon 4
+Jan 2027.", and the panel: "Due Mon 4 Jan 2027 · 8 business days left · Originally Thu 24 Dec 2026", stage
+"Searching", no Extend button. The new date skips Christmas Day and New Year's Day.
+
+On 3.7.0 the panel straight after the extension also said "The Due date field says 2026-12-24; the legal due date is
+2027-01-04." although Jira already held 2027-01-04; it went away on reload. 3.8.0 (deployed 16:40) draws the panel
+from the date Jira now holds. That fix is covered by the tests; it was *not* clicked again on production.
+
+The signature is the office name from Space settings → Office ("Records office" until one is saved).
+
+### 2.12 Stop, turn on again, prepare again
+
+- **Stop** (PRR-152, 16:13:21): "Records Desk stopped for this request." The panel shrinks to "Records Desk is not
+  preparing this request." and **Turn on for this request**; edits to the request no longer re-prepare it.
+- **Turn on for this request** (16:13:31): "Records Desk is preparing this request again." It was prepared again at
+  16:13:35, from the cache. On 3.7.0 the panel footer kept saying "Prepared 5 hours ago" until
+  the page was reloaded; 3.8.0 shows "updating…" until the new preparation is done (tests only; not clicked again
+  on production).
+- **Prepare again** re-reads the request now: PRR-146 at 12:45:29, prepared 2.3 s later.
+- **Prepare all open requests again** (Space settings) does the same for every open request, for example after
+  changing the jurisdiction, the time zone or the office closures.
+
+### 2.13 Queues and filters (JQL)
+
+Records Desk indexes its state on each request, so JSM queues and Jira filters can use it. Run over REST at 16:29 on
+the demo project:
+
+| JQL (with `project = PRR AND`) | Meaning | Requests |
+|---|---|---|
+| `recordsStage = ready` | a reply is ready to review and send | 12 |
+| `recordsStage = waiting` | waiting for a requester's answer | 0 |
+| `recordsOutcome = shared` | shares a search with another request | 2 (PRR-148, PRR-153) |
+| `recordsOutcome = published` | has items already published | 4 |
+| `recordsDue <= 5d` | legal due date within 5 days (calendar days, as JQL counts) | 8 |
+| `recordsItems >= 5` | long letters | 2 (PRR-149, PRR-163) |
+
+`recordsSharesWith` holds the keys of look-alike requests.
+
+## 3. The Rovo agent
+
+Open it from the Today page (**Ask Records Desk in Rovo**) or from Rovo chat (choose the **Records Desk** agent). It
+answers from your requests through six actions; Rovo's own model writes the answer, so these questions use none of
+the app's Forge LLM quota.
+
+| Ask | Action it calls | What came back on production |
+|---|---|---|
+| "What's due this week, and what must go out today?" (the Today button, 12:21) | Get due work | The overdue PRR-146 under "Must go out today", then each request due this week with its due date, items and what is ready |
+| "Is speed camera violation data already published?" (12:24) | Find published records | "Yes, speed camera violation data is already published: Speed Camera Violations …", with related datasets |
+| "Why is PRR-160 due on that date?" (12:25) | Explain deadline | Received Mon 21 Dec 2026; 5 business days → Tue 29 Dec 2026; skips Christmas Day; 5 ILCS 140/3(d) |
+| "Has anyone else asked for traffic counts?" | Find similar requests | *Not asked on production for this guide* |
+| "Prepare PRR-152 again" | Prepare request again | *Not asked on production for this guide* |
+
+![Rovo beside the Today page: the agent's answer to "What's due this week, and what must go out today?"](submission/gallery/5-rovo-and-today.png)
+
+![Rovo: "Is speed camera violation data already published?"](submission/proof/rovo-production-find-published.png)
+
+**What needs a person.** Five actions only read: Get due work, Find published records, Find similar requests, Explain
+deadline and Get request brief. **Prepare request again** is the one action that changes something (it re-reads a
+request; it sends nothing). It is declared as a trigger action; whether Rovo asks you to confirm it before it
+runs was *not checked on production for this guide*. Nothing the agent does reaches a requester: replies, questions,
+extension notices and releases are always a person's click in Jira. Agents started by automation rules cannot run
+the Prepare action (Atlassian runs only read actions there).
+
+The full answers and their log lines: [submission/proof/rovo-agent-production-2026-12-21.txt](submission/proof/rovo-agent-production-2026-12-21.txt).
+
+## 4. MCP
+
+- **Endpoint:** `https://mcp.atlassian.com/forge/d6488451-8ff1-424f-8813-72b963453509` (Atlassian's MCP gateway for
+  Forge apps). Turn the tools on first (section 1).
+- **Tools** (production names, read-only): `get-due-work`, `find-published`, `find-similar-requests`,
+  `explain-deadline`, `get-request-brief`. Listed again at 16:30 on production.
+- **Add it to a client**, for example Claude Code:
+  ```sh
+  claude mcp add --transport http records-desk https://mcp.atlassian.com/forge/d6488451-8ff1-424f-8813-72b963453509
+  ```
+  then `/mcp` and approve access for your site.
+
+**Example.** "Why is PRR-154 due on 4 January?" → `explain-deadline {"issueKey":"PRR-154"}`, called at 16:30 after
+the extension in 2.11. The real answer:
+
+```json
+{
+  "ok": true,
+  "request": "PRR-154",
+  "law": "Illinois FOIA (5 ILCS 140)",
+  "due": "Mon 4 Jan 2027",
+  "clock": "running",
+  "steps": [
+    "Received Thu 17 Dec 2026.",
+    "5 business days after receipt → Thu 24 Dec 2026. [5 ILCS 140/3(d)]",
+    "Extension noticed Mon 21 Dec 2026: 5 business days more from the due date → Mon 4 Jan 2027. [5 ILCS 140/3(e)-(f)]"
+  ]
+}
+```
+
+And "What records requests are due this week?" → `get-due-work {"projectKey":"PRR"}` at 12:55:51: "13 requests are
+due within 5 business days. 1 is overdue. 3 can be answered in full now with published records. 8 have only a partial
+answer or an acknowledgement ready: their searches still have to be done by the due date. 1 has a question for the
+requester ready. 2 answered requests are not counted: every item has its answer, so they can be resolved in Jira."
+All five tools and their answers: [submission/proof/mcp-tools-production-2026-12-21.txt](submission/proof/mcp-tools-production-2026-12-21.txt).
+
+## 5. What happens without anyone clicking
+
+| When | What Records Desk does |
+|---|---|
+| A request is created in an enabled project (portal, email, agent view or API) | A Forge trigger puts it on a queue; a worker prepares it: due date, Due date field, items, matches, reply draft, internal note, "Shares records" links. Measured on production: 6.7 to 65 s after arrival |
+| Its summary or description is edited | Prepared again (other field changes are ignored; an unchanged text and received date is skipped) |
+| A public comment arrives from the requester | Recorded as the requester's reply. If a question was sent, the answer is read into the item it clarifies and that item is checked again, then an internal note says what changed. Nothing is sent (2.10) |
+| A look-alike request arrives after another | The earlier request is prepared again, so both show the shared search (PRR-150 → PRR-147, 11:35:21) |
+| A request's panel is opened before it was prepared | It is prepared then ("Preparing this request: due date, items and matches…") |
+| Every day | Nothing runs on a schedule. Days left, overdue and "to answer or extend today" are worked out when a screen, the agent or a tool asks, from today's date in the office's time zone |
+
+**ignoreSelf.** The trigger is set to `ignoreSelf: true`, so Jira events caused by the app's own calls never come
+back to it. That is what stops Records Desk from reading its own reply as the requester's answer. Everything the app
+itself does to a request therefore saves its state or queues its own job instead of waiting for an event: loading the
+samples, the six-item letter (queued its own job from 3.4.0, after the first production walk found it unprepared),
+Prepare again (panel and Rovo), the received date, the track, Stop and Turn on, Send reply, Extend, Create search task
+and Release. A person's request or comment, from the portal, email or the agent view, is a person's event, so the
+trigger runs.
+
+Records Desk changes Jira workflow in one place only: sending a question moves the request to **Waiting for customer**
+(when the workflow has that status). It adds no validators, conditions or automation rules.
+
+## 6. Reset and demo data
+
+**Your own site, in the browser.** Delete the requests (and search tasks) you no longer want in Jira, and the released
+pages in the reading room if you like. Then open Space settings → Records Desk: the sample requests that were deleted
+are forgotten, and **Load 13 sample requests** (or **Load the remaining N sample requests**) loads them again, with
+received dates 0 to 6 business days before today so the clocks are live. (This is how the code behaves; the reload by hand was not walked on production for this
+guide.)
+
+**The demo site, scripted.** `scripts/demo-reset.sh PRR` (needs the REST credentials in the env file named by
+`RECORDS_DESK_ENV`; its browser step uses the team's local helper scripts, and `--no-browser` stops before it):
+
+| Step | Touches |
+|---|---|
+| 1 | Deletes **every issue in the project**: requests and search tasks (irreversible; only for a demo project) |
+| 2 | Moves released-records pages in `<KEY>ROOM` to the Confluence trash (pages containing "Released:"); the 25 dataset pages stay |
+| 3 | In Space settings → Records Desk clicks **Check for new pages** (the reading room is re-read, so the trashed pages stop matching) and **Load 13 sample requests**, then waits until every request is prepared and a minute more for look-alikes |
+
+It leaves alone: the settings (law, office, time zone, closures, model help), the reading-room space and its dataset
+pages, the "Shares records" link type, the portal customers, and the model results cached in the app's storage
+(30 days), so the reload makes no new model calls. It does not send the six-item letter.
+
+*Not run after this guide's walk.* The walk left these changes on the demo site: PRR-154 carries the extension
+from 2.11 (due Mon 4 Jan 2027), and PRR-152 was stopped and turned on again (it is on). PRR-164 from 2.10 was deleted
+over REST. Running `scripts/demo-reset.sh PRR` when the shared browser is free returns the demo site to the 13
+samples.
+
+## 7. Limits and known gaps
+
+- **Forge LLM quota, shared by every installation.** An app that is not a paid Marketplace app may spend $1.00 an hour
+  on the Forge LLM across all its installations. One judge run (setup, the letter, one portal request) used 23 calls,
+  34,939 input and 5,502 output tokens, about $0.031 at Haiku prices: about 32 runs an hour across all judges.
+  Results are cached per installation for 30 days, so re-preparing an unchanged request costs nothing. Past the cap,
+  requests are still prepared, by rules, and the panel footer says "items read by rules, not the Forge LLM". The
+  Rovo agent and the MCP tools make no Forge LLM calls.
+- **The model varies a little.** The same six-item letter read "1 already published, 1 partly published, 4 need a
+  search" on production and "1 already published, 3 partly published, 2 need a search" once on development: the check
+  of a borderline match differed. The check can only make a match more careful; every item quotes the letter; the
+  officer can edit any item.
+- **Dates.** The received date is the day the request was created in Jira, in the office's time zone (America/Chicago
+  on the demo site). A letter that arrived earlier by post needs **Change received date**. Public holidays are built
+  in per jurisdiction; office closures must be added by hand. `recordsDue <= 5d` in JQL counts calendar days, the
+  Today page counts business days. Against the City of Chicago's own logs, the Illinois calendar reproduces the logged
+  due date for 74.2% of 473,433 logged requests ([DEMO-NUMBERS.md](DEMO-NUMBERS.md)).
+- **Extensions.** Illinois allows one, noticed within the original 5 business days. After the due date has passed
+  the panel offers none.
+- **Sample data is Illinois.** The other nine jurisdictions are data with citations and tests, but nine of them carry
+  a "check this rule applies to your office" flag and were not walked on the demo site.
+- **Portal deflection** (requesters seeing a published page before they submit) needs a project admin to link the
+  reading-room space as the project's knowledge base by hand; there is no API for it.
+- **Email requests** arrive through the same "created" event as portal requests; the demo site's email channel was not
+  used in these walks.
+- **No installation link yet** (section 1): the owner creates it in the developer console.
+- **MCP:** the Enable tools switch resets on a reinstall; one platform issue is in section 8.
+- **Not built, on purpose:** redaction, fees, exemption decisions, searching department systems, identity checks, and
+  anything that sends to a requester without a click.
+- **Government Cloud:** as of September 2025 only Atlassian support could install apps there, so Records Desk is for
+  commercial cloud sites.
+
+## 8. Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| **No Records Desk panel, or no Queues → Records Desk** | Records Desk is off for this project. Space settings → Records Desk → turn on "On: new requests are prepared as they arrive" (or run Set up with sample data). The panel and the queue page appear only where it is on |
+| **A new request still shows "Preparing this request…", or never got a panel** | Forge can deliver the "created" event late. Open the panel again after a minute (it also prepares a request when opened), or click **Prepare again**. If the request was stopped, the panel says so: **Turn on for this request** |
+| **The footer says "items read by rules, not the Forge LLM"** | Model help is off (Space settings → Model help), or the hourly Forge LLM limit shared by all installations was reached. Wait for the next hour, then **Prepare again** (or **Prepare all open requests again**) |
+| **The MCP client lists no tools ("not allowed to expose its tools"), or a tool answers "Records Desk cannot read Jira as you yet"** | Turn the tools on (section 1); after a reinstall, turn Enable tools off and on. For the second message, ask the Records Desk agent one question in Rovo chat, then try again (a platform issue, Atlassian Community thread 104088) |
+| **No reading room, or a new Confluence page does not match** | Setup step 2 creates `<KEY>ROOM`; on a site without Confluence the records stay in the app. After adding or removing pages, click **Check for new pages**, then **Prepare all open requests again** |
+| **"The Due date field says …; the legal due date is …"** | Someone changed Jira's Due date by hand, so Records Desk no longer overwrites it and shows both. Set the field back, or keep yours. "The Due date field could not be set" means the Due date field is not on the request's screens: add it |
