@@ -1,0 +1,336 @@
+# Records Desk: public-records requests, prepared the moment they arrive
+
+Records Desk is a Forge app for Jira Service Management and Confluence. When a public-records request arrives, it
+sets the legal due date, splits the request into the items it asks for, finds the items that are already published
+or that another requester is already waiting for, and drafts the reply. The records officer checks it and sends it.
+
+```mermaid
+flowchart LR
+    A["`**Requester**
+    writes in by email or the portal`"]
+    B["`**Records Desk**
+    sets the due date, splits the items, finds matches, drafts the reply`"]
+    C["`**Records officer**
+    checks the items and sends the reply`"]
+    D["`**Requester**
+    gets a link to the published records`"]
+    E["`**Records Desk**
+    makes one search task for all the requests that want the same records`"]
+    F["`**Records officer**
+    releases the records, and each requester gets their own reply`"]
+    G["`**Records Desk**
+    publishes them in the reading room`"]
+    A --> B --> C
+    C -->|"already published"| D
+    C -->|"needs a search"| E
+    E --> F --> G
+    G -.->|"the next request for them"| D
+    classDef person fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
+    classDef app fill:#F7F8F9,stroke:#8590A2,color:#172B4D
+    class A,C,D,F person
+    class B,E,G app
+```
+
+**Why items, not requests.** One letter can ask for six different records. One may already be published, one may be
+the same as another person's request, and one may need a search. Records Desk handles each item on its own, and every
+requester still gets their own reply on their own legal clock.
+
+- **Demo video:** _link added when the video is published_
+- **Install link for judges:** _link added when the app is shared_ (see [Install and try it](#install-and-try-it))
+- **Category:** Apps for Business Teams. **Bonus:** Best Agents (a Rovo agent, skill and actions); the same tools
+  are exposed over MCP.
+
+## The problem
+
+A records office must answer every request by a legal deadline, and requests are rising, getting longer, and arriving
+as copies:
+
+- US federal agencies received **1,707,197** FOIA requests in FY2025, a record (+13.7%), and ended the year with a
+  backlog of **339,671** ([DOJ Office of Information Policy, FY2025 summary](https://www.justice.gov/oip/media/1450791/dl)).
+- Washington State agencies logged **465,228** requests in 2025 and spent **1,644,855** staff hours on them, about
+  **$129M** ([JLARC 2025](https://leg.wa.gov/jlarc/reports/PublicRecordsData/printExec26.pdf)).
+- At least **29%** of requests to the US Department of Education were AI-assisted. They were twice as long, and 83%
+  asked for long lists of records
+  ([MIT Technology Review, 25 Nov 2026](https://technologyreview.com/2026/11/25/1149702/ai-is-straining-americas-open-records-systems)).
+- In the City of Chicago's own request logs (**363,559** requests, our analysis), **11.4%** have a near-copy within
+  30 days. In **46%** of those near-copy pairs a number differs (an address, a date, a ticket), so they ask for
+  different records. A plain duplicate check would merge them wrongly.
+
+We built it for a records officer at a city, county or university that already runs Jira Service Management, often
+doing this job alongside other work. More in [USER.md](USER.md).
+
+## What it does
+
+| When | Records Desk | The records officer |
+|---|---|---|
+| A request arrives by email or the portal | Sets Jira's **Due date** from the office's rule, skipping weekends, public holidays and office closures, and shows each step with its citation | Can correct the received date, or extend once with the legal notice |
+| | Splits a long letter into its **items**, each quoted from the letter | Can edit any item or change its outcome |
+| | Checks each item against the **reading room** (Confluence) and says why it matches, or which part it does not cover ("It covers July 1, 2014 to the present, so earlier records are not in it.") | Decides |
+| | Finds open requests that want the **same records**, whoever sent them, with the reason (same intersection, same date, same time). A different address, date or time window blocks the match | Decides |
+| | Drafts a specific **question** for an item that is too broad to search | Edits and sends it |
+| | Drafts **one reply** per request: links for published items, the question, and what happens next | Reviews it and clicks **Send reply** |
+| Records must be gathered | **Create search task**: one task for every request waiting for the same records, due on the earliest legal date | Gathers the records and attaches them |
+| The records are ready | **Release**: each waiting requester gets their own reply with the files. Optionally, a **reading-room page** is published | Clicks Release |
+| The next request for them | Matches it to the published page, so the reply is a link | Sends it |
+| Every morning | **Queues → Records Desk**: due soon, to send, waiting, shared, asked again, answered | Works down the list |
+| Any time | **Rovo**: the Records Desk agent answers "What's due this week, and what can I send today?" from the office's own requests. The same read-only tools work in any **MCP** client | Asks |
+
+Nothing reaches a requester until a person clicks. There are no "AI-written" labels and no judgments of motive:
+look-alike requests are shown as information, never as a reason to refuse.
+
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph PEOPLE["People"]
+        EXT(["`**MCP client**
+        for example Claude`"])
+        OFF(["`**Records officer**`"])
+        REQ(["`**Requester**`"])
+    end
+    subgraph SITE["Atlassian site"]
+        ROVO["`**Rovo**
+        agent and MCP server`"]
+        UI["`**Records Desk screens**
+        request panel, Today page, settings`"]
+        ROOM["`**Confluence**
+        reading room`"]
+        ISSUE["`**Jira Service Management**
+        request by email or portal`"]
+    end
+    subgraph FORGE["Forge app, runs on Atlassian"]
+        ACT["`**Actions**
+        read-only tools`"]
+        PREP["`**Prepare on arrival**
+        trigger, queue, worker`"]
+        LLM["`**Forge LLM**
+        Claude Haiku`"]
+        KVS["`**Forge KVS**
+        settings, caches`"]
+    end
+    EXT <-->|"calls tools"| ROVO
+    OFF <-->|"asks"| ROVO
+    OFF <-->|"reviews"| UI
+    REQ <-->|"request in,<br/>replies out"| ISSUE
+    UI ==>|"Release and publish:<br/>a person clicks"| ROOM
+    UI ==>|"Send reply:<br/>a person clicks"| ISSUE
+    ROVO <--> ACT
+    ACT -.->|"reads requests and<br/>the reading room"| SITE
+    ROOM -->|"published records"| PREP
+    ISSUE <-->|"due date, items,<br/>reply draft"| PREP
+    PREP <-->|"split and check"| LLM
+    PREP <--> KVS
+```
+
+Everything runs on Atlassian. The app makes no outside calls, and the production version is eligible for
+[Runs on Atlassian](https://go.atlassian.com/runs-on-atlassian) (`forge eligibility`).
+
+1. **Prepare on arrival.** A Forge `trigger` on new, edited and commented requests puts each one on an async events
+   queue, and a worker (`consumer`) prepares it:
+   - the **deadline engine** computes the due date from the jurisdiction's rule and writes Jira's Due date;
+   - **Forge LLM** splits the letter into items. The split is kept only if every item quotes the letter;
+     otherwise a rule-based splitter runs, so the app also works with AI turned off;
+   - **matching** compares each item with the reading room and with the items of open requests (TF-IDF over words
+     and phrases, gated by places, dates, times and reference numbers). Forge LLM then reads each published match
+     and can only make it more careful ("answers", "partly", "no"), with its reason;
+   - each item gets an **outcome**: Published, Shared, Search or Clarify. Records Desk then drafts one reply, adds
+     an internal note, links look-alike requests with a "Shares records" link, and stores its state in an issue
+     property that JQL can search (`recordsStage`, `recordsOutcome`, `recordsDue`, `recordsItems`, `recordsSharesWith`).
+2. **The screens** are UI Kit: the Records Desk panel on each request, the Today page under Queues, and the settings
+   page under Project settings.
+3. **Rovo and MCP.** A Rovo agent with a skill ([`records-triage`](app/skills/records-triage/SKILL.md)) and six
+   actions. Five read-only actions are also MCP tools through `rovo:mcp`: `get-due-work`, `find-published`,
+   `find-similar-requests`, `explain-deadline` and `get-request-brief`.
+
+### What happens to each item
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    state check <<choice>>
+    [*] --> check: an item of a request
+    check --> Published: found in the reading room
+    check --> Shared: another request wants the same records
+    check --> Search: records must be gathered
+    check --> Clarify: too broad to search
+    Clarify --> check: the requester answers
+    Published --> Done: reply sent with the link
+    Shared --> Done: records released to every requester
+    Search --> Done: records released
+    Done --> [*]
+```
+
+### Atlassian pieces
+
+| Piece | What Records Desk uses it for |
+|---|---|
+| Jira Service Management | Requests by email and portal, public replies, internal notes, "Waiting for customer", the queue page (`jiraServiceManagement:queuePage`) |
+| Jira | Due date, issue links ("Shares records"), search tasks, issue properties indexed for JQL (`jira:entityProperty`), the request panel (`jira:issueContext`), the settings page (`jira:projectSettingsPage`) |
+| Confluence | The reading room: one page per published dataset or released set of records |
+| Rovo | The Records Desk agent (`rovo:agent`), the `records-triage` skill (`rovo:skill`), six actions (`action`) |
+| MCP | Five read-only tools (`rovo:mcp`) |
+| Forge platform | `trigger`, async events (`consumer`), Forge LLM (`llm`, Claude Haiku), KVS, UI Kit |
+
+### The deadline engine
+
+- Ten jurisdictions are data, each rule with its citation: Illinois FOIA, US FOIA, Texas PIA, Washington PRA, New
+  York FOIL, California CPRA, New Mexico IPRA, Florida, the UK FOI Act and India's RTI Act. A rule sets the deadline
+  days and day type, the extension, what a clarification does to the clock (nothing, pause or restart), and the
+  holiday calendar.
+- Checked on real data: under the Illinois calendar, the engine reproduces the City of Chicago's own logged due date
+  ("5 business days") for **74.2% of 473,433** logged requests. 200 real date pairs are a regression test. Most of
+  the rest fit the 10-day extension or the 21-day commercial deadline ([DATA.md](DATA.md)).
+- Records Desk gives no legal advice: replies use neutral wording and cite the configured rule.
+
+## Install and try it
+
+**You need** an Atlassian Cloud site with Jira Service Management, Confluence and Rovo, and site admin rights. Cloud
+developer sites do not have Rovo; a Forge demo site does (`forge site provision`).
+
+1. **Install** from the installation link and choose your site.
+2. In a Jira Service Management project, open **Project settings → Records Desk** and click **Set up with sample
+   data**. In about a minute it turns Records Desk on for the project, creates the reading room (a Confluence space
+   called `<project key>ROOM`), adds 25 datasets the City of Chicago publishes, and loads 13 real requests from the
+   City's FOIA logs. Records Desk prepares each one as it arrives.
+3. Click **Send the six-item letter now**, then open the new request. The **Records Desk** panel in its details shows
+   the due date (**How?** shows each step and its citation), the six items with their outcomes and sources, and the
+   reply.
+   Click **Review and send reply** to see exactly what the requester will get.
+4. Open **Queues → Records Desk** in the project sidebar: the Today page.
+5. Open one of the two video-footage requests for Fullerton and Narragansett at 4:00 am (its item says **Shared**).
+   Click **Create search task**, attach any file to the new task, open the task and click **Release to 2 requests**.
+   Tick "Also publish in the reading room" and click **Release**. Each requester gets their own reply, and the
+   footage request for 3:00 am stays open: it asks for different records.
+6. **Rovo:** on the Today page, click **Ask Records Desk in Rovo**, or open Rovo chat, choose the Records Desk agent
+   and ask "What's due this week, and what can I send today?".
+7. **MCP (optional):** a site admin turns the tools on in Atlassian Administration: **Apps → Sites → your site →
+   Connected apps → Records Desk → Details → Tools → Expose tools to MCP-compatible apps → Enable tools**. Then add
+   the server to an MCP client, for example Claude Code:
+   ```sh
+   claude mcp add --transport http records-desk https://mcp.atlassian.com/forge/d6488451-8ff1-424f-8813-72b963453509
+   ```
+   Run `/mcp` and approve access for your site. If a tool answers "User consent required", ask the Records Desk agent
+   one question in Rovo chat first (step 6), then try again (a platform issue, Atlassian Community thread 104088). If
+   the tool list fails with "not allowed to expose its tools", turn Enable tools off and on.
+
+Your own requests work the same way: send one by email or the portal and open it a minute later. Project settings →
+Records Desk also sets the jurisdiction, the office's time zone and closure days, and turns the model's help off.
+
+## Measured on the demo site
+
+A scripted run of the golden journey on 21 Dec 2026, straight after `scripts/demo-reset.sh PRR`. The transcript and
+the `forge logs` are in [submission/proof/](submission/proof/); [DEMO-NUMBERS.md](DEMO-NUMBERS.md) lists every
+number with its source.
+
+| Step | Result |
+|---|---|
+| A one-item request created through the JSM API, nothing cached | Ready 4.4 s after it was created |
+| The six-item letter | Ready 1.8 s after it was created (its model answers were cached; the model's split alone takes 2.5–2.8 s uncached). 6 items: 1 already published, 3 partly published, 2 to search. Due Tue 29 Dec 2026, Christmas Day skipped |
+| Two requesters, the same footage | One search task for both |
+| Release and publish | Each requester got their own reply with the file, and the reading-room page was published with the file attached: 7.9 s |
+| The 3:00 am request for the same intersection | Kept apart: "Different times: 3:00–3:30 am / 4:00–4:30 am" |
+| The next request for that footage | Ready 2.5 s after it was created, answered with the page |
+| Forge LLM calls (12 hours of logs) | Split: median 1.3 s (82 calls). Check: median 1.0 s (47 calls) |
+| Unit tests, `forge lint`, production 3.0.0 | 68 of 68 pass; no issues; eligible for Runs on Atlassian |
+
+## Run it yourself
+
+You need Node.js 24, the Forge CLI (`npm install -g @forge/cli`, then `forge login`) and a site as above.
+
+```sh
+cd app
+npm ci
+npm test                      # unit tests: deadlines (with 200 real Chicago date pairs), splitter, matcher, letters
+forge register                # gives your copy its own app id in manifest.yml
+forge lint
+forge deploy -e development
+forge install -e development --site <your-site>.atlassian.net --product jira
+```
+
+The installation is for the site: it connects to Jira and, where the site has it, Confluence (the manifest lists
+Confluence as an optional product). Without Confluence, published records are kept in the app's own storage.
+
+The scripts in `scripts/` help during development. They read credentials from an env file named by
+`RECORDS_DESK_ENV` (`FORGE_EMAIL`, `FORGE_API_TOKEN`, `FORGE_TEST_SITE`) and never print them.
+
+| Script | What it does |
+|---|---|
+| `scripts/deploy.sh development\|production` | Development adds a token-guarded web trigger (the harness, `app/src/dev.js`) for that deploy only; production deploys `app/manifest.yml` as committed, then checks Runs on Atlassian eligibility |
+| `scripts/dev.sh <op> '<json>'` | Calls the harness: load samples, send the letter, prepare, run a screen's resolver, call an action |
+| `scripts/demo-reset.sh PRR` | Puts a demo project back to the film's starting state (deletes its requests and released pages, then loads the samples again) |
+| `scripts/measure/journey.py <dir>`, `arrival.py <dir>` | Run the golden journey and one real arrival, and write the measured transcript ([DEMO-NUMBERS.md](DEMO-NUMBERS.md)) |
+| `scripts/render-ui.mjs` | Draws every screen from real resolver responses, for checking layouts without a browser |
+| `data/scripts/` | Downloads and analyses the City of Chicago logs and builds the sample set ([DATA.md](DATA.md)) |
+
+## What is real and what is ours
+
+- **Real:** the 14 request texts (13 samples and the six-item letter) are verbatim from the City of Chicago's FOIA
+  logs; the 25 reading-room datasets are the City's own metadata; the statutes and citations are from primary sources.
+- **Ours, and labelled "sample" in the product:** the requester labels ("Newsroom", "Resident"), the JSM summary lines,
+  the contact addresses (`records-desk-sample-NN@example.com`, never delivered), and the received dates, which are
+  set 0 to 6 business days before loading so the clocks are live.
+- **In the demo film:** the follow-up request for the released footage is written for the film (in the log's style,
+  not a logged request), and the released file is a stand-in.
+
+## Data sources and licences
+
+| Source | Licence or terms | Used for |
+|---|---|---|
+| [City of Chicago FOIA request logs](https://www.chicago.gov/city/en/dataset/foia_request_logs_by_dept.html) (47 department logs, 2010–2026) | [Chicago Data Portal Terms of Use](https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html): attribution and the disclaimer below | The sample requests; the near-copy and due-date measurements |
+| Chicago Data Portal catalog and the metadata of 25 datasets | Same terms | The sample reading room |
+| Statutes and official guidance (Illinois, US, Texas, Washington, New York, California, New Mexico, Florida, UK, India) | Public law; US federal works have no copyright | Jurisdiction rules and citations |
+| DOJ OIP FY2025 FOIA summary; Washington JLARC 2025; MIT Technology Review | Cited, not redistributed | The numbers in "The problem" |
+
+> Request texts and dataset descriptions: City of Chicago FOIA Request Logs and Chicago Data Portal
+> (data.cityofchicago.org), published by the City of Chicago under the Data Portal Terms of Use
+> (https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html). Requester names were removed. Records Desk is an
+> independent hackathon project, not affiliated with or endorsed by the City of Chicago.
+>
+> This site provides applications using data that has been modified for use from its original source,
+> www.cityofchicago.org, the official website of the City of Chicago. The City of Chicago makes no claims as to the
+> content, accuracy, timeliness, or completeness of any of the data provided at this site. The data provided at this
+> site is subject to change at any time. It is understood that the data provided at this site is being used at
+> one's own risk.
+
+Requester names are dropped when the logs are read. Bulk request text stays out of the repository: the scripts in
+`data/scripts/` regenerate it. Every source and measurement is in [DATA.md](DATA.md).
+
+## Limits
+
+- **Not built, on purpose:** redaction, fees and payments, exemption decisions, searching department systems,
+  requester identity checks, bot blocking, and anything that sends to a requester without a click.
+- **Portal deflection** (requesters seeing a published page before they submit) needs a project admin to link the
+  reading-room space as the project's knowledge base. There is no API for it.
+- **Model help varies a little.** Two runs can split one letter into a different number of items. Records Desk keeps
+  a request's split once made, every item quotes the letter, and the officer can edit any item.
+- **Government Cloud:** as of September 2025, only Atlassian support could install apps on Atlassian Government
+  Cloud, so Records Desk is for commercial cloud sites today.
+
+## Repository layout
+
+```
+app/                Forge app: manifest.yml, src/, test/, skills/records-triage/SKILL.md
+  src/core/         pure logic: deadlines, calendars, jurisdictions, split, match, coverage, outcomes, letters, views
+  src/forge/        Atlassian calls: Jira, JSM, Confluence, Forge LLM, settings, the pipeline, actions
+  src/frontend/     UI Kit screens: request panel, Today page, settings
+  src/sample/       the sample requests and reading-room entries (built by data/scripts)
+data/scripts/       download, analysis and sample-set scripts
+research/           sources, statutes and notes
+scripts/            deploy, harness, demo reset, REST helpers, local screen renders, measure/ (the measured journey)
+submission/         Devpost text, demo script, judge install steps, diagrams, proof
+```
+
+Planning notes: [USER.md](USER.md) (who it is for), [DATA.md](DATA.md) (data and measurements),
+[SPEC.md](SPEC.md), [JUDGING-PLAN.md](JUDGING-PLAN.md), [DECISIONS.md](DECISIONS.md).
+
+## AI assistance
+
+We built Records Desk with an AI coding agent (Claude Code), directed and reviewed by the entrant: research, code,
+tests, documents and diagrams. The app itself uses Forge LLM (Claude Haiku) to split letters into items, to read
+published matches, and to read a requester's answer to a clarification question. Libraries: the Forge SDKs and React.
+No pre-existing project code was used. The commit history shows the build, from the first commit on 20 Dec 2026
+at 23:17 UTC.
+
+## Team
+
+_Names added at submission._

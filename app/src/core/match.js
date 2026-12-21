@@ -2,7 +2,7 @@
 // Deterministic and explainable: every verdict carries reasons a clerk can read and check.
 
 import { fingerprint, terms, tokens, titlePhrases } from './text.js';
-import { vectorize, compare, sharedTerms, anchorConflicts } from './similarity.js';
+import { vectorize, compare, sharedTerms, anchorConflicts, anchorAgreements } from './similarity.js';
 import { BACKGROUND_DOCS, BACKGROUND_DF } from './idf-background.js';
 import { coverageOf, askPeriod, checkCoverage } from './coverage.js';
 
@@ -144,15 +144,21 @@ export function matchPublished(askText, sources, { todayYear = new Date().getUTC
     // Released footage of one corner at 4:00–4:30 am does not answer an ask for 3:00–3:30 am.
     const conflicts = src.fp ? anchorConflicts(askFp, src.fp, { years: false }) : [];
     if (conflicts.length) verdict = 'related';
-    const words = titlePhrases(src.title, (t) => askSet.has(t) || (EQUIVALENT[t] || []).some((x) => askSet.has(x)));
-    const reasons = [...conflicts];
+    // ...and when the place, date and time agree, the clerk sees that first ("Same intersection", "Same time").
+    const agreed = src.fp && !conflicts.length ? anchorAgreements(askFp, src.fp) : [];
+    // Street names already given as "Same intersection: …" are not repeated as words in common.
+    const placeWords = new Set(agreed.filter((r) => r.kind === 'address').flatMap((r) => tokens(r.text.replace(/^[^:]*:/, ''))));
+    const words = titlePhrases(src.title, (t) => !placeWords.has(t) && (askSet.has(t) || (EQUIVALENT[t] || []).some((x) => askSet.has(x))));
+    const reasons = [...conflicts, ...agreed];
     if (words.length) reasons.push({ kind: 'wording', text: `Words in common with its title: ${words.join(', ')}` });
     const cols = (src.columns || []).map((c) => (typeof c === 'string' ? c : c.name)).filter((c) => {
       const ct = terms(c).filter((t) => !t.includes('_'));
       return ct.length > 0 && ct.every((t) => askSet.has(t) || (EQUIVALENT[t] || []).some((x) => askSet.has(x)));
     });
     if (cols.length) reasons.push({ kind: 'columns', text: `Has the fields asked for: ${cols.slice(0, 4).join(', ')}` });
-    if (cov.note) reasons.push({ kind: cov.covers === 'yes' ? 'coverage' : 'conflict', text: cov.note });
+    // "Same date: 16 Sep 2019" already says the period is covered; "It covers 2019 only." would repeat it.
+    const dated = agreed.some((r) => r.kind === 'date');
+    if (cov.note) { if (!(dated && cov.covers === 'yes')) reasons.push({ kind: cov.covers === 'yes' ? 'coverage' : 'conflict', text: cov.note }); }
     else if (period && period.from != null && verdict !== 'related') {
       reasons.push({ kind: 'check', text: `The source does not state its period; check it covers ${period.from}${period.to && period.to !== period.from ? `–${period.to}` : ''}.` });
     }

@@ -29,7 +29,7 @@ import statistics
 from collections import Counter, defaultdict, deque
 from datetime import date, timedelta
 
-ROOT = "/Users/saurabh/Documents/a/code.noindex/hackathons/codegeist/apps/records-requests/data"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DER = os.path.join(ROOT, "derived")
 csv.field_size_limit(10_000_000)
 

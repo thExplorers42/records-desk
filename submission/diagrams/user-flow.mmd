@@ -1,0 +1,24 @@
+flowchart LR
+    A["`**Requester**
+    writes in by email or the portal`"]
+    B["`**Records Desk**
+    sets the due date, splits the items, finds matches, drafts the reply`"]
+    C["`**Records officer**
+    checks the items and sends the reply`"]
+    D["`**Requester**
+    gets a link to the published records`"]
+    E["`**Records Desk**
+    makes one search task for all the requests that want the same records`"]
+    F["`**Records officer**
+    releases the records, and each requester gets their own reply`"]
+    G["`**Records Desk**
+    publishes them in the reading room`"]
+    A --> B --> C
+    C -->|"already published"| D
+    C -->|"needs a search"| E
+    E --> F --> G
+    G -.->|"the next request for them"| D
+    classDef person fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
+    classDef app fill:#F7F8F9,stroke:#8590A2,color:#172B4D
+    class A,C,D,F person
+    class B,E,G app

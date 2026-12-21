@@ -102,3 +102,35 @@ Model output is cached by content hash; if the model is off, slow or wrong, the 
 **D36. An item that refers back stays one ask, in its own terms.** Found on the real site: "6. The same data requested above, except for speed camera tickets" was restated as "Speed camera data: the same items requested for red light cameras, …". The model check then counted the red light dataset as part of the answer. The split rule now says that such an item is one ask, restated in its own terms, naming only its own subject. "Write it out in its own terms" on its own made the model split the item into four speed camera asks (9 items instead of the requester's 6), which breaks the requester's numbering. The check rule adds that a source about a different program, place or kind of record does not answer an item. Cache versions: split v6, check v3. All 14 sample texts were re-split and reviewed.
 
 **D37. The Rovo agent checked on the real site; two fixes.** "Ask Records Desk in Rovo" on the Today page opens Rovo chat with the Records Desk agent and its question. The agent called the app's Get due work action and answered from the live requests. (1) The action counted answered requests as due: 15, where the Today page said 13. Answered requests are now listed apart, as requests to resolve. (2) With the Rovo panel open, the Today page is about 600 px wide, and the tab labels were cut ("Ready to sen…"). Two labels are shorter ("To send", "Shared"), the header wraps, a date in the current year is shown without the year, and the request column is wider. Answered requests under "Asked again" say "Answered on time" instead of a due date.
+
+**D38. Requests the harness sends are queued like arrivals.** Measuring the demo showed the six-item letter sent by
+`scripts/dev.sh sendLetter` was never prepared: the harness runs as the app, and the trigger's `ignoreSelf` drops the
+app's own events (on purpose, so the app's own edits do not loop). The harness now queues the same "prepare" message
+the trigger queues for a request a person or an email sends. The settings page's "Send the six-item letter now" runs
+as the user, so the trigger fires as for any request; that path is unchanged.
+
+**D39. A match with released records says what agrees, and names the records.** On the live site the film's
+follow-up request matched the released footage page, but the reasons said only "It covers 2019 only." and "Words in
+common". (1) A released page's match now lists what agrees first ("Same intersection: Fullerton & Narragansett",
+"Same date: 16 Sep 2019", "Same time: 4:00–4:30 am"), from the same helper that explains request-to-request matches;
+the coverage note is dropped when a date already agrees, and street names are not repeated as words in common.
+(2) A search task, and the page published from it, is titled with the place, date and time its item names ("Red
+light camera video footage, Fullerton & Narragansett, 16 Sep 2019, 4:00–4:30 am"), not just "Red light camera video
+footage", so the reading room and the next requester's reply say which records. (3) "Fullerton Ave and Narragansett
+Ave" (both sides named as streets, no "at") is read as an intersection, and "16 Sep 2019" (the app's own date format)
+as a date. Tests cover each.
+
+**D40. Submission kit.** The README opens with the one-line pitch and a user-flow diagram, and "How it works" has the
+architecture diagram (Mermaid, rendered and checked with mermaid-cli 12.2; node labels use Mermaid markdown strings,
+which wrap the same way in any font, so GitHub's rendering matches the exported PNGs). The scripts no longer contain
+local paths: credentials come from an env file named by `RECORDS_DESK_ENV`, and the data scripts find their folders
+relative to themselves. Every number in the README, Devpost text and film comes from DATA.md (sourced) or from the
+measured run in DEMO-NUMBERS.md.
+
+**D41. Released files are attached to the reading-room page.** The measured run's logs showed "Attach files to page
+failed (401): scope does not match": the published page listed the files but did not carry them, because the
+manifest had no Confluence attachment scope. Added `read:content-details:confluence` and `write:attachment:confluence`
+(the granular scopes the attachment endpoint requires), deployed with the major-version approval, and upgraded the
+site installation (`forge install --upgrade`; on another site, an admin approves the update in Manage apps).
+`scripts/deploy.sh` now passes extra flags (such as `--approve MAJOR_VERSION_RULE`) to
+`forge deploy`. The measured journey now checks the page's attachments.

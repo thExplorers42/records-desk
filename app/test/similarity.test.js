@@ -125,6 +125,9 @@ test('released footage answers the same night and half hour, not another half ho
   const verdict = (ask) => matchPublished(ask, [page], { todayYear: 2026 })[0];
   const same = verdict('Red light camera video at Fullerton & Narragansett, Sept 16 2019, 4:00-4:30 am');
   assert.equal(same.verdict, 'published');
+  // What agrees comes first, and the date already says the year: no "It covers 2019 only." after it.
+  assert.deepEqual(same.reasons.slice(0, 3).map((r) => r.text), ['Same intersection: Fullerton & Narragansett', 'Same date: 16 Sep 2019', 'Same time: 4:00–4:30 am']);
+  assert.ok(!same.reasons.some((r) => /^It covers/.test(r.text)));
   const earlier = verdict('Red light camera video footage at Narragansett & Fullerton on Sept 16, 2019 between 3 am - 3:30 am');
   assert.equal(earlier.verdict, 'related');
   assert.equal(earlier.reasons[0].text, 'Different times: 3:00–3:30 am / 4:00–4:30 am');
@@ -137,4 +140,30 @@ test('released footage answers the same night and half hour, not another half ho
   const night = verdict('Red light camera video at Fullerton & Narragansett on Sept 18 2019 4-4:30 am');
   assert.equal(night.verdict, 'related');
   assert.match(night.reasons[0].text, /^Different dates: 18 Sep 2019 \/ 16 Sep 2019/);
+});
+
+test('a search task and its page say which records: place, date and time', async () => {
+  const { anchorTitle } = await import('../src/core/similarity.js');
+  const { fingerprint } = await import('../src/core/text.js');
+  const t = (label, text) => anchorTitle(label, fingerprint(text));
+  assert.equal(t('Red light camera video footage', 'Red light camera video footage at Narragansett and Fullerton on September 16, 2019, 4:00 to 4:30 am'),
+    'Red light camera video footage, Fullerton & Narragansett, 16 Sep 2019, 4:00–4:30 am');
+  assert.equal(t('Speed camera tickets issued', 'All speed camera tickets issued since 2014'), 'Speed camera tickets issued');
+  assert.equal(t('Building permits for 1830 N Besly Ct', 'Building permits for 1830 N Besly Ct from 2015 to 2020'), 'Building permits for 1830 N Besly Ct');
+});
+
+test('streets named with their suffixes make an intersection; dates can be written day first', async () => {
+  const { fingerprint } = await import('../src/core/text.js');
+  const { matchPublished } = await import('../src/core/match.js');
+  const { releasePageBody, pageToSource } = await import('../src/forge/confluence.js');
+  const ask = 'Requesting the red light camera video for Fullerton Ave and Narragansett Ave on September 16, 2019, between 4:00 and 4:30 AM, for an insurance claim.';
+  assert.deepEqual(fingerprint(ask).intersections, ['fullerton & narragansett']);
+  assert.deepEqual(fingerprint('Red light camera video footage, Fullerton & Narragansett, 16 Sep 2019, 4:00–4:30 am').dates, ['2019-09-16']);
+  // The film's follow-up request against the page a release published: what agrees, then the words, once each.
+  const title = 'Red light camera video footage, Fullerton & Narragansett, 16 Sep 2019, 4:00–4:30 am';
+  const body = releasePageBody({ summary: 'Red light camera video footage at Narragansett and Fullerton on September 16, 2019, 4:00 to 4:30 am', requests: [1, 2], files: ['footage.mp4'], released: 'Mon 21 Dec 2026', covers: '2019' });
+  const page = pageToSource({ id: 101, title, body: { storage: { value: body } }, webUrl: 'https://example.test/p/101' });
+  const m = matchPublished(ask, [page], { todayYear: 2026 })[0];
+  assert.equal(m.verdict, 'published');
+  assert.deepEqual(m.reasons.map((r) => r.text), ['Same intersection: Fullerton & Narragansett', 'Same date: 16 Sep 2019', 'Same time: 4:00–4:30 am', 'Words in common with its title: red light camera video footage']);
 });

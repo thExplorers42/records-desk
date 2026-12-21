@@ -1,0 +1,7 @@
+# Rovo agent proof: forge logs for the get-due-work action (development environment)
+# Command: scripts/forge.sh logs -e development -s 6h -n 500 -f actionDueWork
+# Each line is one call of the action by the Records Desk agent in Rovo chat on the demo site (2026-12-21),
+# asked "What's due this week, and what can I send today?" from the Today page's "Ask Records Desk in Rovo" button.
+INFO    2026-12-21T06:06:26.035Z ac21a1b4-fb0b-40a9-9b2d-0f2671945455 records-desk: action {"name":"get-due-work","ms":1226,"ok":true}
+INFO    2026-12-21T06:08:51.734Z 69afb170-cd60-43a7-938c-c2d707462231 records-desk: action {"name":"get-due-work","ms":829,"ok":true}
+INFO    2026-12-21T06:12:19.835Z baf49737-62f7-4439-9bc7-0804360674e2 records-desk: action {"name":"get-due-work","ms":1245,"ok":true}

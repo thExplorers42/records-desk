@@ -1,0 +1,13 @@
+stateDiagram-v2
+    direction LR
+    state check <<choice>>
+    [*] --> check: an item of a request
+    check --> Published: found in the reading room
+    check --> Shared: another request wants the same records
+    check --> Search: records must be gathered
+    check --> Clarify: too broad to search
+    Clarify --> check: the requester answers
+    Published --> Done: reply sent with the link
+    Shared --> Done: records released to every requester
+    Search --> Done: records released
+    Done --> [*]

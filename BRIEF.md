@@ -8,7 +8,7 @@ Records offices are being flooded by AI-drafted and commercial bulk requests, ea
 - Albuquerque requests rose 59% year on year.
 - MIT Technology Review (Nov 2026) reports AI-drafted bulk requests taking "up to 20 hours a week" in one county. One clerk's few hours a week became half her day.
 
-Evidence: /Users/saurabh/Documents/a/code.noindex/hackathons/codegeist/codegeist-context/research/round3/c-business-teams/SUMMARY.md and voices.csv. Verify and extend with your own sources, e.g.:
+Evidence: the team's research pack (round 3, business teams: SUMMARY.md and voices.csv). Verify and extend with your own sources, e.g.:
 - r/foia
 - records-officer forums
 - state statutes for deadlines (e.g. Texas PIA, California CPRA, federal FOIA's 20 working days)

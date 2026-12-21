@@ -9,6 +9,8 @@ import { extensionNotice, releaseNotice, toText } from '../core/letters.js';
 import { clarificationQuestion, OUTCOMES } from '../core/outcomes.js';
 import { sameRecordsGroup, earliestDue } from '../core/state.js';
 import { askPeriod } from '../core/coverage.js';
+import { anchorTitle } from '../core/similarity.js';
+import { fingerprint } from '../core/text.js';
 import { panelView, daysPhrase, toneFor } from '../core/view.js';
 import { daysLeft, computeDeadline } from '../core/deadlines.js';
 import {
@@ -261,7 +263,8 @@ export async function createSearchTask(issueKey, askId) {
   const type = taskIssueType(project);
   if (!type) throw new UserError('This project has no task issue type for search tasks.');
   const due = earliestDue(group);
-  const title = ask.label || ask.text;
+  // The task and any page published from it say which records: place, date and time, not only "video footage".
+  const title = anchorTitle(ask.label || ask.text, fingerprint(ask.text || ''));
   const summary = `Search: ${title}`.slice(0, 250);
   const desc = [
     { type: 'p', text: `Records to gather: ${ask.text}` },

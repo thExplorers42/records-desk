@@ -267,3 +267,5 @@ permissions:
     - write:confluence-space
     - search:confluence
     - read:confluence-content.summary
+    - read:content-details:confluence
+    - write:attachment:confluence

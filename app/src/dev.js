@@ -27,6 +27,12 @@ async function project(key) {
   return { id: String(p.id), key: p.key };
 }
 
+// The harness acts as the app, and the trigger ignores the app's own events (ignoreSelf), so a request the harness
+// sends is queued here exactly as the trigger queues one that a person or an email sends.
+async function arrive(p, issueKey) {
+  await enqueue({ type: 'prepare', issueKey, force: false }, { projectId: p.id });
+}
+
 const OPS = {
   settings: async ({ projectKey }) => { const p = await project(projectKey); return settingsInfo(p.id, p.key); },
   save: async ({ projectKey, patch }) => { const p = await project(projectKey); return saveSettings(p.id, patch, { projectKey: p.key }); },
@@ -35,7 +41,7 @@ const OPS = {
   seedRoom: async ({ projectKey }) => { const p = await project(projectKey); let r; do { r = await seedReadingRoom(p.id, p.key); } while (r.remaining); return r; },
   refreshRoom: async ({ projectKey }) => { const p = await project(projectKey); const s = await getSettings(p.id); return (await refreshSources({ ...s, projectKey: p.key })).map((x) => ({ title: x.title, url: x.url, kind: x.kind, cols: x.columns.length })); },
   loadSample: async ({ projectKey }) => { const p = await project(projectKey); const keys = []; let r; do { r = await loadSampleRequests(p.id, p.key); keys.push(...(r.keys || [])); } while (r.remaining); return { ...r, keys }; },
-  sendLetter: async ({ projectKey }) => { const p = await project(projectKey); return sendSampleLetter(p.id, p.key); },
+  sendLetter: async ({ projectKey }) => { const p = await project(projectKey); const r = await sendSampleLetter(p.id, p.key); await arrive(p, r.key); return r; },
   // The film's last request: someone else asks for footage that was just released and published. Written for the
   // demo in the City log's own style (not a logged request); disclosed in submission/DEMO-SCRIPT.md.
   sendFollowUp: async ({ projectKey }) => {
@@ -44,6 +50,7 @@ const OPS = {
     const type = pickRequestType(await requestTypes(sd.id));
     const who = await ensureCustomer(sd.id, 'records-desk-demo-followup@example.com', 'Insurance adjuster (demo)', 'user');
     const issue = await createRequest({ serviceDeskId: sd.id, requestTypeId: type.id, summary: 'Red light camera video, Fullerton & Narragansett', description: 'Requesting the red light camera video for Fullerton Ave and Narragansett Ave on September 16, 2019, between 4:00 and 4:30 AM, for an insurance claim.', onBehalfOf: who, who: 'user' });
+    await arrive(p, issue.issueKey);
     return { key: issue.issueKey };
   },
   // Try the split prompt on any text without reading or writing the cache.

@@ -17,14 +17,16 @@ Method (deliberately simple, not a classifier):
 Examples exclude any request that looks like it holds a name, e-mail, phone or street address.
 """
 import csv
+import os
+import tempfile
 import json
 import random
 import re
 from collections import Counter, defaultdict
 
-ROOT = "/Users/saurabh/Documents/a/code.noindex/hackathons/codegeist/apps/records-requests/data/derived"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "derived"))
 csv.field_size_limit(10_000_000)
-SCRATCH = "/private/tmp/claude-501/-Users-saurabh-Documents-a-code-noindex-hackathons-codegeist/b1c1ca11-ecf5-4972-b3e6-e779b12d53d0/scratchpad"
+SCRATCH = os.environ.get("SCRATCH") or tempfile.gettempdir()  # review files that hold request text stay out of the repo
 
 STOP = set("""a an the and or of for in on to by at with from as is are be per vs via not all any
 chicago city cook county illinois data dataset datasets current historical deprecated deprecated map maps

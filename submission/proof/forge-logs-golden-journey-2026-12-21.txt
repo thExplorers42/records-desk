@@ -1,0 +1,43 @@
+# forge logs for the measured golden journey, development environment, 2026-12-21 (UTC)
+# Command: scripts/forge.sh logs -e development -s 20m -n 1000   (records-desk lines only; the third column is the invocation id)
+
+## Before D41: the release could not attach the files to the reading-room page (no Confluence attachment scope)
+WARN    2026-12-21T06:46:32.500Z 017e5ced-0811-4255-94a8-cabe6db48d46 records-desk: page files Attach files to page failed (401): {"code":401,"message":"Unauthorized; scope does not match"}
+WARN    2026-12-21T06:52:39.619Z 15402c0b-9a46-445f-9fed-9f233fdeecfa records-desk: page files Attach files to page failed (401): {"code":401,"message":"Unauthorized; scope does not match"}
+
+## 06:53: a one-item request created through the JSM REST API as a person; nothing cached (model split 1,278 ms)
+INFO    2026-12-21T06:53:19.800Z 04703682-7a0a-4116-97ba-824bfc2681f0 records-desk: model split {"asks":1,"ms":1278,"usage":{"input_tokens":1409,"output_tokens":240,"total_tokens":1649}}
+INFO    2026-12-21T06:53:21.249Z 04703682-7a0a-4116-97ba-824bfc2681f0 records-desk: prepared {"key":"PRR-83","items":1,"method":"model","due":"2026-12-29","counts":{"shared":1},"links":["PRR-67"]}
+INFO    2026-12-21T06:53:21.499Z 04703682-7a0a-4116-97ba-824bfc2681f0 records-desk: preparing look-alikes again {"key":"PRR-83","lookalikes":["PRR-67"]}
+INFO    2026-12-21T06:53:49.693Z 22ba5fb9-1201-40b3-81a3-735638eaa1f6 records-desk: prepared {"key":"PRR-67","items":1,"method":"model","due":"2026-12-18","counts":{"shared":1},"links":["PRR-83"]}
+
+## 07:00-07:03: demo reset (13 sample requests), the journey, a real arrival, and two uncached splits of the six-item letter
+## After D41: "released ... files: 1, page: 3702965" and no "page files" warning
+INFO    2026-12-21T07:00:02.775Z 8525d958-20c4-4acf-b2f2-566e6d6f2eef records-desk: prepared {"key":"PRR-84","items":1,"method":"model","due":"2026-12-18","counts":{"search":1},"links":[]}
+INFO    2026-12-21T07:00:04.141Z 8525d958-20c4-4acf-b2f2-566e6d6f2eef records-desk: prepared {"key":"PRR-85","items":1,"method":"model","due":"2026-12-22","counts":{"search":1},"links":[]}
+INFO    2026-12-21T07:00:05.485Z 8525d958-20c4-4acf-b2f2-566e6d6f2eef records-desk: prepared {"key":"PRR-86","items":1,"method":"model","due":"2026-12-22","counts":{"search":1},"links":[]}
+INFO    2026-12-21T07:00:06.979Z 8525d958-20c4-4acf-b2f2-566e6d6f2eef records-desk: prepared {"key":"PRR-87","items":5,"method":"model","due":"2026-12-23","counts":{"search":5},"links":[]}
+INFO    2026-12-21T07:00:10.892Z 7fb1ecfd-739c-4628-9044-a62f96098405 records-desk: prepared {"key":"PRR-92","items":1,"method":"model","due":"2026-12-24","counts":{"search":1},"links":[]}
+INFO    2026-12-21T07:00:12.347Z 7fb1ecfd-739c-4628-9044-a62f96098405 records-desk: prepared {"key":"PRR-93","items":1,"method":"model","due":"2026-12-28","counts":{"search":1},"links":[]}
+INFO    2026-12-21T07:00:13.704Z 7fb1ecfd-739c-4628-9044-a62f96098405 records-desk: prepared {"key":"PRR-94","items":1,"method":"model","due":"2026-12-28","counts":{"clarify":1},"links":[]}
+INFO    2026-12-21T07:00:15.060Z 7fb1ecfd-739c-4628-9044-a62f96098405 records-desk: prepared {"key":"PRR-95","items":1,"method":"model","due":"2026-12-29","counts":{"published":1},"links":[]}
+INFO    2026-12-21T07:00:27.264Z 7ca5e275-eca2-46f3-8cae-3c8416b5dc3c records-desk: prepared {"key":"PRR-96","items":1,"method":"model","due":"2026-12-29","counts":{"published":1},"links":[]}
+INFO    2026-12-21T07:00:33.763Z 3339b6d6-d8ec-4194-b08a-84aa9e51cd80 records-desk: prepared {"key":"PRR-88","items":1,"method":"model","due":"2026-12-23","counts":{"shared":1},"links":["PRR-85"]}
+INFO    2026-12-21T07:00:34.022Z 3339b6d6-d8ec-4194-b08a-84aa9e51cd80 records-desk: preparing look-alikes again {"key":"PRR-88","lookalikes":["PRR-85"]}
+INFO    2026-12-21T07:00:35.520Z 3339b6d6-d8ec-4194-b08a-84aa9e51cd80 records-desk: prepared {"key":"PRR-89","items":2,"method":"model","due":"2026-12-23","counts":{"search":2},"links":[]}
+INFO    2026-12-21T07:00:37.018Z 3339b6d6-d8ec-4194-b08a-84aa9e51cd80 records-desk: prepared {"key":"PRR-90","items":1,"method":"model","due":"2026-12-24","counts":{"search":1},"links":[]}
+INFO    2026-12-21T07:00:38.943Z 3339b6d6-d8ec-4194-b08a-84aa9e51cd80 records-desk: prepared {"key":"PRR-91","items":1,"method":"model","due":"2026-12-24","counts":{"shared":1},"links":["PRR-86"]}
+INFO    2026-12-21T07:00:39.099Z 3339b6d6-d8ec-4194-b08a-84aa9e51cd80 records-desk: preparing look-alikes again {"key":"PRR-91","lookalikes":["PRR-86"]}
+INFO    2026-12-21T07:00:49.454Z 23f23e09-33e6-40c7-84ad-b96196aacefe records-desk: prepared {"key":"PRR-85","items":1,"method":"model","due":"2026-12-22","counts":{"shared":1},"links":["PRR-88"]}
+INFO    2026-12-21T07:00:54.380Z 55605bbd-8749-4729-9078-4f705b9c45a0 records-desk: prepared {"key":"PRR-86","items":1,"method":"model","due":"2026-12-22","counts":{"shared":1},"links":["PRR-91"]}
+INFO    2026-12-21T07:01:53.077Z ceb53c9b-d1aa-41c6-ac57-57495375914c records-desk: prepared {"key":"PRR-97","items":6,"method":"model","due":"2026-12-29","counts":{"published":1,"search":5},"links":[]}
+INFO    2026-12-21T07:01:59.236Z 5c74a4d8-dcce-42ca-b1d2-3f06fe79647f records-desk: search task {"taskKey":"PRR-98","waiting":["PRR-85","PRR-88"],"due":"2026-12-22"}
+INFO    2026-12-21T07:02:10.470Z ebc99b0e-eaa2-421d-aa0d-4378a3d68a97 records-desk: released {"taskKey":"PRR-98","to":["PRR-85","PRR-88"],"files":1,"page":"3702965"}
+INFO    2026-12-21T07:02:13.136Z 9091efc5-8dc4-4832-996b-efcebb13eb7d records-desk: prepared {"key":"PRR-84","items":1,"method":"model","due":"2026-12-18","counts":{"search":1},"links":[]}
+INFO    2026-12-21T07:02:17.499Z b0493f5f-c9eb-48d8-95d7-6c4ab5f16faa records-desk: model check {"pairs":1,"items":1,"sources":1,"verdicts":["A1-S1:answers"],"ms":923,"usage":{"input_tokens":1251,"output_tokens":62,"total_tokens":1313}}
+INFO    2026-12-21T07:02:18.462Z b0493f5f-c9eb-48d8-95d7-6c4ab5f16faa records-desk: prepared {"key":"PRR-99","items":1,"method":"model","due":"2026-12-29","counts":{"published":1},"links":[]}
+INFO    2026-12-21T07:02:25.906Z b15af804-8605-4d2c-a3e0-ebf75d9d0e46 records-desk: prepared {"key":"PRR-100","items":1,"method":"model","due":"2026-12-29","counts":{"shared":1},"links":["PRR-84"]}
+INFO    2026-12-21T07:02:26.049Z b15af804-8605-4d2c-a3e0-ebf75d9d0e46 records-desk: preparing look-alikes again {"key":"PRR-100","lookalikes":["PRR-84"]}
+INFO    2026-12-21T07:02:49.281Z 7c60586d-ffff-4ca9-aa8f-3235d9c2c1b0 records-desk: prepared {"key":"PRR-84","items":1,"method":"model","due":"2026-12-18","counts":{"shared":1},"links":["PRR-100"]}
+INFO    2026-12-21T07:03:11.722Z ae7c477e-a8ec-4431-bedb-7354192de585 records-desk: model split {"asks":6,"ms":2841,"usage":{"input_tokens":1545,"output_tokens":757,"total_tokens":2302}}
+INFO    2026-12-21T07:03:14.713Z 4bb83238-df01-4f86-937b-f01a8e242a2f records-desk: model split {"asks":6,"ms":2500,"usage":{"input_tokens":1545,"output_tokens":644,"total_tokens":2189}}

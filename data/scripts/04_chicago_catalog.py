@@ -6,11 +6,12 @@ Writes: data/derived/chicago_catalog.json  (array of {id,name,description<=600 c
 Source: https://api.us.socrata.com/api/catalog/v1  (no key needed for modest use)
 """
 import json
+import os
 import time
 import subprocess
 import urllib.parse
 
-OUT = "/Users/saurabh/Documents/a/code.noindex/hackathons/codegeist/apps/records-requests/data/derived/chicago_catalog.json"
+OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "derived", "chicago_catalog.json"))
 API = "https://api.us.socrata.com/api/catalog/v1"
 TYPES = ["dataset", "map", "chart", "file", "href"]
 LIMIT = 100

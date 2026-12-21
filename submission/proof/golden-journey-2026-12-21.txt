@@ -1,0 +1,77 @@
+# Records Desk golden journey on the demo site, measured 2026-12-21 07:01 UTC
+# Development environment (dev harness), project PRR, Illinois FOIA rule. Produced by a script; no credentials.
+
+## 1. After the demo reset: 13 sample requests prepared
+Today counts: {"open": 13, "dueSoon": 13, "overdue": 1, "ready": 13, "waiting": 0, "searches": 2, "answered": 0}
+  PRR-84 due 2026-12-18 | {"search": 1} | shares records with - | Red light camera video, Narragansett & Fullerton, 16 Sep 2019 (3:00 am)
+  PRR-85 due 2026-12-22 | {"shared": 1} | shares records with ['PRR-88'] | Red light camera video, Narragansett & Fullerton, 16 Sep 2019 (4:00 am)
+  PRR-86 due 2026-12-22 | {"shared": 1} | shares records with ['PRR-91'] | Camera and parking ticket payments by payment method, 2020-2025
+  PRR-87 due 2026-12-23 | {"search": 5} | shares records with - | Speed camera tickets by camera and day, 2024
+  PRR-88 due 2026-12-23 | {"shared": 1} | shares records with ['PRR-85'] | Video footage request: Fullerton & Narragansett
+  PRR-89 due 2026-12-23 | {"search": 2} | shares records with - | Operation manuals for red light and speed camera equipment
+  PRR-90 due 2026-12-24 | {"search": 1} | shares records with - | Red light and speed camera revenue, January to July 2025
+  PRR-91 due 2026-12-24 | {"shared": 1} | shares records with ['PRR-86'] | FOIA request: ticket payment methods
+  PRR-92 due 2026-12-24 | {"search": 1} | shares records with - | Speed camera program data sharing agreements
+  PRR-93 due 2026-12-28 | {"search": 1} | shares records with - | Speed camera ticket revenue records
+  PRR-94 due 2026-12-28 | {"clarify": 1} | shares records with - | Red light and speed camera records
+  PRR-95 due 2026-12-29 | {"published": 1} | shares records with - | Speed camera locations
+  PRR-96 due 2026-12-29 | {"published": 1} | shares records with - | Traffic counts 2016-2020
+Requests: 13. Items: 18. Outcomes: {"search": 11, "shared": 4, "clarify": 1, "published": 2}
+
+## 2. The six-item letter arrives (sent by the harness, queued as the trigger queues an arrival)
+PRR-97 "Red light and speed camera data": created 2026-12-21T02:01:50.185-0500, prepared 2026-12-21T07:01:51.952Z: 1.8 s after creation; method model
+Due date (Jira field): 2026-12-29; rule us-il
+   step: Received Mon 21 Dec 2026.
+   step: 5 business days after receipt → Tue 29 Dec 2026. Skips Fri 25 Dec 2026 (Christmas Day). (5 ILCS 140/3(d))
+  item 1: published | Red light camera locations | Already published: Red Light Camera Locations. | Red Light Camera Locations | Has the fields asked for: LOCATION; Words in common with its title: red light camera locations
+  item 2: search | Red light violations by camera | Partly published (Red Light Camera Violations); the rest needs a search. | Red Light Camera Violations | It covers July 1, 2014 to the present, so earlier records are not in it.; Has the fields asked for: VIOLATIONS; Words in common with its title: red light camera violations
+  item 3: search | Red light fines paid by camera | Needs a search of the records. |  | 
+  item 4: search | Red light fines unpaid by camera | Needs a search of the records. |  | 
+  item 5: search | Red light camera tickets issued | Partly published (Red Light Camera Violations); the rest needs a search. | Red Light Camera Violations | It does not include cited party name or vehicle description, fine amount, payment status or citation time.; It covers July 1, 2014 to the present, so earlier records are not in it.; Has the fields asked for: VIOLATION DATE, VIOLATIONS, LOCATION
+  item 6: search | Speed camera tickets issued | Partly published (Speed Camera Violations); the rest needs a search. | Speed Camera Violations | It does not include cited party name or vehicle description, fine amount, payment status or citation time.; It covers July 1, 2014 to the present, so earlier records are not in it.; Has the fields asked for: VIOLATION DATE, VIOLATIONS, LOCATION
+Reply draft (first lines):
+   | Hello,
+   | 
+   | Thank you for your request, received on Mon 21 Dec 2026. We have read it as 6 separate items and set out where each one stands below.
+   | 
+   | 1. Red light camera locations
+   | 
+   |    This is already published: Red Light Camera Locations.
+   |    https://data.cityofchicago.org/d/thvf-6diy
+   | 
+   | 2. Red light violations by camera
+   | 
+   |    Part of this is already published: Red Light Camera Violations. It covers July 1, 2014 to the present, so earlier records are not in it.
+   |    https://data.cityofchicago.org/d/spqx-js37
+   | 
+
+## 3. Two requesters, the same footage: one search task
+PRR-85 item 1: shared | The same records as PRR-88 item 1.
+   same records as PRR-88 item 1 (same): Same intersection: Fullerton & Narragansett; Same date: 16 Sep 2019; Same time: 4:00–4:30 am
+   related PRR-84 item 1 (related): Different times: 4:00–4:30 am / 3:00–3:30 am; Same intersection: Fullerton & Narragansett; Same date: 16 Sep 2019
+Create search task: PRR-98 "Search: Red light camera video footage, Fullerton & Narragansett, 16 Sep 2019, 4:00–4:30 am", due 2026-12-22 (2738 ms)
+
+## 4. Release to both requesters, and publish
+Attached (stand-in file): red-light-camera-video-fullerton-narragansett-2019-09-16-0400.txt
+Waiting requests: PRR-85 (1 business day left), PRR-88 (2 business days left)
+  preview for PRR-85: The records for item 1 of your request (Red light camera video footage) are ready. They are attached: red-light-camera-video-fullerton-narragansett-2019-09-16-0400.txt.
+  preview for PRR-88: The records for item 1 of your request (Intersection video footage, Sept 16 2019) are ready. They are attached: red-light-camera-video-fullerton-narragansett-2019-09-16-0400.txt.
+Release: Released to 2 requests and published. Task moved to Done. (7883 ms). Page: "Red light camera video footage, Fullerton & Narragansett, 16 Sep 2019, 4:00–4:30 am"
+Files attached to the reading-room page: red-light-camera-video-fullerton-narragansett-2019-09-16-0400.txt
+
+## 5. Different records stay apart: the 3:00 am request
+PRR-84 item 1: search | Needs a search of the records. | released page: Different times: 3:00–3:30 am / 4:00–4:30 am; It covers 2019 only.; Words in common with its title: red light camera video footage, fullerton, narragansett
+
+## 6. The next request for the same footage (written for the film, sent by the harness)
+PRR-99: prepared 2.5 s after creation | item 1: published | Already published: Red light camera video footage, Fullerton & Narragansett, 16 Sep 2019, 4:00–4:30 am. | Same intersection: Fullerton & Narragansett; Same date: 16 Sep 2019; Same time: 4:00–4:30 am
+
+## 7. Today after the journey
+Today counts: {"open": 15, "dueSoon": 13, "overdue": 1, "ready": 13, "waiting": 0, "searches": 1, "answered": 2}
+
+## 8. A request that arrives the way a person's does (JSM REST API as the developer account; the Jira trigger queues it)
+PRR-100 (created through the JSM REST API as a person; trigger → queue → worker): prepared 2.7 s after creation; method model; item 1: shared | The same records as PRR-84 item 1. | same records as PRR-84: Same intersection: Fullerton & Narragansett; Same date: 16 Sep 2019; Same time: 3:00–3:30 am
+   (Its text matches an earlier request's, so the model split came from the cache. The first time, at 06:53 UTC:)
+   PRR-83 (created through the JSM REST API as a person; trigger → queue → worker, model split not cached): prepared 4.4 s after creation; method model; item 1: shared | The same records as PRR-67 item 1. | same records as PRR-67: Same intersection: Fullerton & Narragansett; Same date: 16 Sep 2019; Same time: 3:00–3:30 am
+
+## 9. The model split of the six-item letter without the cache (scripts/dev.sh split, twice, 07:03 UTC)
+   6 items each time; 2,841 ms and 2,500 ms (2,302 and 2,189 tokens). See forge-logs-golden-journey-2026-12-21.txt.

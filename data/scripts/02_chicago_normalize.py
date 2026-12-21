@@ -15,7 +15,7 @@ import statistics
 import sys
 from datetime import date, datetime, timezone
 
-ROOT = "/Users/saurabh/Documents/a/code.noindex/hackathons/codegeist/apps/records-requests/data"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 RAW = os.path.join(ROOT, "raw", "chicago_foia_logs")
 OUT = os.path.join(ROOT, "derived")
 

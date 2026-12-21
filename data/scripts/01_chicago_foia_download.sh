@@ -5,7 +5,7 @@
 #       410 Gone ("feature_deprecated", SODA1 removed Dec 2026). The SODA3 full export
 #       /api/v3/views/<id>/export.csv needs no app token for public datasets.
 set -euo pipefail
-RAW=/Users/saurabh/Documents/a/code.noindex/hackathons/codegeist/apps/records-requests/data/raw/chicago_foia_logs
+RAW="$(cd "$(dirname "$0")/.." && pwd)/raw/chicago_foia_logs"
 mkdir -p "$RAW/csv" "$RAW/metadata"
 UA="records-requests-research/0.1 (hackathon data research)"
 # Catalog: all assets in the portal's FOIA category, plus a keyword search (catches 2 stray FOIA datasets outside the category)

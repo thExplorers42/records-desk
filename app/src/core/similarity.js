@@ -191,6 +191,42 @@ export function anchorConflicts(a, b, { years = true } = {}) {
   return anchors(a, b).conflicts.filter((r) => years || r.key !== 'year').map(({ kind, text }) => ({ kind, text }));
 }
 
+/** What two descriptions name in common that points to the same records: a place, a reference, a date, a time. */
+function agreements(x) {
+  const { A, B, sharedAddr, sharedInter, sharedRef, sharedDates, incident } = x;
+  const out = [];
+  if (sharedAddr.length) out.push({ kind: 'address', text: `Same address: ${sharedAddr.map(placeName).join(', ')}` });
+  if (sharedInter.length) out.push({ kind: 'address', text: `Same intersection: ${sharedInter.map(placeName).join(', ')}` });
+  if (sharedRef.length) out.push({ kind: 'reference', text: `Same reference: ${sharedRef.join(', ')}` });
+  if (sharedDates.length && (incident(A) || incident(B))) out.push({ kind: 'date', text: `Same date: ${sharedDates.map(day).join(', ')}` });
+  if (A.times.length && B.times.length && !x.timeConflict) {
+    const [wa, wb] = [fmtWindow(A.times[0]), fmtWindow(B.times[0])];
+    out.push({ kind: 'time', text: wa === wb ? `Same time: ${wa}` : `Overlapping times: ${wa} / ${wb}` });
+  }
+  return out;
+}
+
+/**
+ * A title that says which records: the item's short label plus the place, date and time its text names.
+ * ("Red light camera video footage", fingerprint of "… at Narragansett and Fullerton on September 16, 2019, 4:00 to
+ * 4:30 am") → "Red light camera video footage, Fullerton & Narragansett, 16 Sep 2019, 4:00–4:30 am".
+ */
+export function anchorTitle(label, fp = {}) {
+  const parts = [String(label || '').trim()];
+  const has = (x) => parts[0].toLowerCase().includes(String(x).toLowerCase());
+  const place = (fp.intersections || [])[0] || ((fp.addresses || []).length === 1 ? fp.addresses[0] : null);
+  if (place && !String(place).split(/\s*&\s*|\s+/).every((w) => !w || has(w))) parts.push(placeName(place));
+  const dates = fp.dates || [];
+  if (dates.length >= 1 && dates.length <= 2) parts.push(dates.map(day).join(' and '));
+  if ((fp.times || []).length) parts.push(fmtWindow(fp.times[0]));
+  return parts.filter(Boolean).join(', ');
+}
+
+/** The place, reference, date and time that `a` and `b` (for example a page of released records) both name. */
+export function anchorAgreements(a, b) {
+  return agreements(anchors(a, b));
+}
+
 /**
  * Compare two fingerprints (from text.fingerprint) that were vectorised against the same IDF.
  * Returns a verdict the matcher can act on and reasons a clerk can read.
@@ -211,14 +247,7 @@ export function compare(a, b, va, vb, thresholds = {}) {
   const x = anchors(a, b);
   const { A, B, sharedAddr, sharedInter, sharedRef, sharedDates, place, anchorMatch, incident } = x;
 
-  if (sharedAddr.length) reasons.push({ kind: 'address', text: `Same address: ${sharedAddr.map(placeName).join(', ')}` });
-  if (sharedInter.length) reasons.push({ kind: 'address', text: `Same intersection: ${sharedInter.map(placeName).join(', ')}` });
-  if (sharedRef.length) reasons.push({ kind: 'reference', text: `Same reference: ${sharedRef.join(', ')}` });
-  if (sharedDates.length && (incident(A) || incident(B))) reasons.push({ kind: 'date', text: `Same date: ${sharedDates.map(day).join(', ')}` });
-  if (A.times.length && B.times.length && !x.timeConflict) {
-    const [wa, wb] = [fmtWindow(A.times[0]), fmtWindow(B.times[0])];
-    reasons.push({ kind: 'time', text: wa === wb ? `Same time: ${wa}` : `Overlapping times: ${wa} / ${wb}` });
-  }
+  reasons.push(...agreements(x));
   const seq = A.seq || (A.terms || []).filter((w) => !w.includes('_'));
   // Words already said by a place or date reason ("Same intersection: Fullerton & Narragansett") are not repeated.
   const skip = new Set([...MONTH_WORDS, ...[...sharedAddr, ...sharedInter].flatMap((w) => tokens(w))]);

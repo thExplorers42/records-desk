@@ -174,7 +174,7 @@ function isoDate(y, mo, d) {
   return date.toISOString().slice(0, 10);
 }
 
-/** Explicit dates in the text, ISO formatted, sorted. Supports 2/17/17, 02/17/2017, Feb 17, 2017, 2017-02-17. */
+/** Explicit dates in the text, ISO formatted, sorted. Supports 2/17/17, 02/17/2017, Feb 17, 2017, 17 Feb 2017, 2017-02-17. */
 export function extractDates(text) {
   const src = String(text || '');
   const out = new Set();
@@ -190,6 +190,12 @@ export function extractDates(text) {
   while ((m = named.exec(src))) {
     const iso = isoDate(Number(m[3]), MONTHS[m[1].toLowerCase()], Number(m[2]));
     if (iso) out.add(iso);
+  }
+  // "16 Sep 2019", as Records Desk itself writes dates (and as many requesters outside the US do).
+  const dmy = /\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|january|feb|february|mar|march|apr|april|may|jun|june|jul|july|aug|august|sep|sept|september|oct|october|nov|november|dec|december)\.?,?\s+(\d{4})\b/gi;
+  while ((m = dmy.exec(src))) {
+    const v = isoDate(Number(m[3]), MONTHS[m[2].toLowerCase()], Number(m[1]));
+    if (v) out.add(v);
   }
   const iso = /\b(\d{4})-(\d{2})-(\d{2})\b/g;
   while ((m = iso.exec(src))) {
@@ -225,10 +231,13 @@ export function extractIntersections(text) {
   const corner = new RegExp(String.raw`corner of\s+(${street})\s+and\s+(${street})`, 'gi');
   // "footage at Narragansett and Fullerton", "the intersection of Western and Fullerton"
   const atAnd = new RegExp(String.raw`(?:\b[Aa]t|\b[Ii]ntersection of)\s+(${street})\s+and\s+(${street})`, 'g');
+  // "video for Fullerton Ave and Narragansett Ave": both sides are named as streets.
+  const named = String.raw`(?:(?:N|S|E|W|So|No)\.?\s+)?${word}(?:\s+${word}){0,2}\s+(?:Rd|Road|St|Street|Ave|Avenue|Blvd|Boulevard|Dr|Drive|Pkwy|Parkway|Expy|Expwy|Expressway|Hwy|Highway)\b\.?`;
+  const bothNamed = new RegExp(String.raw`(${named})\s+and\s+(${named})`, 'g');
   const found = new Set();
   // A side with a street suffix ("State Street") or the phrase "corner of" is a street even if the word is common.
   const plausible = (raw, key, explicit) => explicit || STREET_SUFFIX.test(raw.trim()) || !key.split(' ').some((w) => NOT_STREET.has(w));
-  for (const re of [amp, corner, atAnd]) {
+  for (const re of [amp, corner, atAnd, bothNamed]) {
     let m;
     while ((m = re.exec(src))) {
       const a = streetKey(m[1]);
