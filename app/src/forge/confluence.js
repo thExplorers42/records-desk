@@ -70,6 +70,12 @@ export async function createPage({ spaceId, title, storage, parentId, who = 'app
   return { ...p, webUrl: p?._links?.base && p._links?.webui ? `${p._links.base}${p._links.webui}` : null };
 }
 
+/** Replace a page's body (one new version). `version` is the page's current version number. */
+export async function updatePage({ id, title, storage, version, who = 'app' }) {
+  const body = { id: String(id), status: 'current', title, body: { representation: 'storage', value: storage }, version: { number: (Number(version) || 1) + 1 } };
+  return confluence(who, route`/wiki/api/v2/pages/${id}`, { method: 'PUT', body, what: `Update page "${title}"` });
+}
+
 export async function attachToPage(pageId, files, who = 'app') {
   if (!files.length) return [];
   const form = new FormData();
@@ -107,12 +113,14 @@ export function datasetPageBody(src) {
 const CHICAGO_DISCLAIMER = "This site provides applications using data that has been modified for use from its original source, www.cityofchicago.org, the official website of the City of Chicago. The City of Chicago makes no claims as to the content, accuracy, timeliness, or completeness of any of the data provided at this site. The data provided at this site is subject to change at any time. It is understood that the data provided at this site is being used at one's own risk.";
 
 /** Storage-format body for records released through Records Desk. */
-export function releasePageBody({ summary, text, requests = [], files = [], released, covers = null }) {
+export function releasePageBody({ summary, text, requests = [], files = [], released, covers = null, linkFiles = true }) {
   const parts = [];
   parts.push(`<p>${esc(summary)}</p>`);
   if (text) parts.push(`<p>${esc(text)}</p>`);
   if (covers) parts.push(`<p><strong>Covers:</strong> ${esc(covers)}</p>`);
-  if (files.length) parts.push(`<p><strong>Files:</strong> ${esc(files.join(', '))}</p>`);
+  // Each file links to the copy attached to this page, so the next person can open the records from here.
+  const file = (f) => (linkFiles ? `<ac:link><ri:attachment ri:filename="${esc(f)}" /></ac:link>` : esc(f));
+  if (files.length) parts.push(`<p><strong>Files:</strong> ${files.map(file).join(', ')}</p>`);
   parts.push(`<p><strong>Released:</strong> ${esc(released)}${requests.length ? ` in response to ${requests.length} request${requests.length === 1 ? '' : 's'}` : ''}.</p>`);
   return parts.join('\n');
 }

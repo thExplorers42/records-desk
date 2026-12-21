@@ -1,7 +1,7 @@
 # DEMO-NUMBERS: every number we show, and where it comes from
 
-Every number in the README, the Devpost text and the film is either measured on the demo site (sections 1–4, with
-the proof file) or cited from a source (section 5, details in [DATA.md](DATA.md)). Nothing is estimated.
+Every number in the README, the Devpost text and the film is either measured on the demo site (sections 1–5, with
+the proof file) or cited from a source (section 6, details in [DATA.md](DATA.md)). Nothing is estimated.
 
 ## 1. The golden journey, measured on the demo site (21 Dec 2026, 07:01 UTC)
 
@@ -26,7 +26,10 @@ sections). Logs: [submission/proof/forge-logs-golden-journey-2026-12-21.txt](sub
 | A request created through the JSM REST API as a person (the trigger path, not the harness) | Ready **4.4 s** after it was created with nothing cached (06:53 UTC; model split 1.3 s); 2.7 s when its split was cached (07:02 UTC) | 8 |
 
 Earlier runs the same morning gave the same results (letter ready in 1.8 s and 3.8 s; the follow-up in 2.4 s).
-The run before D41 published the page without the file attached; the logs show the error, and the fix.
+The run before D41 published the page without the file attached; the logs show the error, and the fix. A second run
+at 07:41 UTC, after D43, gave the letter in 1.9 s, the search task in 2.8 s, release and publish in 6.9 s and the
+next request in 2.3 s, and the page's "Files" line links the attached file
+([golden-journey-rerun-2026-12-21.txt](submission/proof/golden-journey-rerun-2026-12-21.txt)).
 
 ## 2. Model call times on the demo site (Forge LLM, Claude Haiku)
 
@@ -47,15 +50,30 @@ Records Desk agent called the app's Get due work action and answered: "There
 are 13 requests due within the next 5 business days, and all of them have a reply ready to review and send." The
 action ran 3 times in 0.8–1.2 s. Proof: [submission/proof/rovo-agent-forge-logs.txt](submission/proof/rovo-agent-forge-logs.txt).
 
-## 4. Build checks
+## 4. The MCP tools, called from an MCP client on the demo site (21 Dec 2026, 07:28 UTC)
+
+An MCP client (OAuth, Streamable HTTP) listed the five tools and called each one. Proof, with the full answers and the
+`forge logs` lines: [submission/proof/mcp-tools-2026-12-21.txt](submission/proof/mcp-tools-2026-12-21.txt).
+
+| Tool | Answer |
+|---|---|
+| get-due-work (PRR) | "14 requests due within 5 business days; 14 have a reply ready to review and send." (13 sample requests and the six-item letter) |
+| find-published ("speed camera violations by camera and day") | "1 published source may answer this.": Speed Camera Violations |
+| explain-deadline (the six-item letter) | Due Tue 29 Dec 2026; 2 steps, with 5 ILCS 140/3(d) |
+| find-similar-requests (the 3:00 am footage request) | No request for the same records; the two 4:00 am requests are related, with "Different times: 3:00–3:30 am / 4:00–4:30 am" |
+| get-request-brief (the six-item letter) | 6 items: 1 Published, 5 Search |
+
+Each call took 0.3–1.2 s in the app (`forge logs`).
+
+## 5. Build checks
 
 | Check | Result | Proof |
 |---|---|---|
 | Unit tests (`cd app && npm test`) | 68 of 68 pass | [tests-and-lint.txt](submission/proof/tests-and-lint.txt) |
 | `forge lint` | No issues found | same |
-| Production 3.0.0, `forge eligibility` | Eligible for Runs on Atlassian | [forge-production-deploy.txt](submission/proof/forge-production-deploy.txt) |
+| Production 3.1.0, `forge eligibility` | Eligible for Runs on Atlassian | [forge-production-deploy.txt](submission/proof/forge-production-deploy.txt) |
 
-## 5. Cited numbers
+## 6. Cited numbers
 
 | Number | Source |
 |---|---|

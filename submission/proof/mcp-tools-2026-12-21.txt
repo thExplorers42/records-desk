@@ -1,0 +1,357 @@
+# Records Desk MCP tools called from an MCP client, 21 Dec 2026 (UTC)
+# Endpoint: https://mcp.atlassian.com/forge/d6488451-8ff1-424f-8813-72b963453509 (Atlassian's MCP gateway for Forge apps).
+# It serves the app installed on the demo site, which is the development environment: tool names end in "_development".
+# Production 3.0.0 has the same rovo:mcp module; it is not installed on this site.
+# Client: apps/tools/mcp-client (MCP TypeScript SDK, Streamable HTTP, OAuth as the demo account). A site admin turned
+# the tools on first (Atlassian Administration → Connected apps → Records Desk → Enable tools).
+
+## tools/list
+- get-due-work_development(days, projectKey): List open public-records requests that are due soon, with due dates, days left, items and what is ready to send.
+- find-published_development(question): Check whether records are already published in the office's reading room or open data, and explain the match.
+- find-similar-requests_development(issueKey, text): Find open requests that ask for the same or related records, with the reasons (place, date, wording).
+- explain-deadline_development(issueKey): Explain how a request's legal due date was calculated, step by step, with the citation for each step.
+- get-request-brief_development(issueKey): Summarise a request: its items, the outcome of each (published, shared, search, clarify), linked requests and the reply status.
+
+## Calls and answers (each answer is in full below)
+07:28:39 UTC  get-due-work_development {"projectKey":"PRR"}  → ok=True 14 requests due within 5 business days; 14 have a reply ready to review and send.
+07:28:43 UTC  find-published_development {"question":"speed camera violations by camera and day"}  → ok=True 1 published source may answer this.
+07:28:46 UTC  explain-deadline_development {"issueKey":"PRR-114"}  → ok=True Tue 29 Dec 2026
+07:28:49 UTC  find-similar-requests_development {"issueKey":"PRR-101"}  → ok=True No open request asks for the same records.
+07:28:53 UTC  get-request-brief_development {"issueKey":"PRR-114"}  → ok=True Red light and speed camera data
+
+## forge logs: scripts/forge.sh logs -e development (records-desk action lines; the third column is the invocation id)
+# 07:19  Before anyone had used Records Desk in Rovo chat since the 6.0.0 upgrade, the four tools that read Jira as
+#        the person failed with NEEDS_AUTHENTICATION_ERR (a known platform issue, Atlassian Community thread 104088).
+#        find-published, which reads no Jira data, answered.
+# 07:25  One question to the Records Desk agent in Rovo chat (get-due-work, from the Today page).
+# 07:26  All five tools answered over MCP.
+# 07:28  Again on 6.1.0, which logs the names (never the values) of the caller's context fields.
+ERROR   2026-12-21T07:19:12.708Z e1ad3085-8633-4c72-a81f-a39974a0d977 records-desk: action failed get-due-work NEEDS_AUTHENTICATION_ERR: Authentication Required
+INFO    2026-12-21T07:19:16.009Z 10f8aeea-3602-41e6-b85a-14541c004bac records-desk: action {"name":"find-published","ms":819,"ok":true}
+ERROR   2026-12-21T07:19:18.728Z d58f92eb-ce9e-43ab-bdf6-08b943304e7d records-desk: action failed explain-deadline NEEDS_AUTHENTICATION_ERR: Authentication Required
+ERROR   2026-12-21T07:19:21.183Z c19f6fab-c91c-4874-b8d2-3f32c244f819 records-desk: action failed find-similar-requests NEEDS_AUTHENTICATION_ERR: Authentication Required
+ERROR   2026-12-21T07:19:23.666Z c362d796-b7ed-46e0-918a-352b20e96900 records-desk: action failed get-request-brief NEEDS_AUTHENTICATION_ERR: Authentication Required
+INFO    2026-12-21T07:25:21.644Z a207741b-75f0-4cbb-aaf6-3b93fe8b3ccf records-desk: action {"name":"get-due-work","ms":1248,"ok":true}
+INFO    2026-12-21T07:26:12.694Z 3de576f1-d03a-44ff-8719-d05dad02eb6b records-desk: action {"name":"get-due-work","ms":940,"ok":true}
+INFO    2026-12-21T07:26:21.804Z cd523f98-7716-471f-8949-875c49921da8 records-desk: action {"name":"get-due-work","ms":647,"ok":true}
+INFO    2026-12-21T07:26:24.496Z 38d79cdc-afd0-4f4a-a6e4-466175887554 records-desk: action {"name":"find-published","ms":838,"ok":true}
+INFO    2026-12-21T07:26:26.991Z 75021093-b9b1-46d9-a253-8223a9c10053 records-desk: action {"name":"explain-deadline","ms":377,"ok":true}
+INFO    2026-12-21T07:26:29.926Z 09fcbf12-b010-4259-9c1a-cbd2ae4d8e58 records-desk: action {"name":"find-similar-requests","ms":839,"ok":true}
+INFO    2026-12-21T07:26:32.384Z bcaf898d-ccdc-42df-a707-a9264f8afced records-desk: action {"name":"get-request-brief","ms":357,"ok":true}
+INFO    2026-12-21T07:28:43.458Z 06389fcb-268e-43f8-9c0b-9af6458ff7ed records-desk: action {"name":"get-due-work","ms":1165,"ok":true,"caller":{"payload":"context,projectKey","context":"cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}
+INFO    2026-12-21T07:28:46.711Z 1c5aa8a9-2b8e-43d8-913c-142ac557eb4c records-desk: action {"name":"find-published","ms":823,"ok":true,"caller":{"payload":"context,question","context":"cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}
+INFO    2026-12-21T07:28:49.573Z df1d215a-0a1a-4ec4-8cab-e9e611b0f99e records-desk: action {"name":"explain-deadline","ms":320,"ok":true,"caller":{"payload":"context,issueKey","context":"cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}
+INFO    2026-12-21T07:28:53.096Z 470306d7-4428-4edb-b8bd-7aedc2e7257a records-desk: action {"name":"find-similar-requests","ms":835,"ok":true,"caller":{"payload":"context,issueKey","context":"cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}
+INFO    2026-12-21T07:28:56.169Z bb07963a-6923-474e-be4e-d7fab0000178 records-desk: action {"name":"get-request-brief","ms":379,"ok":true,"caller":{"payload":"context,issueKey","context":"cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}
+
+## The answers in full (07:28 calls)
+### get-due-work_development
+{
+ "ok": true,
+ "summary": "14 requests due within 5 business days; 14 have a reply ready to review and send.",
+ "requests": [
+  {
+   "key": "PRR-101",
+   "summary": "Red light camera video, Narragansett & Fullerton, 16 Sep 2019 (3:00 am)",
+   "due": "2026-12-18",
+   "dueLabel": "Fri 18 Dec 2026",
+   "daysLeft": -1,
+   "when": "1 business day overdue",
+   "stage": "Reply ready",
+   "items": "1 item: 1 needs a search",
+   "readyToSend": true
+  },
+  {
+   "key": "PRR-103",
+   "summary": "Camera and parking ticket payments by payment method, 2020-2025",
+   "due": "2026-12-22",
+   "dueLabel": "Tue 22 Dec 2026",
+   "daysLeft": 1,
+   "when": "1 business day left",
+   "stage": "Reply ready",
+   "items": "1 item: 1 shared with another request",
+   "readyToSend": true
+  },
+  {
+   "key": "PRR-102",
+   "summary": "Red light camera video, Narragansett & Fullerton, 16 Sep 2019 (4:00 am)",
+   "due": "2026-12-22",
+   "dueLabel": "Tue 22 Dec 2026",
+   "daysLeft": 1,
+   "when": "1 business day left",
+   "stage": "Reply ready",
+   "items": "1 item: 1 shared with another request",
+   "readyToSend": true
+  },
+  {
+   "key": "PRR-106",
+   "summary": "Operation manuals for red light and speed camera equipment",
+   "due": "2026-12-23",
+   "dueLabel": "Wed 23 Dec 2026",
+   "daysLeft": 2,
+   "when": "2 business days left",
+   "stage": "Reply ready",
+   "items": "2 items: 2 need a search",
+   "readyToSend": true
+  },
+  {
+   "key": "PRR-105",
+   "summary": "Video footage request: Fullerton & Narragansett",
+   "due": "2026-12-23",
+   "dueLabel": "Wed 23 Dec 2026",
+   "daysLeft": 2,
+   "when": "2 business days left",
+   "stage": "Reply ready",
+   "items": "1 item: 1 shared with another request",
+   "readyToSend": true
+  },
+  {
+   "key": "PRR-104",
+   "summary": "Speed camera tickets by camera and day, 2024",
+   "due": "2026-12-23",
+   "dueLabel": "Wed 23 Dec 2026",
+   "daysLeft": 2,
+   "when": "2 business days left",
+   "stage": "Reply ready",
+   "items": "5 items: 5 need a search",
+   "readyToSend": true
+  },
+  {
+   "key": "PRR-109",
+   "summary": "Speed camera program data sharing agreements",
+   "due": "2026-12-24",
+   "dueLabel": "Thu 24 Dec 2026",
+   "daysLeft": 3,
+   "when": "3 business days left",
+   "stage": "Reply ready",
+   "items": "1 item: 1 needs a search",
+   "readyToSend": true
+  },
+  {
+   "key": "PRR-108",
+   "summary": "FOIA request: ticket payment methods",
+   "due": "2026-12-24",
+   "dueLabel": "Thu 24 Dec 2026",
+   "daysLeft": 3,
+   "when": "3 business days left",
+   "stage": "Reply ready",
+   "items": "1 item: 1 shared with another request",
+   "readyToSend": true
+  },
+  {
+   "key": "PRR-107",
+   "summary": "Red light and speed camera revenue, January to July 2025",
+   "due": "2026-12-24",
+   "dueLabel": "Thu 24 Dec 2026",
+   "daysLeft": 3,
+   "when": "3 business days left",
+   "stage": "Reply ready",
+   "items": "1 item: 1 needs a search",
+   "readyToSend": true
+  },
+  {
+   "key": "PRR-111",
+   "summary": "Red light and speed camera records",
+   "due": "2026-12-28",
+   "dueLabel": "Mon 28 Dec 2026",
+   "daysLeft": 4,
+   "when": "4 business days left",
+   "stage": "Reply ready",
+   "items": "1 item: 1 needs clarification",
+   "readyToSend": true
+  },
+  {
+   "key": "PRR-110",
+   "summary": "Speed camera ticket revenue records",
+   "due": "2026-12-28",
+   "dueLabel": "Mon 28 Dec 2026",
+   "daysLeft": 4,
+   "when": "4 business days left",
+   "stage": "Reply ready",
+   "items": "1 item: 1 needs a search",
+   "readyToSend": true
+  },
+  {
+   "key": "PRR-114",
+   "summary": "Red light and speed camera data",
+   "due": "2026-12-29",
+   "dueLabel": "Tue 29 Dec 2026",
+   "daysLeft": 5,
+   "when": "5 business days left",
+   "stage": "Reply ready",
+   "items": "6 items: 1 already published, 5 need a search",
+   "readyToSend": true
+  },
+  {
+   "key": "PRR-113",
+   "summary": "Traffic counts 2016-2020",
+   "due": "2026-12-29",
+   "dueLabel": "Tue 29 Dec 2026",
+   "daysLeft": 5,
+   "when": "5 business days left",
+   "stage": "Reply ready",
+   "items": "1 item: 1 already published",
+   "readyToSend": true
+  },
+  {
+   "key": "PRR-112",
+   "summary": "Speed camera locations",
+   "due": "2026-12-29",
+   "dueLabel": "Tue 29 Dec 2026",
+   "daysLeft": 5,
+   "when": "5 business days left",
+   "stage": "Reply ready",
+   "items": "1 item: 1 already published",
+   "readyToSend": true
+  }
+ ],
+ "answered": []
+}
+### find-published_development
+{
+ "ok": true,
+ "summary": "1 published source may answer this.",
+ "results": [
+  {
+   "title": "Speed Camera Violations",
+   "url": "https://data.cityofchicago.org/d/hhkd-xvj4",
+   "match": "answers it",
+   "why": [
+    "Words in common with its title: speed camera violations",
+    "Has the fields asked for: VIOLATIONS"
+   ],
+   "score": 0.89
+  },
+  {
+   "title": "Red Light Camera Violations",
+   "url": "https://data.cityofchicago.org/d/spqx-js37",
+   "match": "related",
+   "why": [
+    "Words in common with its title: camera violations",
+    "Has the fields asked for: VIOLATIONS"
+   ],
+   "score": 0.72
+  },
+  {
+   "title": "Speed Camera Locations",
+   "url": "https://data.cityofchicago.org/d/4i42-qv3h",
+   "match": "related",
+   "why": [
+    "Words in common with its title: speed camera"
+   ],
+   "score": 0.66
+  },
+  {
+   "title": "Average Daily Traffic Counts",
+   "url": "https://data.cityofchicago.org/d/gc7y-n4xa",
+   "match": "related",
+   "why": [],
+   "score": 0.41
+  },
+  {
+   "title": "Red Light Camera Locations",
+   "url": "https://data.cityofchicago.org/d/thvf-6diy",
+   "match": "related",
+   "why": [
+    "Words in common with its title: camera"
+   ],
+   "score": 0.36
+  }
+ ]
+}
+### explain-deadline_development
+{
+ "ok": true,
+ "request": "PRR-114",
+ "law": "Illinois FOIA (5 ILCS 140)",
+ "due": "Tue 29 Dec 2026",
+ "clock": "running",
+ "steps": [
+  "Received Mon 21 Dec 2026.",
+  "5 business days after receipt → Tue 29 Dec 2026. Skips Fri 25 Dec 2026 (Christmas Day). [5 ILCS 140/3(d)]"
+ ]
+}
+### find-similar-requests_development
+{
+ "ok": true,
+ "summary": "No open request asks for the same records.",
+ "results": [
+  {
+   "ask": "PRR-101 item 1: Red light camera footage, Narragansett and Fullerton",
+   "matches": [
+    {
+     "issueKey": "PRR-102",
+     "item": 1,
+     "match": "related",
+     "why": [
+      "Different times: 3:00–3:30 am / 4:00–4:30 am",
+      "Same intersection: Fullerton & Narragansett",
+      "Same date: 16 Sep 2019",
+      "Words in common: red light camera video footage, rlc video footage"
+     ]
+    },
+    {
+     "issueKey": "PRR-105",
+     "item": 1,
+     "match": "related",
+     "why": [
+      "Different times: 3:00–3:30 am / 4:00–4:30 am",
+      "Same intersection: Fullerton & Narragansett",
+      "Same date: 16 Sep 2019",
+      "Words in common: rlc video footage, camera"
+     ]
+    }
+   ]
+  }
+ ]
+}
+### get-request-brief_development
+{
+ "ok": true,
+ "request": "PRR-114",
+ "summary": "Red light and speed camera data",
+ "received": "Mon 21 Dec 2026",
+ "due": "Tue 29 Dec 2026",
+ "stage": "Reply ready",
+ "items": [
+  {
+   "n": 1,
+   "ask": "Red light camera locations",
+   "outcome": "Published",
+   "why": "Already published: Red Light Camera Locations.",
+   "published": "Red Light Camera Locations https://data.cityofchicago.org/d/thvf-6diy"
+  },
+  {
+   "n": 2,
+   "ask": "Red light violations by camera",
+   "outcome": "Search",
+   "why": "Partly published (Red Light Camera Violations); the rest needs a search."
+  },
+  {
+   "n": 3,
+   "ask": "Red light fines paid by camera",
+   "outcome": "Search",
+   "why": "Needs a search of the records."
+  },
+  {
+   "n": 4,
+   "ask": "Red light fines unpaid by camera",
+   "outcome": "Search",
+   "why": "Needs a search of the records."
+  },
+  {
+   "n": 5,
+   "ask": "Red light camera tickets issued",
+   "outcome": "Search",
+   "why": "Partly published (Red Light Camera Violations); the rest needs a search."
+  },
+  {
+   "n": 6,
+   "ask": "Speed camera tickets issued",
+   "outcome": "Search",
+   "why": "Partly published (Speed Camera Violations); the rest needs a search."
+  }
+ ],
+ "linked": [],
+ "replySent": false
+}

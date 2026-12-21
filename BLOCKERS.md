@@ -3,29 +3,20 @@
 Each entry says what is needed, why, and how long it takes. Nothing here stops the app: it is built, deployed and
 tested end to end on the demo site (see STATUS.md and DONE.md).
 
-## 1. Clear the "Let's confirm you are human" page in the signed-in Safari window (needed for the film)
-- **Status:** the browser login is solved: the coordinator's signed-in background Safari (`../tools/look`, `shot`,
-  `js`) was used for the real-browser UI pass and the Rovo agent check. After heavy use by all threads (about
-  06:29 UTC on 21 Dec) Atlassian showed a CAPTCHA page; `look` now stops with BLOCKED (exit 3). Agents must not solve
-  it. The coordinator knows (COORDINATION.md, 06:30).
-- **How (1 minute):** in that Safari window, complete the check once.
-- **Unblocks:** recording the film, and fresh screenshots for the Devpost gallery (crop out the sidebar's other
-  projects and the avatar before use).
+## 1. ✅ Browser: resolved
+- The coordinator's signed-in background Safari (`../tools/look`, `shot`, `js`) is used for real screens. Atlassian's
+  "Let's confirm you are human" page (about 06:29 UTC on 21 Dec, after heavy use by all threads) was cleared by the
+  user at about 07:00 (HUMAN-TODO.md). If it comes back, `look` stops with BLOCKED (exit 3); a person clears it.
 
-## 2. Turn on the app's MCP tools for the site (bonus target: Best app with Atlassian MCP)
-- **Why:** a `rovo:mcp` module's tools are off by default for each installation; only a site or org admin can turn
-  them on, in Atlassian Administration (no API).
-- **How (2 minutes):** admin.atlassian.com → Apps → Sites → [demo site] → Connected apps → Records Desk →
-  Details tab → scroll to the bottom: Tools → "Expose tools to MCP-compatible apps" → Enable tools → confirm.
-  Then add `https://mcp.atlassian.com/forge/d6488451-8ff1-424f-8813-72b963453509` to an MCP client (for example
-  Claude Code: `claude mcp add --transport http records-desk https://mcp.atlassian.com/forge/d6488451-8ff1-424f-8813-72b963453509`),
-  run `/mcp` and approve the consent screen for the site.
-- **Known platform bug (Atlassian community thread 104088, Nov 2026):** for apps with both Jira and Confluence scopes,
-  tools that read as the user return "User consent required" over MCP until the same actions have been used once in
-  a Rovo chat. Workaround: ask the Records Desk agent in Rovo one question first ("What is due this week?").
-  If tool listing fails with "not allowed to expose its tools", toggle Enable tools off and on (thread 103670).
-- **Unblocks:** proof that `get-due-work`, `find-published`, `find-similar-requests`, `explain-deadline` and
-  `get-request-brief` answer through MCP (a screenshot or `forge logs` lines for the Devpost text).
+## 2. ✅ MCP tools: resolved
+- The coordinator turned the tools on for the demo site (Atlassian Administration → Connected apps → Records Desk →
+  Enable tools) on 21 Dec, before 07:17 UTC. An MCP client (apps/tools/mcp-client) signed in with OAuth, listed the
+  five tools and called each one; proof in submission/proof/mcp-tools-2026-12-21.txt.
+- Known platform issue, seen here too: until the person has used Records Desk once in Rovo chat, the tools that read
+  Jira as the person fail over MCP (NEEDS_AUTHENTICATION_ERR; Atlassian Community thread 104088). The tools now
+  answer "Records Desk cannot read Jira as you yet. Ask the Records Desk agent one question in Rovo chat, then try
+  again." (D42). If the tool list fails with "not allowed to expose its tools", toggle Enable tools off and on
+  (thread 103670).
 
 ## 3. Use the reading room as the PRR knowledge base (portal deflection, optional)
 - **Why:** linking a knowledge base to a JSM project is a project-admin screen with no public API.
@@ -43,6 +34,6 @@ tested end to end on the demo site (see STATUS.md and DONE.md).
   Edit → turn sharing on and answer the privacy and security questions (Records Desk stores data only in Atlassian:
   Forge storage and Jira issue properties; no external calls; production is eligible for Runs on Atlassian) →
   Save → choose the **production** environment and Jira (Confluence is added with it) → copy the installation link
-  into README.md, submission/JUDGE-INSTALL.md and the Devpost form. Production **3.0.0** is deployed for this.
+  into README.md, submission/JUDGE-INSTALL.md and the Devpost form. Production **3.1.0** is deployed for this.
 - Devpost submission, team names (README "Team", Devpost), and the YouTube upload of the film need the user's
   accounts.

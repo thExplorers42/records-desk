@@ -80,15 +80,24 @@ export async function prepareWorker(event) {
 
 // ---- Rovo actions and MCP tools ----
 
+// Which caller sent the call (Rovo chat or an MCP client): the names of the context fields only, never their values.
+const keysOf = (o) => (o && typeof o === 'object' ? Object.keys(o).sort().join(',') : '');
+
 function action(name, fn) {
   return async (payload, context) => {
     const started = Date.now();
+    const caller = { payload: keysOf(payload), context: keysOf(payload?.context), invocation: keysOf(context) };
     try {
       const out = await fn(payload || {}, context);
-      console.log('records-desk: action', JSON.stringify({ name, ms: Date.now() - started, ok: out?.ok !== false }));
+      console.log('records-desk: action', JSON.stringify({ name, ms: Date.now() - started, ok: out?.ok !== false, caller }));
       return out;
     } catch (e) {
-      console.error('records-desk: action failed', name, String(e?.stack || e).slice(0, 1000));
+      console.error('records-desk: action failed', name, JSON.stringify(caller), String(e?.stack || e).slice(0, 1000));
+      // Over MCP, a tool that reads Jira as the person fails until the person has used Records Desk in Rovo once
+      // (an Atlassian platform issue for apps with Jira and Confluence scopes). Say what to do, not "try again".
+      if (/NEEDS_AUTHENTICATION_ERR|Authentication Required/i.test(String(e?.message || e))) {
+        return { ok: false, message: 'Records Desk cannot read Jira as you yet. Ask the Records Desk agent one question in Rovo chat, then try again.' };
+      }
       return { ok: false, message: 'Records Desk could not answer that just now. Try again in a moment.' };
     }
   };

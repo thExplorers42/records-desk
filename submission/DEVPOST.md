@@ -4,7 +4,8 @@ Paste these fields into the Devpost form. The items marked *(human)* are filled 
 
 Devpost does not render Mermaid. Where a diagram appears below, insert the matching PNG from `submission/diagrams/`
 (`user-flow.png`, `architecture.png`, `item-states.png`) with the editor's image button. Add the first two to the
-image gallery as well.
+image gallery as well, followed by the five screenshots in `submission/gallery/` (in order; captions in its
+README.md).
 
 - **Project name:** Records Desk
 - **Tagline:** Every public-records request prepared the moment it arrives, in the Jira Service Management you
@@ -148,10 +149,22 @@ The same five read-only tools are exposed to MCP clients through `rovo:mcp`: `ge
 Cursor "What records requests are due this week?" or "Is the speed camera data already published?", and the answer
 comes from the office's own Jira Service Management and Confluence, with the same reasons the panel shows.
 
+**Checked on the demo site (21 Dec 2026).** An MCP client (the MCP TypeScript SDK over Streamable HTTP, signed in
+with OAuth) listed the five tools and called each one:
+- `get-due-work`: "14 requests due within 5 business days; 14 have a reply ready to review and send."
+- `explain-deadline`: the six-item letter's due date (Tue 29 Dec 2026), with both steps and the Illinois citation.
+- `find-similar-requests`: kept the 3:00 am footage request apart from the two 4:00 am ones, with the reason
+  "Different times: 3:00–3:30 am / 4:00–4:30 am".
+
+The full answers and the matching `forge logs` lines are in `submission/proof/mcp-tools-2026-12-21.txt`. The demo
+site runs the development installation, so its tool names end in `_development`.
+
 **Judges:** the MCP tools are off by default on each site. An admin enables them in admin.atlassian.com under
 Apps › Sites › your site › Connected apps › Records Desk › Details › Tools › Expose tools to MCP-compatible apps ›
-Enable tools. The endpoint is `https://mcp.atlassian.com/forge/d6488451-8ff1-424f-8813-72b963453509`. If a tool
-answers "User consent required", ask the Records Desk agent one question in Rovo chat first, then try again.
+Enable tools. The endpoint is `https://mcp.atlassian.com/forge/d6488451-8ff1-424f-8813-72b963453509`. A tool may
+answer "Records Desk cannot read Jira as you yet". If it does, ask the Records Desk agent one question in Rovo chat,
+then try again. This is a platform issue we hit too: tools that read Jira as the person fail over MCP until the app
+has been used once in Rovo chat.
 
 ## Challenges we ran into
 

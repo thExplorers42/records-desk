@@ -209,9 +209,9 @@ developer sites do not have Rovo; a Forge demo site does (`forge site provision`
    ```sh
    claude mcp add --transport http records-desk https://mcp.atlassian.com/forge/d6488451-8ff1-424f-8813-72b963453509
    ```
-   Run `/mcp` and approve access for your site. If a tool answers "User consent required", ask the Records Desk agent
-   one question in Rovo chat first (step 6), then try again (a platform issue, Atlassian Community thread 104088). If
-   the tool list fails with "not allowed to expose its tools", turn Enable tools off and on.
+   Run `/mcp` and approve access for your site. If a tool answers "Records Desk cannot read Jira as you yet", ask the
+   Records Desk agent one question in Rovo chat first (step 6), then try again (a platform issue, Atlassian Community
+   thread 104088). If the tool list fails with "not allowed to expose its tools", turn Enable tools off and on.
 
 Your own requests work the same way: send one by email or the portal and open it a minute later. Project settings →
 Records Desk also sets the jurisdiction, the office's time zone and closure days, and turns the model's help off.
@@ -231,7 +231,7 @@ number with its source.
 | The 3:00 am request for the same intersection | Kept apart: "Different times: 3:00–3:30 am / 4:00–4:30 am" |
 | The next request for that footage | Ready 2.5 s after it was created, answered with the page |
 | Forge LLM calls (12 hours of logs) | Split: median 1.3 s (82 calls). Check: median 1.0 s (47 calls) |
-| Unit tests, `forge lint`, production 3.0.0 | 68 of 68 pass; no issues; eligible for Runs on Atlassian |
+| Unit tests, `forge lint`, production 3.1.0 | 68 of 68 pass; no issues; eligible for Runs on Atlassian |
 
 ## Run it yourself
 

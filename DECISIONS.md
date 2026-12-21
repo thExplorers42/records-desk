@@ -134,3 +134,18 @@ manifest had no Confluence attachment scope. Added `read:content-details:conflue
 site installation (`forge install --upgrade`; on another site, an admin approves the update in Manage apps).
 `scripts/deploy.sh` now passes extra flags (such as `--approve MAJOR_VERSION_RULE`) to
 `forge deploy`. The measured journey now checks the page's attachments.
+
+**D42. MCP checked from a real client; tool errors say what to do.** With the tools turned on, an MCP client listed
+the five tools and called each one on the demo site. Before the first Rovo chat after the 6.0.0 upgrade, the four
+that read Jira as the person failed with NEEDS_AUTHENTICATION_ERR, and the tool said "could not answer that just
+now. Try again in a moment", which was wrong advice. After one question in Rovo chat, all five answered. A tool now
+says "Records Desk cannot read Jira as you yet. Ask the Records Desk agent one question in Rovo chat, then try
+again." We did not fall back to reading as the app: a records office's requests hold personal data, and a tool must
+not show anyone a request they could not open in Jira. Each action's log line now also names the caller's context
+fields (names only, never values), so the logs show which calls came from Rovo chat and which from an MCP client.
+
+**D43. The reading-room page links the released files.** In the real-browser check, the published page named the
+file as plain text, so a reader saw the name but had to find the attachment themselves. The page's "Files" line now
+links each name to the attachment (Confluence's own `ac:link` to `ri:attachment`), so one click opens it. If
+attaching fails, the page is saved again with plain names and the log says why, so a page never links a file that is
+not there. Tests cover both bodies.

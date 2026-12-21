@@ -12,7 +12,7 @@ including the real-browser UI pass in the signed-in Safari and the Rovo agent ch
   - **PRR2**: the fresh-install sandbox (PRR2ROOM), turned **off** in Records Desk (D25) so it does not match PRR.
 - **App:** Forge app "Records Desk" (app id d6488451-8ff1-424f-8813-72b963453509).
   - development 6.x: installed on the demo site (Jira, connected to Confluence), carries the dev harness (D14, D20).
-  - production **3.0.0**: no web trigger, `forge lint` clean, **eligible for Runs on Atlassian**
+  - production **3.1.0**: no web trigger, `forge lint` clean, **eligible for Runs on Atlassian**
     (submission/proof/forge-production-deploy.txt). Judges install it from the distribution link (BLOCKERS.md #5).
 - **Submission kit:** README.md (pitch, user-flow diagram, architecture diagram, install, measured numbers, data
   licences), submission/ (DEVPOST.md, DEMO-SCRIPT.md, JUDGE-INSTALL.md, ARCHITECTURE.md, diagrams/ as Mermaid +
@@ -26,18 +26,18 @@ including the real-browser UI pass in the signed-in Safari and the Rovo agent ch
   reply, internal note, links between look-alike requests. Measured in DEMO-NUMBERS.md.
 - **Clerk actions:** send reply; clarification; extension; shared search task (one task for every request that wants
   the same records); release (each requester gets their own reply with the files; optional reading-room page with
-  the files attached, D41).
+  the files attached and linked, D41, D43).
 - **Rovo agent:** answered "what is due" from the live requests through the Get due work action (D37; proof in
   submission/proof/rovo-agent-forge-logs.txt).
-- **MCP:** the `rovo:mcp` module is deployed with five read-only tools; turning the tools on is an admin switch
-  (BLOCKERS.md #2).
+- **MCP:** five read-only tools, listed and called from an MCP client on the demo site (D42; proof in
+  submission/proof/mcp-tools-2026-12-21.txt). The endpoint serves the development install.
 - **JQL:** `recordsStage`, `recordsOutcome`, `recordsDue <= 5d`, `recordsItems`, `recordsSharesWith`.
 - **Tests:** `cd app && npm test` → 68/68. `forge lint` clean.
 
 ## Blockers
-See BLOCKERS.md: the CAPTCHA page in the signed-in Safari (#1, needed for the film), the MCP admin switch (#2),
-the knowledge-base link (#3, optional), token expiry around 2026-12-25 (#4), the distribution link and the
-submission accounts (#5).
+See BLOCKERS.md. Resolved: the CAPTCHA page (#1, cleared by the user) and the MCP admin switch (#2). Open: the
+knowledge-base link (#3, optional), token expiry around 2026-12-25 (#4), the distribution link and the submission
+accounts (#5).
 
 ## Log
 - 2026-12-21: briefs read; competition check; LLM spike; PRR2 sandbox; Chicago data pipeline and matcher.
@@ -52,3 +52,6 @@ submission accounts (#5).
 - 2026-12-21 06:30–07:30 UTC: measured runs; harness arrivals queued (D38); match reasons and search-task titles
   (D39); submission kit and diagrams (D40); released files attached to the reading-room page (D41); production
   3.0.0.
+- 2026-12-21 07:15–08:00 UTC: MCP tools listed and called from a real client, tool errors say what to do (D42);
+  real-browser release checked; reading-room page links its files (D43); gallery in submission/gallery/;
+  production 3.1.0 (eligible for Runs on Atlassian).

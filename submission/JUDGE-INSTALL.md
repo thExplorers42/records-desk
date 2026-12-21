@@ -58,8 +58,8 @@ Records Desk never sends anything by itself: every reply, question, extension no
 3. Ask the client "What records requests are due this week?" It calls `get-due-work`. The other tools are
    `find-published`, `find-similar-requests`, `explain-deadline` and `get-request-brief`; all are read-only.
 
-Known platform issues: if a tool answers "User consent required", ask the Records Desk agent one question in Rovo chat
-first (section 4), then try again (Atlassian Community thread 104088). If the tool list fails with "not allowed to
+Known platform issues: if a tool answers "Records Desk cannot read Jira as you yet", ask the Records Desk agent one
+question in Rovo chat first (section 4), then try again (Atlassian Community thread 104088). If the tool list fails with "not allowed to
 expose its tools", turn Enable tools off and on.
 
 ## Troubleshooting

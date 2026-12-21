@@ -121,7 +121,13 @@ test('released footage answers the same night and half hour, not another half ho
   const { releasePageBody, pageToSource } = await import('../src/forge/confluence.js');
   const text = 'Red light camera video footage at Narragansett and Fullerton on September 16, 2019, between 4:00 and 4:30 a.m.';
   const body = releasePageBody({ summary: text, requests: [1, 2], files: ['footage.mp4'], released: 'Mon 21 Dec 2026', covers: '2019' });
+  // The file links to the copy attached to the page; if attaching failed, the page names it without a link.
+  assert.match(body, /<strong>Files:<\/strong> <ac:link><ri:attachment ri:filename="footage\.mp4" \/><\/ac:link>/);
+  assert.match(releasePageBody({ summary: text, files: ['footage.mp4'], released: 'x', linkFiles: false }), /<strong>Files:<\/strong> footage\.mp4<\/p>/);
   const page = pageToSource({ id: 99, title: 'Red light camera footage, Narragansett and Fullerton', body: { storage: { value: body } }, webUrl: 'https://example.test/p/99' });
+  assert.equal(page.kind, 'page'); // a released page points at itself, not at the file
+  assert.equal(page.url, 'https://example.test/p/99');
+  assert.doesNotMatch(page.description, /Files|footage\.mp4/);
   const verdict = (ask) => matchPublished(ask, [page], { todayYear: 2026 })[0];
   const same = verdict('Red light camera video at Fullerton & Narragansett, Sept 16 2019, 4:00-4:30 am');
   assert.equal(same.verdict, 'published');

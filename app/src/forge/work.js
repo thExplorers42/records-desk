@@ -18,7 +18,7 @@ import {
   setIssueProperty, transitionTo, downloadAttachment, STATE_KEY, SEARCH_KEY, SEARCH_LABEL,
 } from './jira.js';
 import { serviceDeskFor, attachPublicly } from './jsm.js';
-import { createPage, attachToPage, releasePageBody } from './confluence.js';
+import { createPage, updatePage, attachToPage, releasePageBody } from './confluence.js';
 import { getSettings, coreSettings, localDate, enabledProjects } from './settings.js';
 import { refreshSources } from './sources.js';
 import { enqueue, prepareIssue, saveState, applyDeadline, openRequests, isSearchTask, recheckAsk } from './pipeline.js';
@@ -374,13 +374,15 @@ export async function release(taskKey, { publish = false, title } = {}, accountI
   if (publish && !page) {
     if (!settings.readingRoom?.spaceId) throw new UserError('Set up the reading room in Project settings → Records Desk first.');
     const pageTitle = (title || search.label || issue.fields.summary).slice(0, 200);
-    const p = await createPage({
-      spaceId: settings.readingRoom.spaceId,
-      title: pageTitle,
-      storage: releasePageBody({ summary: search.text || pageTitle, requests: targets, files: files.map((f) => f.filename), released: formatDate(today(settings)), covers: coversLabel(search.text, today(settings)) }),
-      who: 'user',
-    });
-    if (files.length) await attachToPage(p.id, files, 'user').catch((e) => console.warn('records-desk: page files', String(e.message || e).slice(0, 200)));
+    const pageBody = (linkFiles) => releasePageBody({ summary: search.text || pageTitle, requests: targets, files: files.map((f) => f.filename), released: formatDate(today(settings)), covers: coversLabel(search.text, today(settings)), linkFiles });
+    const p = await createPage({ spaceId: settings.readingRoom.spaceId, title: pageTitle, storage: pageBody(true), who: 'user' });
+    if (files.length) {
+      await attachToPage(p.id, files, 'user').catch(async (e) => {
+        console.warn('records-desk: page files', String(e.message || e).slice(0, 200));
+        // Without the attachments, the page names the files without links rather than showing broken ones.
+        await updatePage({ id: p.id, title: pageTitle, storage: pageBody(false), version: p.version?.number, who: 'user' }).catch((e2) => console.warn('records-desk: page update', String(e2.message || e2).slice(0, 200)));
+      });
+    }
     page = { id: p.id, title: pageTitle, url: p.webUrl };
     search.page = page;
     await refreshSources({ ...settings, projectKey: issue.fields.project.key }, 'user').catch(() => {});
