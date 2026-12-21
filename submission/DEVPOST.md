@@ -2,6 +2,9 @@
 
 Paste these fields into the Devpost form. The items marked *(human)* are filled in at submission time.
 
+> This is the long version. The paste-ready, trimmed story, pitch options, bonus write-ups, images and checklist are
+> in [SUBMIT-PACK.md](SUBMIT-PACK.md); use that one for the form.
+
 Devpost does not render Mermaid. Where a diagram appears below, insert the matching PNG from `submission/diagrams/`
 (`user-flow.png`, `architecture.png`, `item-states.png`) with the editor's image button. Add the first two to the
 image gallery as well, followed by the five screenshots in `submission/gallery/` (in order; captions in its
@@ -176,8 +179,8 @@ OAuth) listed the five tools under their production names and called each one:
 The full answers and the matching `forge logs` lines are in `submission/proof/mcp-tools-production-2026-12-21.txt`.
 
 **Judges:** the MCP tools are off by default on each site. An admin enables them in admin.atlassian.com under
-Apps › Sites › your site › Connected apps › Records Desk › Details › Tools › Expose tools to MCP-compatible apps ›
-Enable tools. The endpoint is `https://mcp.atlassian.com/forge/d6488451-8ff1-424f-8813-72b963453509`. A tool may
+Apps › Sites › your site › Connected apps › Records Desk › View app details › Expose tools to MCP-compatible apps ›
+Enable tools › Enable. The endpoint is `https://mcp.atlassian.com/forge/d6488451-8ff1-424f-8813-72b963453509`. A tool may
 answer "Records Desk cannot read Jira as you yet". If it does, ask the Records Desk agent one question in Rovo chat,
 then try again. This is a platform issue we hit too: tools that read Jira as the person fail over MCP until the app
 has been used once in Rovo chat.

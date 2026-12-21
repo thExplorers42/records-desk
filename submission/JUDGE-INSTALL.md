@@ -58,7 +58,7 @@ Records Desk never sends anything by itself: every reply, question, extension no
 ## 5. MCP tools (optional)
 
 1. A site admin turns the tools on: **admin.atlassian.com → Apps → Sites → your site → Connected apps → Records Desk →
-   Details → Tools → Expose tools to MCP-compatible apps → Enable tools**.
+   View app details → Expose tools to MCP-compatible apps → Enable tools → Enable**.
 2. Add the server to an MCP client. Claude Code:
    ```sh
    claude mcp add --transport http records-desk https://mcp.atlassian.com/forge/d6488451-8ff1-424f-8813-72b963453509

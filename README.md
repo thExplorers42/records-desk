@@ -37,6 +37,7 @@ requester still gets their own reply on their own legal clock.
 
 - **Demo video:** _link added when the video is published_
 - **Install link for judges:** _link added when the app is shared_ (see [Install and try it](#install-and-try-it))
+- **Code:** https://github.com/thexplorers42/records-desk (MIT licence, see [License](#license))
 - **Category:** Apps for Business Teams. **Bonus:** Best Agents (a Rovo agent, skill and actions); the same tools
   are exposed over MCP.
 
@@ -204,7 +205,8 @@ developer sites do not have Rovo; a Forge demo site does (`forge site provision`
 6. **Rovo:** on the Today page, click **Ask Records Desk in Rovo**, or open Rovo chat, choose the Records Desk agent
    and ask "What's due this week, and what must go out today?".
 7. **MCP (optional):** a site admin turns the tools on in Atlassian Administration: **Apps → Sites → your site →
-   Connected apps → Records Desk → Details → Tools → Expose tools to MCP-compatible apps → Enable tools**. Then add
+   Connected apps → Records Desk → View app details → Expose tools to MCP-compatible apps → Enable tools →
+   Enable**. Then add
    the server to an MCP client, for example Claude Code:
    ```sh
    claude mcp add --transport http records-desk https://mcp.atlassian.com/forge/d6488451-8ff1-424f-8813-72b963453509
@@ -251,6 +253,8 @@ forge install -e development --site <your-site>.atlassian.net --product jira
 
 The installation is for the site: it connects to Jira and, where the site has it, Confluence (the manifest lists
 Confluence as an optional product). Without Confluence, published records are kept in the app's own storage.
+Then follow [Install and try it](#install-and-try-it) from step 2. For your own copy, the MCP endpoint ends in your
+app id (the uuid at the end of `app.id` in `app/manifest.yml` after `forge register`), not the one shown above.
 
 The scripts in `scripts/` help during development. They read credentials from an env file named by
 `RECORDS_DESK_ENV` (`FORGE_EMAIL`, `FORGE_API_TOKEN`, `FORGE_TEST_SITE`) and never print them.
@@ -259,7 +263,7 @@ The scripts in `scripts/` help during development. They read credentials from an
 |---|---|
 | `scripts/deploy.sh development\|production` | Development adds a token-guarded web trigger (the harness, `app/src/dev.js`) for that deploy only; production deploys `app/manifest.yml` as committed, then checks Runs on Atlassian eligibility |
 | `scripts/dev.sh <op> '<json>'` | Calls the harness: load samples, send the letter, prepare, run a screen's resolver, call an action |
-| `scripts/demo-reset.sh PRR` | Puts a demo project back to the film's starting state (deletes its requests and released pages, then loads the samples again) |
+| `scripts/demo-reset.sh PRR` | Puts a demo project back to the film's starting state (deletes its requests and released pages, then loads the samples again). Its last step clicks through a signed-in browser with the team's local helper scripts, which are not in this repository; with `--no-browser` it stops before that step and names the two buttons to click |
 | `scripts/measure/journey.py <dir>`, `arrival.py <dir>` | Run the golden journey and one real arrival, and write the measured transcript ([DEMO-NUMBERS.md](DEMO-NUMBERS.md)) |
 | `scripts/render-ui.mjs` | Draws every screen from real resolver responses, for checking layouts without a browser |
 | `data/scripts/` | Downloads and analyses the City of Chicago logs and builds the sample set ([DATA.md](DATA.md)) |
@@ -339,3 +343,8 @@ at 23:17 UTC.
 ## Team
 
 _Names added at submission._
+
+## License
+
+The code is MIT licensed ([LICENSE](LICENSE)). The City of Chicago request texts and dataset descriptions keep the
+City's Data Portal Terms of Use (see [Data sources and licences](#data-sources-and-licences)).

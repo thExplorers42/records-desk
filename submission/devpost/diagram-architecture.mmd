@@ -1,0 +1,39 @@
+flowchart TB
+    subgraph PEOPLE["People"]
+        EXT(["`**MCP client**
+        for example Claude`"])
+        OFF(["`**Records officer**`"])
+        REQ(["`**Requester**`"])
+    end
+    subgraph SITE["Atlassian site"]
+        ROVO["`**Rovo**
+        agent and MCP server`"]
+        UI["`**Records Desk screens**
+        request panel, Today page, settings`"]
+        ROOM["`**Confluence**
+        reading room`"]
+        ISSUE["`**Jira Service Management**
+        request by email or portal`"]
+    end
+    subgraph FORGE["Forge app, runs on Atlassian"]
+        ACT["`**Actions**
+        read-only tools`"]
+        PREP["`**Prepare on arrival**
+        trigger, queue, worker`"]
+        LLM["`**Forge LLM**
+        Claude Haiku`"]
+        KVS["`**Forge KVS**
+        settings, caches`"]
+    end
+    EXT <-->|"calls tools"| ROVO
+    OFF <-->|"asks"| ROVO
+    OFF <-->|"reviews"| UI
+    REQ <-->|"request in,<br/>replies out"| ISSUE
+    UI ==>|"Release and publish:<br/>a person clicks"| ROOM
+    UI ==>|"Send reply:<br/>a person clicks"| ISSUE
+    ROVO <--> ACT
+    ACT -.->|"reads requests and<br/>the reading room"| SITE
+    ROOM -->|"published records"| PREP
+    ISSUE <-->|"due date, items,<br/>reply draft"| PREP
+    PREP <-->|"split and check"| LLM
+    PREP <--> KVS
