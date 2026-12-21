@@ -137,12 +137,21 @@ function App() {
           <Tab>{`Waiting (${data.waiting.length})`}</Tab>
           <Tab>{`Shared searches (${data.searches.length})`}</Tab>
           <Tab>{`Asked again (${data.lookalikes.length})`}</Tab>
+          <Tab>{`Answered (${(data.answered || []).length})`}</Tab>
         </TabList>
         <TabPanel><Box xcss={pad}><Requests rows={data.dueSoon} empty="Nothing is due in the next 5 business days." /></Box></TabPanel>
         <TabPanel><Box xcss={pad}><Requests rows={data.ready} empty="No replies are waiting to be sent." /></Box></TabPanel>
         <TabPanel><Box xcss={pad}><Requests rows={data.waiting} empty="No requests are waiting for a requester's answer." /></Box></TabPanel>
         <TabPanel><Box xcss={pad}><Searches rows={data.searches} /></Box></TabPanel>
         <TabPanel><Box xcss={pad}><Lookalikes rows={data.lookalikes} /></Box></TabPanel>
+        <TabPanel>
+          <Box xcss={pad}>
+            <Stack space="space.100">
+              {(data.answered || []).length ? <Text size="small" color="color.text.subtle">Every item on these requests has its answer. Resolve them in Jira when you are ready.</Text> : null}
+              <Requests rows={data.answered || []} empty="No answered requests are waiting to be resolved." />
+            </Stack>
+          </Box>
+        </TabPanel>
       </Tabs>
     </Stack>
   );

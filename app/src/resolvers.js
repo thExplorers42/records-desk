@@ -52,7 +52,7 @@ function define(resolver, name, fn) {
   });
 }
 
-async function loadToday(project) {
+export async function loadToday(project) {
   const settings = await getSettings(project.id);
   if (!settings.enabled) return { enabled: false };
   const today = localDate(null, settings.timezone);
@@ -60,7 +60,10 @@ async function loadToday(project) {
   const requests = await openRequests([project]);
   const rows = requests.filter((r) => r.state?.asks && !r.state.stopped).map((r) => ({ ...todayRow({ issue: { key: r.issueKey, summary: r.summary }, state: r.state, settings: core, today }), created: r.created }));
   const byDue = (a, b) => String(a.due || '9999').localeCompare(String(b.due || '9999'));
-  const dueSoon = rows.filter((r) => r.due && r.daysLeft !== null && r.daysLeft <= 5).sort(byDue);
+  // Once every item has its answer the clock no longer matters: answered requests leave "Due soon" and "Overdue".
+  const live = rows.filter((r) => r.stage !== 'answered');
+  const dueSoon = live.filter((r) => r.due && r.daysLeft !== null && r.daysLeft <= 5).sort(byDue);
+  const answered = rows.filter((r) => r.stage === 'answered').sort(byDue);
   const ready = rows.filter((r) => r.stage === 'ready').sort(byDue);
   const waiting = rows.filter((r) => r.stage === 'waiting').sort(byDue);
   const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString();
@@ -76,12 +79,13 @@ async function loadToday(project) {
     today: formatDate(today),
     office: settings.office,
     law: getJurisdiction(settings.jurisdiction).shortName,
-    counts: { open: rows.length, dueSoon: dueSoon.length, overdue: rows.filter((r) => r.daysLeft !== null && r.daysLeft < 0).length, ready: ready.length, waiting: waiting.length, searches: searches.length },
+    counts: { open: rows.length, dueSoon: dueSoon.length, overdue: live.filter((r) => r.daysLeft !== null && r.daysLeft < 0).length, ready: ready.length, waiting: waiting.length, searches: searches.length, answered: answered.length },
     dueSoon,
     ready,
     waiting,
     searches,
     lookalikes,
+    answered,
   };
 }
 

@@ -10,6 +10,7 @@ import { prepareIssue, openRequests, enqueue } from './forge/pipeline.js';
 import { loadPanel, setOutcome, editItem, sendReply, previewExtension, sendExtension, createSearchTask, release, setReceived } from './forge/work.js';
 import { getDueWork, findPublished, findSimilar, explainDeadline, requestBrief, prepareAgain } from './forge/actions.js';
 import { refreshSources } from './forge/sources.js';
+import { loadToday } from './resolvers.js';
 
 const ACTIONS = { getDueWork, findPublished, findSimilar, explainDeadline, requestBrief, prepareAgain };
 
@@ -41,6 +42,7 @@ const OPS = {
   },
   open: async ({ projectKey }) => { const p = await project(projectKey); return (await openRequests([p])).map((r) => ({ key: r.issueKey, summary: r.summary, prepared: Boolean(r.state?.preparedAt), due: r.state?.deadline?.due, counts: r.state?.counts, links: r.state?.links, method: r.state?.method })); },
   panel: ({ key }) => loadPanel(key),
+  today: async ({ projectKey }) => loadToday(await project(projectKey)),
   setOutcome: ({ key, askId, outcome }) => setOutcome(key, askId, outcome, null),
   editItem: ({ key, askId, text, question }) => editItem(key, askId, { text, question }),
   sendReply: ({ key, text }) => sendReply(key, { text }, null),
