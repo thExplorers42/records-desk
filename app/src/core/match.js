@@ -151,9 +151,47 @@ function rank(m) {
   return m.score + (m.verdict === 'published' ? 1 : m.verdict === 'partly' ? 0.5 : 0);
 }
 
+export const checkKey = (askKey, sourceId) => `${askKey}|${sourceId}`;
+
+/**
+ * Apply a model's reading of published matches (llm.js modelCheck). The check can only make a verdict more careful:
+ * "partly" turns a published match into a partial one, "no" turns any match into a related one, "answers" keeps it.
+ * Matches the model has not read yet are added to `pending`.
+ * @param checks   { [checkKey]: { verdict: 'answers'|'partly'|'no', note } }
+ */
+export function applyChecks(matches, askKey, checks = null, pending = null, ask = {}, { perAsk = 2 } = {}) {
+  let asked = 0;
+  const out = matches.map((m) => {
+    if (m.verdict === 'related') return m;
+    const key = checkKey(askKey, m.source.id);
+    const c = checks?.[key];
+    if (!c) {
+      // The best two candidates per ask; if both are downgraded, the next one is checked in a second round.
+      if (pending && asked < perAsk && !pending.some((p) => p.key === key)) pending.push({ key, askId: askKey, sourceId: m.source.id, text: ask.text, quote: ask.quote });
+      asked += 1;
+      return m;
+    }
+    if (c.verdict === 'answers') return { ...m, checked: 'answers', reasons: c.note ? [...m.reasons, { kind: 'checked', text: c.note }] : m.reasons };
+    const verdict = c.verdict === 'no' ? 'related' : (m.verdict === 'published' ? 'partly' : m.verdict);
+    return { ...m, verdict, checked: c.verdict, reasons: [{ kind: 'conflict', text: c.note || 'It does not have everything asked for.' }, ...m.reasons] };
+  });
+  return out.sort((a, b) => rank(b) - rank(a));
+}
+
+/**
+ * The text an ask is compared on: its standalone wording plus the requester's own words. A restatement can drop
+ * an anchor ("Narragansett & Fullerton" becomes "Narragansett and Fullerton"); the quote keeps it.
+ */
+export function askMatchText(ask) {
+  const text = String(ask.text || '');
+  const quote = String(ask.quote || '');
+  if (!quote || text.includes(quote)) return text;
+  return `${text}\n${quote}`;
+}
+
 /** Fingerprint + vector for an ask, ready for comparison with other asks. */
 export function indexAsk(ask) {
-  const fp = fingerprint(ask.text);
+  const fp = fingerprint(askMatchText(ask));
   return { ...ask, fp, vec: vectorize(fp.terms, backgroundIdf()) };
 }
 

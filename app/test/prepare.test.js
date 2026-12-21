@@ -25,7 +25,7 @@ function runAll() {
       settings, sources: room, openAsks, today: TODAY, now: `${TODAY}T12:00:00Z`,
     });
     out[s.key] = { sample: s, state, reply: toText(replyBlocks), note: toText(noteBlocks), replyBlocks };
-    for (const a of state.asks) openAsks.push({ issueKey: s.key, n: a.n, id: a.id, text: a.text, outcome: a.outcome });
+    for (const a of state.asks) openAsks.push({ issueKey: s.key, n: a.n, id: a.id, text: a.text, quote: a.quote, outcome: a.outcome });
   }
   return Object.fromEntries(Object.values(out).map((v) => [v.sample.sampleKey, v]));
 }
@@ -122,4 +122,70 @@ test('reply renders to Atlassian Document Format', () => {
   assert.ok(adf.content.length > 5);
   const link = JSON.stringify(adf).includes('"href":"https://data.cityofchicago.org/d/thvf-6diy"');
   assert.ok(link);
+});
+
+test('model restatements keep the requester\'s anchors; a model cannot clear a broad ask', () => {
+  const sample = (k) => samples.find((s) => s.key === k);
+  const prep = (key, s, split, openAsks = []) => prepareRequest({
+    request: { key, summary: s.summary, description: s.description, received: '2026-12-15' },
+    settings, sources: room, openAsks, modelSplit: split, today: TODAY,
+  }).state;
+  // Real model output (Forge LLM, 21 Dec 2026): the restatements drop the "&" that marks an intersection.
+  const a = prep('PRR-2', sample('rlc-4am-a'), { asks: [{ quote: 'RLC video footage: Narragansett & Fullerton on Sept 16, 2019 between 4 am - 4:30 am', ask: 'Red light camera video footage at Narragansett and Fullerton, September 16, 2019, 4:00 to 4:30 am', label: 'Red light camera footage', scope: 'specific' }] });
+  assert.equal(a.method, 'model');
+  const open = a.asks.map((x) => ({ issueKey: 'PRR-2', n: x.n, id: x.id, text: x.text, quote: x.quote, outcome: x.outcome }));
+  const b = prep('PRR-5', sample('rlc-4am-b'), { asks: [{ quote: 'RLC video footage: Fullerton & Narragansett on Sept 16, 2019 between 4 am - 4:30 am', ask: 'Video footage from the Fullerton and Narragansett location on Sept 16, 2019, 4:00 to 4:30 am', label: 'Video footage at Fullerton and Narragansett', scope: 'specific' }] }, open);
+  assert.equal(b.asks[0].outcome, 'shared');
+  assert.equal(b.asks[0].shared.issueKey, 'PRR-2');
+  assert.match(b.asks[0].shared.reasons.map((r) => r.text).join(' '), /Same intersection/);
+  // The model called this "specific"; the rule still sees no period and no kind of record.
+  const broad = prep('PRR-11', sample('all-fines'), { asks: [{ quote: 'All Red Light Camera and Speed Camera Violation Fines & Records.', ask: 'All red light camera and speed camera violation fines and records', label: 'Red light and speed camera records', scope: 'specific' }] });
+  assert.equal(broad.asks[0].outcome, 'clarify');
+  assert.match(broad.asks[0].question, /period/);
+});
+
+test('a model check of published matches can only make them more careful', () => {
+  const run = (key, checks) => {
+    const s = samples.find((x) => x.key === key);
+    return prepareRequest({
+      request: { key, summary: s.summary, description: s.description, received: '2026-12-15' },
+      settings, sources: room, openAsks: [], today: TODAY, checks,
+    });
+  };
+  // Without a check, the matcher's verdicts stand and every published or partial match waits for one.
+  const first = run('speed-locations');
+  assert.equal(first.state.asks[0].outcome, 'published');
+  assert.ok(first.pending.some((p) => p.sourceId === '4i42-qv3h'));
+  // "answers" keeps the verdict; "partly" turns it into a partial match whose gap the reply explains; "no" drops it.
+  const keepIt = run('speed-locations', Object.fromEntries(first.pending.map((p) => [p.key, { verdict: 'answers', note: 'It lists each speed camera with its address.' }])));
+  assert.equal(keepIt.state.asks[0].outcome, 'published');
+  assert.equal(keepIt.state.asks[0].source.checked, 'answers');
+  const gap = 'It does not show whether a camera is still in use.';
+  const partly = run('speed-locations', Object.fromEntries(first.pending.map((p) => [p.key, { verdict: 'partly', note: gap }])));
+  assert.equal(partly.state.asks[0].outcome, 'search');
+  assert.equal(partly.state.asks[0].partial.title, 'Speed Camera Locations');
+  assert.match(toText(partly.replyBlocks), new RegExp(gap));
+  const no = run('speed-locations', Object.fromEntries(first.pending.map((p) => [p.key, { verdict: 'no', note: 'It does not have these records.' }])));
+  assert.equal(no.state.asks[0].outcome, 'search');
+  assert.ok(!no.state.asks[0].partial && !no.state.asks[0].source);
+  assert.equal(no.pending.length, 0);
+});
+
+test('a model\'s summary of the whole letter does not pull every item toward the same source', () => {
+  const s = samples.find((x) => x.key === 'letter-6');
+  const split = {
+    context: 'The requester asks for red light and speed camera program records, including locations, violation counts, fine payment status, and ticket-level details.',
+    asks: [
+      { quote: 'A list of all red light camera locations', ask: 'A list of all red light camera locations.', label: 'Red light camera locations', scope: 'specific' },
+      { quote: "Number of violations by camera per month since camera's installation", ask: 'Number of red light camera violations by camera per month since each camera was installed.', label: 'Red light violations by camera', scope: 'specific' },
+      { quote: "Amount of fines paid by camera per month since camera's installation", ask: 'Amount of red light camera fines paid, by camera, per month since each camera was installed.', label: 'Red light fines paid by camera', scope: 'specific' },
+      { quote: "Amount of fines levied but not paid by camera per month since camera's installation", ask: 'Amount of red light camera fines levied but not paid, by camera, per month since each camera was installed.', label: 'Red light fines unpaid by camera', scope: 'specific' },
+      { quote: 'A list of all red light camera tickets issued since the beginning of the program', ask: "A list of all red light camera tickets issued since the program began, with the cited party's name or vehicle description, date and time, location, fine levied, and whether the fine has been paid.", label: 'Red light camera tickets issued', scope: 'specific' },
+      { quote: 'The same data requested above, except for speed camera tickets.', ask: 'The same data as the red light camera ticket list, but for speed camera tickets issued since the program began.', label: 'Speed camera tickets issued', scope: 'specific' },
+    ],
+  };
+  const { state } = prepareRequest({ request: { key: 'PRR-15', summary: s.summary, description: s.description, received: '2026-12-15' }, settings, sources: room, openAsks: [], modelSplit: split, today: TODAY });
+  assert.equal(state.method, 'model');
+  assert.equal(state.asks[0].outcome, 'published');
+  assert.equal(state.asks[0].source.title, 'Red Light Camera Locations');
 });

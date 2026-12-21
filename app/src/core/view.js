@@ -46,7 +46,13 @@ export function summaryLine(asks) {
 
 function nextStep(stage, state, counts) {
   if (stage === 'stopped') return 'Records Desk is not preparing this request. Turn it back on to see the items and a draft reply.';
-  if (stage === 'ready') return state.sent?.length ? 'Some items can be answered now. Review the reply and send it.' : 'Review the reply and send it.';
+  if (stage === 'ready') {
+    const ev = state.events || [];
+    if (counts.clarify && ev[ev.length - 1]?.type === 'clarification_received') {
+      return `The requester answered. ${counts.clarify === 1 ? 'One item still needs' : `${counts.clarify} items still need`} clarification: read their reply, then update the item or ask again.`;
+    }
+    return state.sent?.length ? 'Some items can be answered now. Review the reply and send it.' : 'Review the reply and send it.';
+  }
   if (stage === 'waiting') return 'Waiting for the requester to answer the clarification question.';
   if (stage === 'searching') {
     const n = (counts.search || 0) + (counts.shared || 0);
@@ -56,9 +62,19 @@ function nextStep(stage, state, counts) {
   return '';
 }
 
+/** The office's calendar day for an instant (a reply sent at 9:30 pm in Chicago is that day, not the next UTC day). */
+export function localDay(iso, timezone) {
+  if (!iso) return null;
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: timezone || 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
+  } catch {
+    return String(iso).slice(0, 10);
+  }
+}
+
 function compactRef(x) {
   if (!x) return null;
-  return { title: x.title, url: x.url, kind: x.kind, verdict: x.verdict, reasons: (x.reasons || []).map((r) => r.text) };
+  return { title: x.title, url: x.url, kind: x.kind, verdict: x.verdict, checked: x.checked || null, reasons: (x.reasons || []).map((r) => r.text) };
 }
 
 /**
@@ -164,6 +180,7 @@ export function panelView({ issue, state, settings = {}, today, sharedBy = [] })
       missing: a.missing || null,
       searchTask: a.searchTask || null,
       doneNote: a.doneNote || null,
+      clarified: a.clarifiedFrom ? { from: a.clarifiedFrom, label: a.clarifiedOn ? formatDate(a.clarifiedOn) : null } : null,
     })),
     counts,
     links: state.links || [],
@@ -174,9 +191,9 @@ export function panelView({ issue, state, settings = {}, today, sharedBy = [] })
       hasClarification: (state.asks || []).some((a) => a.outcome === 'clarify'),
       sendable: stage === 'ready' || stage === 'searching',
     },
-    sent: (state.sent || []).map((s) => ({ at: s.at, label: formatDate(String(s.at).slice(0, 10)), kind: s.kind, items: s.items || [] })),
+    sent: (state.sent || []).map((s) => ({ at: s.at, label: formatDate(localDay(s.at, settings.timezone)), kind: s.kind, items: s.items || [] })),
     awaitingClarification: awaitingClarification(state),
-    lastReply: lastReply ? { at: lastReply.at, label: formatDate(String(lastReply.at).slice(0, 10)), text: lastReply.text } : null,
+    lastReply: lastReply ? { at: lastReply.at, label: formatDate(localDay(lastReply.at, settings.timezone)), text: lastReply.text } : null,
     preparedAt: state.preparedAt,
     canExtend: Boolean(rule.extension && !d.extended && d.state === 'running'),
   };

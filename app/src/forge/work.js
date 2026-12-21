@@ -4,13 +4,12 @@ import { kvs } from '@forge/kvs';
 import { blocksToAdf, textToAdf } from '../core/adf.js';
 import { formatDate } from '../core/deadlines.js';
 import { ruleFor, getJurisdiction } from '../core/jurisdictions.js';
-import { replyFor, buildAsk } from '../core/prepare.js';
+import { replyFor } from '../core/prepare.js';
 import { extensionNotice, releaseNotice, toText } from '../core/letters.js';
 import { clarificationQuestion, OUTCOMES } from '../core/outcomes.js';
 import { sameRecordsGroup, earliestDue } from '../core/state.js';
 import { panelView, daysPhrase, toneFor } from '../core/view.js';
 import { daysLeft, computeDeadline } from '../core/deadlines.js';
-import { indexAsk } from '../core/match.js';
 import {
   getIssue, addComment, createIssue, getProject, taskIssueType, sharedLinkType, linkIssues, linkedKeys, searchIssues,
   setIssueProperty, transitionTo, downloadAttachment, STATE_KEY, SEARCH_KEY, SEARCH_LABEL,
@@ -18,8 +17,8 @@ import {
 import { serviceDeskFor, attachPublicly } from './jsm.js';
 import { createPage, attachToPage, releasePageBody } from './confluence.js';
 import { getSettings, coreSettings, localDate, enabledProjects } from './settings.js';
-import { getSources, refreshSources } from './sources.js';
-import { enqueue, prepareIssue, saveState, applyDeadline, openRequests, asksOf, isSearchTask } from './pipeline.js';
+import { refreshSources } from './sources.js';
+import { enqueue, prepareIssue, saveState, applyDeadline, openRequests, isSearchTask, recheckAsk } from './pipeline.js';
 
 export class UserError extends Error {}
 
@@ -127,18 +126,7 @@ export function editItem(issueKey, askId, { text, question, label }) {
     if (typeof label === 'string' && label.trim()) a.label = label.trim().slice(0, 120);
     if (typeof text === 'string' && text.trim() && text.trim() !== a.text) {
       // New wording (often the requester's clarification): check it again against published records and requests.
-      const projects = await enabledProjects();
-      const [sources, requests] = await Promise.all([getSources({ ...settings, projectKey: issue.fields.project.key }), openRequests(projects)]);
-      const others = asksOf(requests, { excludeKey: issue.key }).map(indexAsk);
-      const next = buildAsk({ n: a.n, text: text.trim(), quote: a.quote, label: a.label }, {
-        id: a.id, prev: { ...a, edited: false, outcome: a.outcome === 'done' ? 'done' : undefined, question: null }, sources, others, openAsks: others, todayYear: Number(today(settings).slice(0, 4)),
-      });
-      Object.assign(a, next, { text: text.trim(), edited: false, rechecked: new Date().toISOString() });
-      if (next.shared?.issueKey && !state.links.includes(next.shared.issueKey)) {
-        state.links.push(next.shared.issueKey);
-        const type = await sharedLinkType();
-        await linkIssues(issue.key, next.shared.issueKey, type).catch(() => {});
-      }
+      await recheckAsk(issue, settings, state, a, text.trim().slice(0, 2000));
     }
     state.replyEdited = null;
   });
@@ -410,7 +398,8 @@ export async function release(taskKey, { publish = false, title } = {}, accountI
     await setIssueProperty(taskKey, SEARCH_KEY, search);
     done.push(w.issueKey);
   }
-  await addComment(taskKey, blocksToAdf([{ type: 'p', text: `Released to ${done.join(', ')}${page ? `. Published in the reading room: ${page.title}` : ''}.` }]), { internal: true }).catch(() => {});
+  // No comment on the task here: a comment just before closing can trigger the site's "reopen on comment" automation.
+  // The release is recorded on the task (property, history) and on each request (the reply with the files).
   const moved = await transitionTo(taskKey, { category: 'done' }, 'user').catch(() => null);
   console.log('records-desk: released', JSON.stringify({ taskKey, to: done, files: files.length, page: page?.id || null }));
   const fresh = await getIssue(taskKey, { fields: ISSUE_FIELDS });

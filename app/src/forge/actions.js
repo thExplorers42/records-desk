@@ -127,19 +127,19 @@ export async function findSimilar(payload) {
   const projects = await enabledProjects();
   const issues = await openStates(projects, 300);
   const all = [];
-  for (const i of issues) for (const a of i.properties[STATE_KEY].asks) if (a.outcome !== 'done') all.push(indexAsk({ issueKey: i.key, n: a.n, id: a.id, text: a.text }));
+  for (const i of issues) for (const a of i.properties[STATE_KEY].asks) if (a.outcome !== 'done') all.push(indexAsk({ issueKey: i.key, n: a.n, id: a.id, text: a.text, quote: a.quote }));
   const queries = [];
   if (issueKey) {
     const me = issues.find((i) => i.key === issueKey) || (await issueAsUser(issueKey));
     const st = me?.properties?.[STATE_KEY];
     if (!st?.asks) return fail(`${issueKey} has not been prepared by Records Desk, or you cannot see it.`);
-    for (const a of st.asks) queries.push({ label: `${issueKey} item ${a.n}: ${a.label || a.text}`, text: a.text });
+    for (const a of st.asks) queries.push({ label: `${issueKey} item ${a.n}: ${a.label || a.text}`, text: a.text, quote: a.quote });
   } else {
     queries.push({ label: text, text });
   }
   const out = [];
   for (const q of queries) {
-    const matches = matchAsks({ text: q.text }, all.filter((a) => a.issueKey !== issueKey), { limit: 5 });
+    const matches = matchAsks({ text: q.text, quote: q.quote }, all.filter((a) => a.issueKey !== issueKey), { limit: 5 });
     out.push({
       ask: q.label,
       matches: matches.map((m) => ({ issueKey: m.issueKey, item: m.n, match: m.verdict === 'same' ? 'same records' : 'related', why: m.reasons.map((r) => r.text) })),

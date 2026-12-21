@@ -4,7 +4,7 @@
 import { computeDeadline } from './deadlines.js';
 import { ruleFor, getJurisdiction } from './jurisdictions.js';
 import { splitRequest, quoteAppears } from './split.js';
-import { matchPublished, matchAsks, indexAsk } from './match.js';
+import { matchPublished, matchAsks, indexAsk, applyChecks } from './match.js';
 import { decideOutcome, clarificationQuestion } from './outcomes.js';
 import { draftReply, preparedNote } from './letters.js';
 
@@ -75,7 +75,7 @@ export function chooseAsks(det, modelAsks) {
   return { useModel: true };
 }
 
-const REASON_ORDER = { conflict: 0, address: 1, reference: 1, date: 2, time: 2, columns: 3, coverage: 3, check: 3, wording: 4 };
+const REASON_ORDER = { conflict: 0, address: 1, reference: 1, date: 2, time: 2, checked: 3, columns: 3, coverage: 3, check: 3, wording: 4 };
 
 function topReasons(reasons = [], n = 3) {
   return [...reasons].sort((a, b) => (REASON_ORDER[a.kind] ?? 5) - (REASON_ORDER[b.kind] ?? 5)).slice(0, n);
@@ -102,6 +102,7 @@ function compactSource(m) {
     score: m.score,
     coverage: m.coverage,
     reasons: topReasons(m.reasons),
+    ...(m.checked ? { checked: m.checked } : {}),
   };
 }
 
@@ -114,11 +115,12 @@ function compactShared(s) {
  * One ask with its matches and outcome. A clerk's outcome (edited) and a closed item (done) are kept.
  * Used when preparing a request and when re-checking one item after the requester clarifies it.
  */
-export function buildAsk(raw, { id, prev = null, matchText, sources = [], others = [], openAsks = [], todayYear }) {
+export function buildAsk(raw, { id, prev = null, matchText, matchQuote = raw.quote, sources = [], others = [], openAsks = [], todayYear, checks = null, pending = null }) {
   const text = matchText || raw.text;
-  const published = matchPublished(text, sources, { todayYear });
-  const shared = matchAsks({ text }, others);
   const keep = prev?.outcome === 'done' || prev?.edited;
+  // A model's check of the published matches (when there is one) can only make them more careful.
+  const published = applyChecks(matchPublished(text, sources, { todayYear }), id, checks, keep ? null : pending, { text: raw.text, quote: matchQuote });
+  const shared = matchAsks({ text, quote: matchQuote }, others);
   const base = { ...raw, edited: Boolean(keep), outcome: prev?.outcome };
   const decision = decideOutcome(base, published, shared, { todayYear });
   const ask = {
@@ -170,7 +172,7 @@ export function buildAsk(raw, { id, prev = null, matchText, sources = [], others
  * @param input.today     ISO date
  */
 export function prepareRequest(input) {
-  const { request, settings = {}, modelSplit = null, sources = [], openAsks = [], previous = null } = input;
+  const { request, settings = {}, modelSplit = null, sources = [], openAsks = [], previous = null, checks = null } = input;
   const today = input.today || new Date().toISOString().slice(0, 10);
   const todayYear = Number(today.slice(0, 4));
   const jurisdiction = getJurisdiction(settings.jurisdiction).id;
@@ -192,11 +194,16 @@ export function prepareRequest(input) {
   const others = openAsks.filter((a) => a.issueKey !== request.key).map((a) => (a.vec ? a : indexAsk(a)));
   const asks = [];
   const linkKeys = new Set();
+  const pending = [];
   rawAsks.forEach((raw, i) => {
     const id = askId(raw.n, raw.quote);
     const prev = prevById.get(id);
-    const matchText = [raw.text, raw.refersToPrevious && i > 0 ? periodCues(rawAsks[i - 1].text) : '', context].filter(Boolean).join(' ');
-    const ask = buildAsk(raw, { id, prev, matchText, sources, others, openAsks, todayYear });
+    // A model's restatement already stands alone; only a period stated once for the whole letter is carried over
+    // (a summary of the whole request would pull every item toward the same sources).
+    const matchText = useModel
+      ? [raw.text, periodCues(context)].filter(Boolean).join(' ')
+      : [raw.text, raw.refersToPrevious && i > 0 ? periodCues(rawAsks[i - 1].text) : '', context].filter(Boolean).join(' ');
+    const ask = buildAsk(raw, { id, prev, matchText, sources, others, openAsks, todayYear, checks, pending });
     if (ask.shared?.issueKey) linkKeys.add(ask.shared.issueKey);
     asks.push(ask);
   });
@@ -241,6 +248,8 @@ export function prepareRequest(input) {
     },
     replyBlocks,
     noteBlocks,
+    // Published matches a model has not checked yet: [{ key, askId, sourceId, text, quote }]
+    pending,
   };
 }
 

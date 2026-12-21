@@ -55,7 +55,7 @@ export async function prepareWorker(event) {
         if (Date.now() - started > 230000) {
           const rest = keys.slice(i);
           const projectId = body.projectId;
-          await enqueue({ type: 'prepareMany', keys: rest, force: body.force }, { projectId });
+          await enqueue({ type: 'prepareMany', keys: rest, force: body.force, projectId }, { projectId });
           console.log('records-desk: continuing in a new job', rest.length);
           return;
         }

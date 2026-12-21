@@ -63,8 +63,10 @@ export function decideOutcome(ask, published = [], shared = [], { todayYear } = 
   const pub = published.find((p) => p.verdict === 'published');
   const partly = published.find((p) => p.verdict === 'partly');
   const same = shared.find((s) => s.verdict === 'same');
+  // Either check can make an ask "too broad"; neither can clear the other. The rule only fires when two things are
+  // missing ("All ... Fines & Records": no period, no kind of record), so a model's "specific" does not overrule it.
   const missing = ask.scope === 'broad' ? (ask.missing?.length ? ask.missing : ['the kind of record', 'a period']) : breadth(ask.text, todayYear);
-  if (missing && !(ask.scope === 'specific')) {
+  if (missing) {
     return { outcome: 'clarify', missing, why: `Too broad to search as written: it does not say ${missing.join(' or ')}.`, helpful: pub || partly || null };
   }
   if (pub) return { outcome: 'published', source: pub, why: `Already published: ${pub.source.title}.` };

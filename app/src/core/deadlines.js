@@ -139,7 +139,7 @@ export function computeDeadline(rule, receivedIso, events = [], opts = {}) {
       }
       if (ext.days) {
         due = addPeriod(calendar, due, ext.days, ext.dayType || d.dayType);
-        steps.push({ text: `Extended ${formatDate(ev.date)} by ${unitLabel(ext.dayType || d.dayType, ext.days)} → ${formatDate(due)}.`, citation: ext.citation });
+        steps.push({ text: `Extension noticed ${formatDate(ev.date)}: ${unitLabel(ext.dayType || d.dayType, ext.days)} more from the due date → ${formatDate(due)}.`, citation: ext.citation });
       } else if (ev.until) {
         due = ev.until;
         steps.push({ text: `On ${formatDate(ev.date)} the office set a new date: ${formatDate(due)}.`, citation: ext.citation });

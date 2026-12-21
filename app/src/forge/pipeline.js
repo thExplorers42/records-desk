@@ -2,19 +2,21 @@
 // Automatic work is idempotent and reversible; nothing here is sent to a requester.
 
 import { Queue } from '@forge/events';
-import { prepareRequest, requestHash, STATE_VERSION } from '../core/prepare.js';
+import { prepareRequest, requestHash, buildAsk, STATE_VERSION } from '../core/prepare.js';
 import { computeDeadline } from '../core/deadlines.js';
 import { ruleFor } from '../core/jurisdictions.js';
 import { adfToText, blocksToAdf } from '../core/adf.js';
 import { formatDate } from '../core/deadlines.js';
 import { indexState, fitState } from '../core/state.js';
+import { OUTCOME_LABEL } from '../core/outcomes.js';
 import {
   getIssue, setIssueProperty, setDueDate, addComment, searchIssues, sharedLinkType, linkedKeys, linkIssues, getComment,
   STATE_KEY, SEARCH_KEY, SEARCH_LABEL,
 } from './jira.js';
 import { getSettings, enabledProjects, coreSettings, localDate } from './settings.js';
 import { getSources } from './sources.js';
-import { modelSplit } from './llm.js';
+import { modelSplit, modelCheck, modelClarify } from './llm.js';
+import { indexSource, indexAsk } from '../core/match.js';
 
 export const QUEUE_KEY = 'records-desk-prepare';
 const queue = new Queue({ key: QUEUE_KEY });
@@ -51,7 +53,7 @@ export function asksOf(requests, { excludeKey } = {}) {
     if (r.issueKey === excludeKey || !r.state?.asks?.length || r.state.stopped) continue;
     for (const a of r.state.asks) {
       if (a.outcome === 'done') continue;
-      out.push({ issueKey: r.issueKey, n: a.n, id: a.id, text: a.text, outcome: a.outcome, searchTask: a.searchTask || null });
+      out.push({ issueKey: r.issueKey, n: a.n, id: a.id, text: a.text, quote: a.quote, outcome: a.outcome, searchTask: a.searchTask || null });
     }
   }
   return out;
@@ -59,7 +61,9 @@ export function asksOf(requests, { excludeKey } = {}) {
 
 /** Save state with its JQL index, trimmed to fit. */
 export async function saveState(issueKey, state) {
-  const s = { ...state, index: indexState(state) };
+  const counts = {};
+  for (const a of state.asks || []) counts[a.outcome] = (counts[a.outcome] || 0) + 1;
+  const s = { ...state, counts, index: indexState(state) };
   await setIssueProperty(issueKey, STATE_KEY, fitState(s));
   return s;
 }
@@ -133,15 +137,19 @@ export async function prepareIssue(issueKey, { force = false, inline = false, re
   }
   const today = localDate(null, settings.timezone);
   const prev = previous ? { ...previous, received, receivedSource: source } : (source !== 'created' ? { received, receivedSource: source, events: [] } : null);
-  const { state, noteBlocks } = prepareRequest({
+  const indexed = sources.map(indexSource);
+  const input = {
     request,
     settings: coreSettings(settings),
     modelSplit: split,
-    sources,
+    sources: indexed,
     openAsks: asksOf(requests, { excludeKey: issue.key }),
     previous: prev,
     today,
-  });
+  };
+  let result = prepareRequest(input);
+  if (settings.ai !== false) result = await withModelChecks(input, result, { inline });
+  const { state, noteBlocks } = result;
   state.receivedSource = source;
   state.replies = previous?.replies || [];
   state.effects = await syncDueDate(issue, state, previous);
@@ -166,6 +174,76 @@ export async function prepareIssue(issueKey, { force = false, inline = false, re
   const saved = await saveState(issue.key, state);
   console.log('records-desk: prepared', JSON.stringify({ key: issue.key, items: state.asks.length, method: state.method, due: state.deadline.due, counts: state.counts, links: state.links }));
   return { prepared: true, state: saved };
+}
+
+/**
+ * The model's reading of published matches, or null. Errors and timeouts leave the matcher's verdicts as they are.
+ * @param pending [{ key, sourceId, text, quote }] from prepareRequest or buildAsk
+ */
+export async function checksFor(pending, sources, { context = '', inline = false } = {}) {
+  const byId = new Map(sources.map((s) => [s.id, s]));
+  const pairs = pending.map((p) => ({ ...p, source: byId.get(p.sourceId) })).filter((p) => p.source);
+  if (!pairs.length) return null;
+  try {
+    const got = await modelCheck({ pairs, context, timeoutMs: inline ? 12000 : 45000 });
+    return got && Object.keys(got).length ? got : null;
+  } catch (e) {
+    console.warn('records-desk: model check failed, keeping the matcher\'s verdicts', String(e.message || e).slice(0, 300));
+    return null;
+  }
+}
+
+/** Prepare again with the model's checks of the published matches (at most two rounds: a downgrade can promote the next source). */
+export async function withModelChecks(input, first, { inline = false } = {}) {
+  let result = first;
+  let checks = {};
+  for (let round = 0; round < 2 && result.pending.length; round += 1) {
+    const got = await checksFor(result.pending, input.sources, { context: result.state.context || '', inline });
+    if (!got) break;
+    checks = { ...checks, ...got };
+    result = prepareRequest({ ...input, checks });
+  }
+  return result;
+}
+
+/**
+ * Check one item again with new wording (a clerk's edit or the requester's clarification): published sources, other
+ * open requests, and the model's check of published matches. Replaces the item in `state`; links a shared request.
+ */
+export async function recheckAsk(issue, settings, state, a, text, { label } = {}) {
+  const projects = await enabledProjects();
+  const [sources, requests] = await Promise.all([getSources({ ...settings, projectKey: issue.fields.project.key }), openRequests(projects)]);
+  const others = asksOf(requests, { excludeKey: issue.key }).map(indexAsk);
+  const indexed = sources.map(indexSource);
+  const raw = { n: a.n, text, quote: a.quote, label: label || a.label };
+  const pending = [];
+  const opts = {
+    id: a.id,
+    prev: { ...a, label: label || a.label, edited: false, outcome: a.outcome === 'done' ? 'done' : undefined, question: null },
+    // The new wording replaces the original words for matching (a corrected date must not still match the old one).
+    matchQuote: null,
+    sources: indexed,
+    others,
+    openAsks: others,
+    todayYear: Number(localDate(null, settings.timezone).slice(0, 4)),
+    pending,
+  };
+  let next = buildAsk(raw, opts);
+  if (settings.ai !== false && pending.length) {
+    const checks = await checksFor(pending, indexed, { context: state.context || '', inline: true });
+    if (checks) next = buildAsk(raw, { ...opts, checks, pending: null });
+  }
+  const i = state.asks.findIndex((x) => x.id === a.id);
+  state.asks[i] = { ...next, text, rechecked: new Date().toISOString() };
+  if (next.shared?.issueKey && !(state.links || []).includes(next.shared.issueKey)) {
+    state.links = [...(state.links || []), next.shared.issueKey];
+    try {
+      await linkIssues(issue.key, next.shared.issueKey, await sharedLinkType());
+    } catch (e) {
+      console.warn('records-desk: link', String(e.message || e).slice(0, 200));
+    }
+  }
+  return state.asks[i];
 }
 
 /** Recompute the deadline after an event (clarification, extension, received date) without re-splitting. */
@@ -211,13 +289,37 @@ export async function handleComment(issueKey, commentId) {
     return lastAsk && (!lastReply || lastReply.date <= lastAsk.date && ev.indexOf(lastReply) < ev.indexOf(lastAsk));
   })();
   let note = `The requester replied on ${formatDate(date)}.`;
+  const updated = [];
   if (waiting) {
     state.events = [...(state.events || []), { type: 'clarification_received', date }];
     const { before, after } = await applyDeadline(issue, state, settings);
     if (after && after !== before) note += ` Due date is now ${formatDate(after)}.`;
-    note += ' Review their answer in the Records Desk panel and update the items it clarifies.';
+    // Read the answer into the items it clarifies, so the clerk reviews instead of retyping. Nothing is sent.
+    const open = state.asks.filter((a) => a.outcome === 'clarify' && !a.edited);
+    if (open.length && settings.ai !== false) {
+      let got = null;
+      try {
+        got = await modelClarify({ asks: open, reply: state.replies[state.replies.length - 1].text });
+      } catch (e) {
+        console.warn('records-desk: model clarify failed', String(e.message || e).slice(0, 300));
+      }
+      for (const a of open) {
+        const g = got?.[a.id];
+        if (!g?.answered || !g.ask) continue;
+        const from = a.text;
+        const next = await recheckAsk(issue, settings, state, a, g.ask, { label: g.label });
+        next.clarifiedFrom = from;
+        next.clarifiedOn = date;
+        updated.push(next);
+      }
+    }
+    const still = state.asks.filter((a) => a.outcome === 'clarify');
+    for (const a of updated) note += ` Item ${a.n} now reads: "${a.text}" (${OUTCOME_LABEL[a.outcome] || a.outcome}).`;
+    note += updated.length
+      ? ` Check the updated item${updated.length === 1 ? '' : 's'} and the draft reply in the Records Desk panel.`
+      : ` Review their answer in the Records Desk panel and update the item${still.length === 1 ? '' : 's'} it clarifies.`;
   }
   await saveState(issueKey, state);
   await addComment(issueKey, blocksToAdf([{ type: 'p', text: note }]), { internal: true }).catch(() => {});
-  return { recorded: true, waiting };
+  return { recorded: true, waiting, updated: updated.map((a) => ({ n: a.n, outcome: a.outcome, text: a.text })) };
 }

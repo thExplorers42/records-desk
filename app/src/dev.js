@@ -10,7 +10,6 @@ import { prepareIssue, openRequests, enqueue } from './forge/pipeline.js';
 import { loadPanel, setOutcome, editItem, sendReply, previewExtension, sendExtension, createSearchTask, release, setReceived } from './forge/work.js';
 import { getDueWork, findPublished, findSimilar, explainDeadline, requestBrief, prepareAgain } from './forge/actions.js';
 import { refreshSources } from './forge/sources.js';
-import { Queue } from '@forge/events';
 
 const ACTIONS = { getDueWork, findPublished, findSimilar, explainDeadline, requestBrief, prepareAgain };
 
@@ -51,14 +50,6 @@ const OPS = {
   createSearchTask: ({ key, askId }) => createSearchTask(key, askId),
   release: ({ key, publish, title }) => release(key, { publish, title }, null),
   action: ({ name, payload }) => ACTIONS[name](payload || {}),
-  pushTest: async ({ variant }) => {
-    const q = new Queue({ key: 'records-desk-prepare' });
-    const ev = { body: { type: 'noop', variant } };
-    if (variant === 'conc') ev.concurrency = { key: 'project-10215', limit: 1 };
-    if (variant === 'conc2') ev.concurrency = { key: 'p10215', limit: 1 };
-    if (variant === 'conc3') ev.concurrency = { key: 'p10215', limit: 2 };
-    try { return await q.push(ev); } catch (e) { return { error: String(e.message || e), name: e.name }; }
-  },
 };
 
 export async function devHarness(request) {

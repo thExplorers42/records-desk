@@ -71,6 +71,7 @@ function SourceBlock({ label, source }) {
       <Text size="small" weight="semibold">{label}</Text>
       {source.url ? <Link href={source.url} openNewTab>{source.title}</Link> : <Text>{source.title}</Text>}
       <Reasons reasons={source.reasons} />
+      {source.checked ? <Text size="small" color="color.text.subtlest">Checked against its description and fields by the Forge LLM</Text> : null}
     </Stack>
   );
 }
@@ -92,6 +93,7 @@ function ItemModal({ item, busy, onClose, onSave, onCreateTask }) {
           <Stack space="space.050">
             <Label labelFor="rd-text">What they are asking for</Label>
             <TextArea id="rd-text" value={text} minimumRows={2} onChange={(e) => setText(e.target.value)} />
+            {item.clarified ? <Text size="small" color="color.text.subtle">{`Updated from the requester's answer${item.clarified.label ? ` on ${item.clarified.label}` : ''}. Before: "${item.clarified.from}"`}</Text> : null}
             <Text size="small" color="color.text.subtlest">Changing the wording checks it again against published records and open requests.</Text>
           </Stack>
           <Stack space="space.050">
