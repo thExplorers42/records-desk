@@ -385,22 +385,23 @@ function SearchTask({ data, reload }) {
 
 // ---- Request view ----------------------------------------------------------------------------------------------------
 
+// A Pressable is a <button>, which centres its text unless told otherwise: every Text here aligns to the start.
 function ItemRow({ item, onOpen }) {
   const ref = item.source || item.partial;
   return (
     <Pressable onClick={onOpen} xcss={rowStyle}>
       <Stack space="space.050">
         <Inline spread="space-between" alignBlock="start" space="space.100">
-          <Text weight="medium" maxLines={2}>{`${item.n}. ${item.title}`}</Text>
+          <Text weight="medium" maxLines={2} align="start">{`${item.n}. ${item.title}`}</Text>
           <Lozenge appearance={item.tone}>{item.outcomeLabel}</Lozenge>
         </Inline>
-        {item.outcome === 'published' && ref ? <Text size="small" color="color.text.subtle" maxLines={1}>{ref.title}</Text> : null}
-        {item.outcome === 'search' && item.partial ? <Text size="small" color="color.text.subtle" maxLines={2}>{`Part published: ${item.partial.title}`}</Text> : null}
-        {item.outcome === 'shared' && item.shared ? <Text size="small" color="color.text.subtle">{`Same records as ${item.shared.issueKey} item ${item.shared.n}`}</Text> : null}
-        {item.sharedBy?.length ? <Text size="small" color="color.text.subtle">{`Also asked in ${item.sharedBy.map((s) => s.issueKey).join(', ')}`}</Text> : null}
-        {item.outcome === 'clarify' ? <Text size="small" color="color.text.subtle" maxLines={2}>{item.question}</Text> : null}
-        {item.outcome === 'done' && item.doneNote ? <Text size="small" color="color.text.subtle" maxLines={2}>{item.doneNote}</Text> : null}
-        {item.searchTask ? <Text size="small" color="color.text.subtle">{`Search task ${item.searchTask}`}</Text> : null}
+        {item.outcome === 'published' && ref ? <Text size="small" color="color.text.subtle" align="start" maxLines={1}>{ref.title}</Text> : null}
+        {item.outcome === 'search' && item.partial ? <Text size="small" color="color.text.subtle" align="start" maxLines={2}>{`Part published: ${item.partial.title}`}</Text> : null}
+        {item.outcome === 'shared' && item.shared ? <Text size="small" color="color.text.subtle" align="start">{`Same records as ${item.shared.issueKey} item ${item.shared.n}`}</Text> : null}
+        {item.sharedBy?.length ? <Text size="small" color="color.text.subtle" align="start">{`Also asked in ${item.sharedBy.map((s) => s.issueKey).join(', ')}`}</Text> : null}
+        {item.outcome === 'clarify' ? <Text size="small" color="color.text.subtle" align="start" maxLines={2}>{item.question}</Text> : null}
+        {item.outcome === 'done' && item.doneNote ? <Text size="small" color="color.text.subtle" align="start" maxLines={2}>{item.doneNote}</Text> : null}
+        {item.searchTask ? <Text size="small" color="color.text.subtle" align="start">{`Search task ${item.searchTask}`}</Text> : null}
       </Stack>
     </Pressable>
   );

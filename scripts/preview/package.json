@@ -1,0 +1,32 @@
+{
+  "name": "records-desk-atlaskit-preview",
+  "private": true,
+  "description": "Draws UI Kit component trees (from scripts/render-ui.mjs) with the Atlaskit components UI Kit is built on, for local screenshots.",
+  "dependencies": {
+    "@atlaskit/button": "*",
+    "@atlaskit/checkbox": "*",
+    "@atlaskit/code": "*",
+    "@atlaskit/css-reset": "*",
+    "@atlaskit/datetime-picker": "*",
+    "@atlaskit/dynamic-table": "*",
+    "@atlaskit/empty-state": "*",
+    "@atlaskit/form": "*",
+    "@atlaskit/heading": "*",
+    "@atlaskit/link": "*",
+    "@atlaskit/lozenge": "*",
+    "@atlaskit/modal-dialog": "*",
+    "@atlaskit/primitives": "*",
+    "@atlaskit/section-message": "*",
+    "@atlaskit/select": "*",
+    "@atlaskit/spinner": "*",
+    "@atlaskit/tabs": "*",
+    "@atlaskit/textarea": "*",
+    "@atlaskit/textfield": "*",
+    "@atlaskit/toggle": "*",
+    "@atlaskit/tokens": "*",
+    "esbuild": "0.25.11",
+    "playwright-core": "*",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}

@@ -59,20 +59,25 @@ function Requests({ rows, empty }) {
 }
 
 function Searches({ rows }) {
-  if (!rows.length) return <Box xcss={pad}><Text color="color.text.subtle">No shared searches are open. Create one from an item marked Search or Shared.</Text></Box>;
+  if (!rows.length) return <Box xcss={pad}><Text color="color.text.subtle">No open requests share a search. When two requests ask for the same records, the search appears here.</Text></Box>;
   return (
-    <DynamicTable
-      head={{ cells: [{ key: 'key', content: 'Task', width: 10 }, { key: 'summary', content: 'Records', width: 45 }, { key: 'due', content: 'Due', width: 15 }, { key: 'waiting', content: 'Waiting requests', width: 30 }] }}
-      rows={rows.map((s) => ({
-        key: s.key,
-        cells: [
-          { key: 'key', content: keyCell(s.key) },
-          { key: 'summary', content: <Text maxLines={2}>{s.summary}</Text> },
-          { key: 'due', content: <Text>{s.dueLabel}</Text> },
-          { key: 'waiting', content: <Inline space="space.075" shouldWrap>{s.waiting.map((k) => <Box key={k}>{keyCell(k)}</Box>)}</Inline> },
-        ],
-      }))}
-    />
+    <Stack space="space.150">
+      {rows.some((s) => !s.key) ? (
+        <Text size="small" color="color.text.subtle">To start a search, open one of its requests, select the item and choose Create search task. Every request waiting on it is linked to the task.</Text>
+      ) : null}
+      <DynamicTable
+        head={{ cells: [{ key: 'key', content: 'Search', width: 14 }, { key: 'summary', content: 'Records', width: 41 }, { key: 'due', content: 'Due', width: 15 }, { key: 'waiting', content: 'Waiting requests', width: 30 }] }}
+        rows={rows.map((s) => ({
+          key: s.key || `waiting-${s.waiting.join('-')}`,
+          cells: [
+            { key: 'key', content: s.key ? <Stack space="space.0">{keyCell(s.key)}{s.status ? <Text size="small" color="color.text.subtle">{s.status}</Text> : null}</Stack> : <Lozenge>Not started</Lozenge> },
+            { key: 'summary', content: <Text maxLines={2}>{s.summary}</Text> },
+            { key: 'due', content: <Text>{s.dueLabel}</Text> },
+            { key: 'waiting', content: <Inline space="space.075" shouldWrap>{s.waiting.map((k) => <Box key={k}>{keyCell(k)}</Box>)}</Inline> },
+          ],
+        }))}
+      />
+    </Stack>
   );
 }
 

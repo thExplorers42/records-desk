@@ -6,7 +6,7 @@ import * as resolverPkg from '@forge/resolver';
 const Resolver = [resolverPkg.default?.default, resolverPkg.default, resolverPkg].find((x) => typeof x === 'function');
 import { formatDate } from './core/deadlines.js';
 import { jurisdictionOptions, getJurisdiction, ruleFor } from './core/jurisdictions.js';
-import { todayRow } from './core/view.js';
+import { todayRow, sharedGroups } from './core/view.js';
 import { searchIssues, SEARCH_KEY, SEARCH_LABEL } from './forge/jira.js';
 import { getSettings, saveSettings, coreSettings, localDate, enabledProjects } from './forge/settings.js';
 import { refreshSources } from './forge/sources.js';
@@ -69,11 +69,16 @@ export async function loadToday(project) {
   const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString();
   const lookalikes = rows.filter((r) => r.links.length && String(r.created) >= weekAgo).sort(byDue);
   const tasks = await searchIssues(`project = "${project.key}" AND labels = "${SEARCH_LABEL}" AND statusCategory != Done ORDER BY duedate ASC`, { fields: ['summary', 'duedate', 'status'], properties: [SEARCH_KEY], limit: 50 });
-  const searches = tasks.map((t) => {
+  const started = tasks.map((t) => {
     const p = t.properties?.[SEARCH_KEY] || {};
     const open = (p.waiting || []).filter((w) => !p.released?.[w.issueKey]);
     return { key: t.key, summary: t.fields.summary, due: t.fields.duedate, dueLabel: t.fields.duedate ? formatDate(t.fields.duedate) : '', waiting: open.map((w) => w.issueKey), status: t.fields.status?.name };
   });
+  // Requests that share an item before anyone has created its search task: the search is waiting to start.
+  const notStarted = sharedGroups(requests).filter((g) => !g.task).map((g) => ({
+    key: null, summary: g.label, due: g.due, dueLabel: g.dueLabel, waiting: g.waiting, items: g.items, status: null,
+  }));
+  const searches = [...started, ...notStarted].sort(byDue);
   return {
     enabled: true,
     today: formatDate(today),
@@ -145,7 +150,8 @@ export function buildResolver() {
     only(c, SETTINGS);
     const project = projectOf(c);
     const r = await seedReadingRoom(project.id, project.key);
-    return { ...r, message: r.stored ? `${r.stored} published datasets stored.` : `${r.created} pages added to the reading room; ${r.sources} published records in total.` };
+    if (r.remaining) return r; // the page calls again and shows progress
+    return { ...r, message: r.stored ? `${r.stored} published datasets stored.` : `Reading room ready: ${r.sources} published records.` };
   });
   define(resolver, 'settings.refreshReadingRoom', async (_, c) => {
     only(c, SETTINGS);

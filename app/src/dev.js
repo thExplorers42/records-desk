@@ -10,9 +10,11 @@ import { prepareIssue, openRequests, enqueue } from './forge/pipeline.js';
 import { loadPanel, setOutcome, editItem, sendReply, previewExtension, sendExtension, createSearchTask, release, setReceived } from './forge/work.js';
 import { getDueWork, findPublished, findSimilar, explainDeadline, requestBrief, prepareAgain } from './forge/actions.js';
 import { refreshSources } from './forge/sources.js';
-import { loadToday } from './resolvers.js';
+import { loadToday, buildResolver } from './resolvers.js';
 
 const ACTIONS = { getDueWork, findPublished, findSimilar, explainDeadline, requestBrief, prepareAgain };
+const RESOLVE = buildResolver();
+const MODULES = { panel: 'records-desk-panel', today: 'records-desk-today', settings: 'records-desk-settings' };
 
 function respond(statusCode, body) {
   return { statusCode, headers: { 'Content-Type': ['application/json'] }, body: JSON.stringify(body) };
@@ -28,9 +30,9 @@ const OPS = {
   save: async ({ projectKey, patch }) => { const p = await project(projectKey); return saveSettings(p.id, patch, { projectKey: p.key }); },
   enable: async ({ projectKey, enabled = true }) => { const p = await project(projectKey); return enableProject(p.id, p.key, enabled); },
   setupRoom: async ({ projectKey, spaceKey, create = true }) => { const p = await project(projectKey); return setupReadingRoom(p.id, p.key, { spaceKey, create }); },
-  seedRoom: async ({ projectKey }) => { const p = await project(projectKey); return seedReadingRoom(p.id, p.key); },
+  seedRoom: async ({ projectKey }) => { const p = await project(projectKey); let r; do { r = await seedReadingRoom(p.id, p.key); } while (r.remaining); return r; },
   refreshRoom: async ({ projectKey }) => { const p = await project(projectKey); const s = await getSettings(p.id); return (await refreshSources({ ...s, projectKey: p.key })).map((x) => ({ title: x.title, url: x.url, kind: x.kind, cols: x.columns.length })); },
-  loadSample: async ({ projectKey }) => { const p = await project(projectKey); return loadSampleRequests(p.id, p.key); },
+  loadSample: async ({ projectKey }) => { const p = await project(projectKey); const keys = []; let r; do { r = await loadSampleRequests(p.id, p.key); keys.push(...(r.keys || [])); } while (r.remaining); return { ...r, keys }; },
   sendLetter: async ({ projectKey }) => { const p = await project(projectKey); return sendSampleLetter(p.id, p.key); },
   prepare: async ({ key, force = true }) => { const r = await prepareIssue(key, { force }); return { prepared: r.prepared, skipped: r.skipped, refreshed: r.refreshed, state: r.state }; },
   prepareOpen: async ({ projectKey }) => {
@@ -52,6 +54,12 @@ const OPS = {
   createSearchTask: ({ key, askId }) => createSearchTask(key, askId),
   release: ({ key, publish, title }) => release(key, { publish, title }, null),
   action: ({ name, payload }) => ACTIONS[name](payload || {}),
+  // A resolver call exactly as a screen makes it (scripts/render-ui.mjs captures screen data with this).
+  resolve: async ({ screen, functionKey, payload = {}, issueKey, projectKey }) => {
+    const p = await project(projectKey || String(issueKey).split('-')[0]);
+    const extension = issueKey ? { issue: { key: issueKey }, project: p } : { project: p };
+    return RESOLVE({ call: { functionKey, payload }, context: { moduleKey: MODULES[screen], extension } }, {});
+  },
 };
 
 export async function devHarness(request) {

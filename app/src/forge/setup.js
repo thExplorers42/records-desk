@@ -49,20 +49,26 @@ export async function setupReadingRoom(projectId, projectKey, { spaceKey, create
   return { settings, space };
 }
 
-/** Publish the sample open-data entries (City of Chicago Data Portal) as reading-room pages. */
-export async function seedReadingRoom(projectId, projectKey) {
+/**
+ * Publish the sample open-data entries (City of Chicago Data Portal) as reading-room pages, `limit` pages per call so
+ * a call from the settings page stays well inside the 25-second limit. Call again while `remaining` is above zero.
+ */
+export async function seedReadingRoom(projectId, projectKey, { limit = 8 } = {}) {
   const settings = await getSettings(projectId);
   const entries = readingRoom.entries;
   if (!settings.readingRoom?.spaceId) {
     // No Confluence: keep the published sources in app storage so matching still works.
     await storeSources({ ...settings, projectKey }, entries.map((e) => ({ id: e.id, title: e.title, description: e.description, columns: (e.columns || []).map((c) => c.name), url: e.url, kind: 'dataset', publisher: e.publisher })));
-    return { created: 0, stored: entries.length };
+    return { created: 0, remaining: 0, total: entries.length, stored: entries.length };
   }
   const existing = new Set((await listPages(settings.readingRoom.spaceId, { who: 'user' })).map((p) => p.title));
   const missing = entries.filter((e) => !existing.has(e.title));
-  await inBatches(missing, 5, (e) => createPage({ spaceId: settings.readingRoom.spaceId, parentId: settings.readingRoom.homepageId, title: e.title, storage: datasetPageBody(e), who: 'user' }));
+  const now = missing.slice(0, limit);
+  await inBatches(now, 4, (e) => createPage({ spaceId: settings.readingRoom.spaceId, parentId: settings.readingRoom.homepageId, title: e.title, storage: datasetPageBody(e), who: 'user' }));
+  const remaining = missing.length - now.length;
+  if (remaining) return { created: now.length, remaining, total: entries.length };
   const sources = await refreshSources({ ...settings, projectKey }, 'user');
-  return { created: missing.length, sources: sources.length };
+  return { created: now.length, remaining: 0, total: entries.length, sources: sources.length };
 }
 
 function receivedDate(settings, businessDaysAgo) {
@@ -84,16 +90,20 @@ async function sampleContext(projectKey) {
  * Load the sample requests (real City of Chicago FOIA requests; requesters are fictional example.com addresses).
  * They are created in arrival order with their received dates, then prepared in that order.
  */
-export async function loadSampleRequests(projectId, projectKey) {
+export async function loadSampleRequests(projectId, projectKey, { limit = 4 } = {}) {
   const settings = await getSettings(projectId);
   if (!settings.enabled) throw new UserError('Turn Records Desk on for this project first.');
   const done = (await kvs.get(`sample:${projectId}`)) || {};
-  const todo = sampleRequests.requests
-    .filter((r) => r.key !== LIVE_SAMPLE && !done[r.key])
-    .sort((a, b) => (b.receivedBusinessDaysAgo || 0) - (a.receivedBusinessDaysAgo || 0));
-  if (!todo.length) return { created: 0, total: Object.keys(done).length, message: 'The sample requests are already loaded.' };
+  const all = sampleRequests.requests.filter((r) => r.key !== LIVE_SAMPLE);
+  const todo = all
+    .filter((r) => !done[r.key])
+    .sort((a, b) => (b.receivedBusinessDaysAgo || 0) - (a.receivedBusinessDaysAgo || 0))
+    .slice(0, limit); // a few per call, so a call from the settings page stays well inside the 25-second limit
+  if (!todo.length) return { created: 0, remaining: 0, total: Object.keys(done).length, message: 'The sample requests are already loaded.' };
   const { sd, type } = await sampleContext(projectKey);
+  // The trigger leaves these requests alone while the loader prepares them itself, in arrival order.
   await kvs.set(`loading:${projectId}`, Date.now(), { ttl: { value: 5, unit: 'MINUTES' } });
+  let finished = false;
   try {
     const customers = new Map();
     await inBatches([...new Map(todo.map((r) => [r.requester.email, r.requester])).values()], 5, async (req) => {
@@ -109,9 +119,15 @@ export async function loadSampleRequests(projectId, projectKey) {
       await kvs.set(`sample:${projectId}`, done);
     }
     await enqueue({ type: 'prepareMany', keys: created, projectId }, { projectId });
-    return { created: created.length, total: Object.keys(done).length, keys: created, message: `${created.length} sample requests created. Records Desk is preparing them now.` };
+    const total = Object.keys(done).length;
+    const remaining = all.length - total;
+    finished = remaining === 0;
+    return { created: created.length, remaining, total, keys: created, message: finished ? `${total} sample requests created. Records Desk is preparing them now.` : null };
+  } catch (e) {
+    finished = true;
+    throw e;
   } finally {
-    await kvs.delete(`loading:${projectId}`);
+    if (finished) await kvs.delete(`loading:${projectId}`);
   }
 }
 
@@ -133,5 +149,6 @@ export async function settingsInfo(projectId, projectKey) {
     sourcesInfo({ ...settings, projectKey }),
     kvs.get(`sample:${projectId}`),
   ]);
-  return { settings, confluence, sources, sampleLoaded: Object.keys(sample || {}).length };
+  const sampleTotal = sampleRequests.requests.filter((r) => r.key !== LIVE_SAMPLE).length;
+  return { settings, confluence, sources, sampleLoaded: Object.keys(sample || {}).length, sampleTotal, datasetTotal: readingRoom.entries.length };
 }

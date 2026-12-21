@@ -11,3 +11,5 @@ data/derived/chicago_near_dup_pairs.csv
 data/derived/chicago_example_candidates.txt
 .dev-token
 .dev-webtrigger
+# Local screen rendering (scripts/render-ui.mjs, .dev/atlaskit): fixtures, node_modules, screenshots
+.dev/

@@ -201,6 +201,50 @@ export function panelView({ issue, state, settings = {}, today, sharedBy = [] })
 }
 
 /** One row of the Today page. */
+/**
+ * Searches that several open requests are waiting on: items linked as the same records, grouped across requests
+ * (a group can span more than two). Due by its earliest request. `task` is the search task already created, if any.
+ * @param requests [{ issueKey, created, state }]
+ */
+export function sharedGroups(requests) {
+  const nodes = new Map();
+  for (const r of requests || []) {
+    if (!r.state?.asks || r.state.stopped) continue;
+    for (const a of r.state.asks) if (a.outcome === 'shared' || a.outcome === 'search') nodes.set(`${r.issueKey}#${a.id}`, { issueKey: r.issueKey, ask: a, request: r });
+  }
+  const parent = new Map([...nodes.keys()].map((k) => [k, k]));
+  const find = (k) => {
+    let x = k;
+    while (parent.get(x) !== x) x = parent.get(x);
+    return x;
+  };
+  for (const [id, { ask }] of nodes) {
+    const to = ask.shared?.issueKey ? `${ask.shared.issueKey}#${ask.shared.askId}` : null;
+    if (to && nodes.has(to) && find(id) !== find(to)) parent.set(find(id), find(to));
+  }
+  const groups = new Map();
+  for (const id of nodes.keys()) {
+    const root = find(id);
+    if (!groups.has(root)) groups.set(root, []);
+    groups.get(root).push(nodes.get(id));
+  }
+  return [...groups.values()]
+    .filter((m) => new Set(m.map((x) => x.issueKey)).size > 1)
+    .map((m) => {
+      m.sort((a, b) => String(a.request.created || '').localeCompare(String(b.request.created || '')) || a.ask.n - b.ask.n);
+      const due = m.map((x) => x.request.state.deadline?.due).filter(Boolean).sort()[0] || null;
+      return {
+        label: m[0].ask.label || m[0].ask.text,
+        due,
+        dueLabel: due ? formatDate(due) : '',
+        waiting: [...new Set(m.map((x) => x.issueKey))],
+        items: m.map((x) => ({ issueKey: x.issueKey, n: x.ask.n })),
+        task: m.map((x) => x.ask.searchTask).find(Boolean) || null,
+      };
+    })
+    .sort((a, b) => String(a.due || '9999').localeCompare(String(b.due || '9999')));
+}
+
 export function todayRow({ issue, state, settings = {}, today }) {
   const rule = ruleFor(state.jurisdiction, state.received, state.track);
   const due = state.deadline?.due || null;
