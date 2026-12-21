@@ -81,6 +81,15 @@ test('same topic, different year: not merged', () => {
   assert.notEqual(r.verdict, 'same', JSON.stringify(r));
 });
 
+test('a request for revenue is not the same as one for locations, though both say "speed camera location"', async () => {
+  const { matchAsks } = await import('../src/core/match.js');
+  const [r] = matchAsks(
+    { text: 'Records of revenue obtained from speed camera tickets, including ticket date and time, camera location, recorded speed, and ticket dollar amount', quote: 'revenue obtained from speed camera ticket records' },
+    [{ issueKey: 'PRR-29', n: 1, id: 'x', text: 'Copies of records stating the locations of speed cameras.', quote: 'copies of records stating the locations speed cameras' }],
+  );
+  assert.equal(r.verdict, 'related', JSON.stringify(r));
+});
+
 test('unrelated requests: different', () => {
   const { cmp } = setup(corpus);
   assert.equal(cmp(7, 8).verdict, 'different');
@@ -122,6 +131,9 @@ test('released footage answers the same night and half hour, not another half ho
   const corner = verdict('Red light camera video at Western & Fullerton on Sept 16 2019 4-4:30 am');
   assert.equal(corner.verdict, 'related');
   assert.equal(corner.reasons[0].text, 'Different intersections: Fullerton & Western / Fullerton & Narragansett');
+  // A clerk's own page title with the date and time in it, and a request that spells the month out.
+  const dated = pageToSource({ id: 100, title: 'Red light camera video, Fullerton and Narragansett, 16 Sep 2019, 4:00-4:30 am', body: { storage: { value: body } }, webUrl: 'https://example.test/p/100' });
+  assert.equal(matchPublished('Red light camera video for Fullerton Ave and Narragansett Ave on September 16, 2019, 4:00 to 4:30 AM', [dated], { todayYear: 2026 })[0].verdict, 'published');
   const night = verdict('Red light camera video at Fullerton & Narragansett on Sept 18 2019 4-4:30 am');
   assert.equal(night.verdict, 'related');
   assert.match(night.reasons[0].text, /^Different dates: 18 Sep 2019 \/ 16 Sep 2019/);

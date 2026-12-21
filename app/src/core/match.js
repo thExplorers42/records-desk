@@ -48,7 +48,13 @@ const EQUIVALENT = {
   spreadsheet: ['data', 'dataset'],
   dataset: ['data'],
   data: ['dataset'],
+  footage: ['video', 'recording'],
+  video: ['footage', 'recording'],
+  recording: ['video', 'footage'],
 };
+
+// Dates and times in a title are checked as anchors (released pages) or coverage, not as title words.
+const DATE_WORDS = new Set(['jan', 'january', 'feb', 'february', 'mar', 'march', 'apr', 'april', 'may', 'jun', 'june', 'jul', 'july', 'aug', 'august', 'sep', 'sept', 'september', 'oct', 'october', 'nov', 'november', 'dec', 'december', 'am', 'pm']);
 
 /** Index a published source (reading-room page or dataset) for matching. */
 export function indexSource(src) {
@@ -56,8 +62,9 @@ export function indexSource(src) {
   const body = `${src.title} ${src.description || ''} ${columns} ${(src.tags || []).join(' ')}`;
   const termSet = new Set(terms(body));
   const titleSet = new Set(terms(src.title));
-  // The record type is the title's last content word: "Red Light Camera Violations" → violation.
-  const core = String(src.title).replace(/\(.*?\)/g, ' ').replace(/\s+-\s+.*$/, ' ');
+  // The record type is the last content word of the title's first part: "Red Light Camera Violations" → violation;
+  // "Red light camera video, Fullerton and Narragansett, 16 Sep 2019" → video.
+  const core = String(src.title).replace(/\(.*?\)/g, ' ').replace(/\s+-\s+.*$/, ' ').split(',')[0];
   const head = tokens(core).filter((t) => !/^\d+$/.test(t)).pop() || null;
   return {
     ...src,
@@ -94,7 +101,7 @@ function titleRecall(titleSet, askSet) {
   const idf = backgroundIdf();
   let got = 0; let tot = 0;
   for (const t of titleSet) {
-    if (t.includes('_')) continue;
+    if (t.includes('_') || /\d/.test(t) || DATE_WORDS.has(t)) continue;
     const w = idf.get(t);
     tot += w;
     if (askSet.has(t) || (EQUIVALENT[t] || []).some((x) => askSet.has(x))) got += w;

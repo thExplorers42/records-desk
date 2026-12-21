@@ -7,7 +7,7 @@ import readingRoom from '../sample/reading-room.js';
 import { ruleFor } from '../core/jurisdictions.js';
 import { calendarFor } from '../core/deadlines.js';
 import { workingDaysBefore } from '../core/calendar.js';
-import { getProject, setProjectProperty, deleteProjectProperty, setIssueProperty, sharedLinkType, PROJECT_FLAG, STATE_KEY } from './jira.js';
+import { getProject, setProjectProperty, deleteProjectProperty, setIssueProperty, issueExists, sharedLinkType, PROJECT_FLAG, STATE_KEY } from './jira.js';
 import { serviceDeskFor, requestTypes, pickRequestType, ensureCustomer, createRequest } from './jsm.js';
 import { confluenceAvailable, getSpaceByKey, createSpace, listPages, createPage, datasetPageBody } from './confluence.js';
 import { getSettings, saveSettings, setEnabled, localDate } from './settings.js';
@@ -90,10 +90,31 @@ async function sampleContext(projectKey) {
  * Load the sample requests (real City of Chicago FOIA requests; requesters are fictional example.com addresses).
  * They are created in arrival order with their received dates, then prepared in that order.
  */
+/**
+ * The sample requests still in the project, as { sampleKey: issueKey }. With `probe`, only a few are checked
+ * first (a settings page load), and all of them only when one of those is gone.
+ */
+async function loadedSamples(projectId, { probe = false } = {}) {
+  const done = (await kvs.get(`sample:${projectId}`)) || {};
+  const entries = Object.entries(done);
+  if (!entries.length) return done;
+  if (probe && (await Promise.all(entries.slice(0, 3).map(([, key]) => issueExists(key)))).every(Boolean)) return done;
+  const gone = [];
+  await inBatches(entries, 5, async ([k, key]) => { if (!(await issueExists(key))) gone.push(k); });
+  if (gone.length) {
+    for (const k of gone) delete done[k];
+    await kvs.set(`sample:${projectId}`, done);
+  }
+  return done;
+}
+
 export async function loadSampleRequests(projectId, projectKey, { limit = 4 } = {}) {
   const settings = await getSettings(projectId);
   if (!settings.enabled) throw new UserError('Turn Records Desk on for this project first.');
-  const done = (await kvs.get(`sample:${projectId}`)) || {};
+  // At the start of a run, sample requests someone has since deleted are forgotten, so they can be loaded again.
+  const done = (await kvs.get(`loading:${projectId}`))
+    ? (await kvs.get(`sample:${projectId}`)) || {}
+    : await loadedSamples(projectId);
   const all = sampleRequests.requests.filter((r) => r.key !== LIVE_SAMPLE);
   const todo = all
     .filter((r) => !done[r.key])
@@ -147,7 +168,7 @@ export async function settingsInfo(projectId, projectKey) {
   const [confluence, sources, sample] = await Promise.all([
     confluenceAvailable(),
     sourcesInfo({ ...settings, projectKey }),
-    kvs.get(`sample:${projectId}`),
+    kvs.get(`loading:${projectId}`).then((busy) => (busy ? kvs.get(`sample:${projectId}`) : loadedSamples(projectId, { probe: true }))),
   ]);
   const sampleTotal = sampleRequests.requests.filter((r) => r.key !== LIVE_SAMPLE).length;
   return { settings, confluence, sources, sampleLoaded: Object.keys(sample || {}).length, sampleTotal, datasetTotal: readingRoom.entries.length };

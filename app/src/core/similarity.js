@@ -34,6 +34,13 @@ export function vectorize(termList, idf) {
   return v;
 }
 
+/** The share of a's weight (a is L2-normalised) on terms b also has. */
+function covered(a, b) {
+  let s = 0;
+  for (const [t, w] of a) if (b.has(t)) s += w * w;
+  return s;
+}
+
 export function cosine(a, b) {
   const [small, large] = a.size <= b.size ? [a, b] : [b, a];
   let s = 0;
@@ -194,8 +201,12 @@ export function anchorConflicts(a, b, { years = true } = {}) {
  * means different records, however similar the text.
  */
 export function compare(a, b, va, vb, thresholds = {}) {
-  const t = { anchored: 0.25, unanchored: 0.55, related: 0.35, ...thresholds };
+  const t = { anchored: 0.25, unanchored: 0.55, related: 0.35, cover: 0.5, ...thresholds };
   const text = cosine(va, vb);
+  // Without a shared place or reference, "same" also needs each request's own words to be mostly in the other:
+  // "revenue from speed camera tickets" shares "speed camera location" with "locations of speed cameras", but
+  // its revenue and dollar amounts are not asked for there.
+  const cover = Math.min(covered(va, vb), covered(vb, va));
   const reasons = [];
   const x = anchors(a, b);
   const { A, B, sharedAddr, sharedInter, sharedRef, sharedDates, place, anchorMatch, incident } = x;
@@ -219,7 +230,7 @@ export function compare(a, b, va, vb, thresholds = {}) {
   let verdict = 'different';
   if (!x.conflicts.length) {
     if (anchorMatch && text >= t.anchored) verdict = 'same';
-    else if (!anchorMatch && text >= t.unanchored) verdict = 'same';
+    else if (!anchorMatch && text >= t.unanchored && cover >= t.cover) verdict = 'same';
     else if (text >= t.related) verdict = 'related';
   } else if (!x.placeConflict && (text >= t.related || (place && text >= t.anchored))) {
     verdict = 'related';

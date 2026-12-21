@@ -17,6 +17,12 @@ export async function getIssue(key, { who = 'app', fields = REQUEST_FIELDS, prop
   return jira(who, route`/rest/api/3/issue/${key}?fields=${f}&properties=${p}`, { what: `Read ${key}` });
 }
 
+/** False when the issue was deleted (or never existed). */
+export async function issueExists(key) {
+  const r = await jira('app', route`/rest/api/3/issue/${key}?fields=summary`, { what: `Read ${key}`, allow: [404] });
+  return !isMissing(r);
+}
+
 export async function setIssueProperty(key, propertyKey, value, who = 'app') {
   return jira(who, route`/rest/api/3/issue/${key}/properties/${propertyKey}`, { method: 'PUT', body: value, what: `Save ${propertyKey} on ${key}` });
 }
