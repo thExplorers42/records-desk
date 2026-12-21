@@ -41,3 +41,28 @@ Rejected: JSM SLA goals as the legal clock. There is no public API to create SLA
 **D9. A human confirms before anything reaches a requester.**
 - Automatic, and reversible from the panel: the due date, internal notes and links between requests.
 - Human click required: any reply, clarification or release to a requester, and publishing to the reading room.
+
+**D10. Matching runs inside the app, deterministic first; no Forge SQL.** Published sources (reading-room pages) and the asks of open requests are matched in memory: anchor-gated TF-IDF with background IDF learned from 357,232 real Chicago requests, coverage checks for periods, and readable reasons for every verdict. Sources are cached in KVS (chunked, refreshed hourly, after a release and on demand). Open asks come from JQL over the issue property.
+Rejected: Forge SQL (another schema to migrate on every install, for data Jira and Confluence already hold) and Rovo search as the matcher (not callable from a Forge function, and not explainable).
+
+**D11. The reading room is a Confluence space, one page per published dataset or released record.** Clerks and requesters read the same pages; a JSM project can use the space as its knowledge base, so portal deflection comes from Atlassian, not from us. Without Confluence the app keeps the sources in KVS only.
+
+**D12. Model help is bounded, and rules guard what rules do well.** Forge LLM (Claude Haiku 5.5) does three narrow jobs, each checked:
+- **Split** a letter into asks that stand alone. Every quote must appear in the letter; for a numbered letter the model must cover every item, or the app's own splitter is used. A model's "specific" cannot overrule the breadth rule (an "All … Fines & Records" ask with no period and no kind of record still gets a question).
+- **Check** each "already published" match against the source's description and fields. The answer can only make a verdict more careful (published → partly → related), and the requester reads the app's own sentence built from the model's short "missing" phrase. On the six-item letter this turned two wrong "published" answers (tickets by speed band, from a dataset of daily totals) into "partly published: it does not include a split by speed band".
+- **Read a requester's answer** into the item it clarifies, using only details from the request and the answer. The clerk reviews; nothing is sent.
+Model output is cached by content hash; if the model is off, slow or wrong, the deterministic path runs.
+
+**D13. Anything a requester sees is sent as the clerk (`asUser`) after a click; automatic work runs as the app.** The requester's reply comes from a person, and Jira's history shows who sent what.
+
+**D14. A token-guarded development web trigger runs the backend end to end without a browser.** It is how the golden journey was tested on the demo site (prepare, reply, search task, release, extension, clarification loop, actions). It answers only when the `DEV_TOKEN` variable is set and is removed before the production deploy (a web trigger also removes "Runs on Atlassian" eligibility).
+
+**D15. Records Desk appears only where it is turned on.** The panel's display condition is a project property set when a project is enabled, so other projects on the site never see it.
+
+**D16. Queues use JQL, not a custom index.** A `jira:entityProperty` index exposes `recordsStage`, `recordsOutcome`, `recordsDue`, `recordsItems` and `recordsSharesWith` (verified on the demo site), so clerks build JSM queues and filters with Jira's own tools.
+
+**D17. Demo project PRR ("City Records Office") was created over REST** as a company-managed general service project, then set up through the app's own settings flow (enable, reading room, sample requests). D4's plan to create it from the app was dropped: creating projects needs admin scopes the product should not ask for. The fresh-install test uses a new project the same way a judge would.
+
+**D18. Look-alike requests share one search; each keeps its own clock and reply.** Matching uses the requester's own words as well as the model's restatement, because a restatement can drop an anchor ("Narragansett & Fullerton" became "Narragansett and Fullerton"). When both requests are prepared again, both show "shared"; the group, not a leader, is the unit of work.
+
+**D19. Release does not comment on the search task.** A comment just before closing the task triggered the site's "reopen on comment" automation. The release is recorded on the task property and history, and on each request through its reply.

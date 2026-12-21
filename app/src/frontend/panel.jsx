@@ -456,7 +456,7 @@ function Request({ data, setData, reload }) {
             <Stack space="space.050">
               <Text size="small" weight="semibold">{`Requester replied ${data.lastReply.label}`}</Text>
               <Box xcss={quoteStyle}><Text size="small" maxLines={4}>{data.lastReply.text}</Text></Box>
-              <Text size="small" color="color.text.subtlest">Open an item to update it with their answer.</Text>
+              <Text size="small" color="color.text.subtlest">{data.items.some((i) => i.clarified) ? 'Records Desk updated the items their answer clarifies. Check them before you reply.' : 'Open an item to update it with their answer.'}</Text>
             </Stack>
           ) : null}
           {data.reply.sendable ? <Button appearance="primary" onClick={() => setModal({ type: 'reply' })} isDisabled={busy}>Review and send reply</Button> : null}
@@ -465,6 +465,7 @@ function Request({ data, setData, reload }) {
 
       <Stack space="space.050">
         <Text size="small" color="color.text.subtle">{data.summaryLine}</Text>
+        {data.truncated ? <SectionMessage appearance="warning"><Text>{data.truncated}</Text></SectionMessage> : null}
         {data.items.map((it) => <ItemRow key={it.id} item={it} onOpen={() => setModal({ type: 'item', id: it.id })} />)}
       </Stack>
 

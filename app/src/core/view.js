@@ -159,6 +159,7 @@ export function panelView({ issue, state, settings = {}, today, sharedBy = [] })
     method: state.method,
     modelNote: state.modelNote || null,
     summaryLine: summaryLine(state.asks || []),
+    truncated: state.truncated && typeof state.truncated === 'object' ? `This letter has ${state.truncated.total} items; Records Desk tracks the first ${state.truncated.kept}. Handle the rest in Jira.` : null,
     items: (state.asks || []).map((a) => ({
       id: a.id,
       n: a.n,

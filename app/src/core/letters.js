@@ -6,6 +6,18 @@
 import { formatDate } from './deadlines.js';
 
 const p = (text) => ({ type: 'p', text });
+/**
+ * The sentence a requester reads about what a published source lacks, built from a model's short phrase
+ * ("fine amounts or payment status") so the wording stays plain and consistent.
+ */
+export function gapSentence(missing) {
+  const m = String(missing || '').replace(/\s+/g, ' ').trim().slice(0, 120)
+    .replace(/^["'\s]+|["'.\s]+$/g, '')
+    .replace(/^(?:it\s+)?(?:does not|doesn't)\s+(?:have|include|show|give|list|contain)\s+/i, '');
+  if (!m) return '';
+  return `It does not include ${m.charAt(0).toLowerCase()}${m.slice(1)}.`;
+}
+
 
 function itemTitle(ask) {
   const t = String(ask.label || ask.text || '').replace(/\s+/g, ' ').trim();

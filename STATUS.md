@@ -1,46 +1,55 @@
 # STATUS: records-requests ("Records Desk")
 
-**Phase:** 5 (build) started. USER.md, JUDGING-PLAN.md and SPEC.md are written. DATA.md is waiting on research C
-(licences and catalog) and the statutes are waiting on research B. Both are running as background children.
+**Phase:** 5 (build) is done on the backend: the golden journey runs end to end on the demo site. Next is phase 6
+(tests and a fresh install), then phase 7 (UI pass), which needs a browser login (BLOCKERS.md #1).
 
-## What works
-- **Data.** 47 City of Chicago FOIA request logs, 363,559 unique requests (`data/`).
-  - 11.4% are near-copies within 30 days (about half from a different requester).
-  - 46% of near-copy pairs differ in a number, so they are different records.
-  - 13.7% mention an already-published topic (heuristic).
-  - Due-date check: the Illinois calendar reproduces 74.2% of 473,433 logged due dates (`data/scripts/10_*`).
-- **Core engines in `app/src/core`, 25/25 tests passing:**
-  - `text.js` + `similarity.js`: anchor-gated TF-IDF matcher.
-  - `calendar.js`: holiday rules as data (US federal, Illinois, Washington, all of the UK, calendar days).
-  - `deadlines.js`: generic engine for pause, restart, extension and acknowledgment, with step-by-step explanations
-    and citations. Regression test on 200 real Chicago (received, due) pairs.
-  - `split.js`: bundled letter → asks, with instruction and signature stripping and a quote check for LLM output.
-- **Forge app** registered (`app/manifest.yml`). The LLM spike earlier answered in 835 ms.
-- **PRR2** sandbox JSM project on the demo site (classic general service project).
+## Where things are
+- **Demo site:** [demo site]
+  - JSM project **PRR** "City Records Office" (id 10215, service desk 25), enabled in Records Desk.
+  - Reading room: Confluence space **PRRROOM** (25 real City of Chicago dataset pages, with the City's disclaimer).
+  - Requests PRR-1…13 are the real sample requests; PRR-15 is the six-item letter (sent live, prepared on arrival);
+    PRR-14 is a released shared search; PRR-16 is a test request for the clarification loop (title starts "TEST").
+  - PRR2 is the older sandbox; not used by the app.
+- **App:** Forge app "Records Desk", development environment, installed on the site (Jira + Confluence).
+- **Harness:** `scripts/dev.sh <op> '<json>'` calls the token-guarded dev web trigger (ops in `app/src/dev.js`);
+  `scripts/atl.sh` calls REST as the developer; `scripts/forge.sh` runs forge with the context-pack credentials.
+
+## What works (verified on the demo site, with `forge logs`)
+- **Arrival:** a request created by a person fires the trigger → queue → preparation (model split ~1.3 s, check of
+  published matches ~1–2 s): items, due date (Jira Due date field set), matches, outcomes, draft reply, internal note,
+  links between look-alike requests.
+- **Outcomes on the real samples:** published (speed camera locations, traffic counts), shared (two payment-method
+  requests; two red-light-video requests, despite the model rewording the intersection), clarify ("All … Fines &
+  Records"), search, partly published with the gap explained (six-item letter: "It does not include a split by speed
+  band"; "It covers July 1, 2014 to the present, so earlier records are not in it").
+- **Clerk actions:** send reply (public comment as the clerk, published items marked done); clarification (question
+  sent, requester's answer recorded, the model rewrites the item from the answer and it is checked again); extension
+  (notice with citation, Due date moved, only once); shared search task (one Task linked to every waiting request,
+  due on the earliest date); release (files attached to each request with its own message, task closed).
+- **JQL:** `recordsStage`, `recordsOutcome`, `recordsDue`, `recordsItems`, `recordsSharesWith` all return the
+  expected requests.
+- **Rovo / MCP actions:** get-due-work, find-published, find-similar-requests, explain-deadline,
+  get-request-brief and prepare-request all answer through the harness.
+- **Tests:** `cd app && npm test` → 45/45. `forge lint` clean.
 
 ## Next
-1. Build the Forge app (order from SPEC.md):
-   - settings page plus SQL schema;
-   - arrival pipeline (trigger → queue → prepare);
-   - issue context panel with Review and send;
-   - reading room (Confluence connection, space, seed pages, index);
-   - shared work (links, search tasks, release);
-   - clarification and extension events;
-   - queue page;
-   - LLM split and clarify;
-   - Rovo agent, skill, actions and MCP;
-   - sample loader.
-2. When research B and C land: write DATA.md, `jurisdictions.js` from `research/statutes.json`, and letter templates.
-3. Buddy check on SDL at the end of each phase and every ~45 minutes (WATCH.md).
+1. Phase 6: tests for `state.js`, `view.js`, `pageToSource`, `textToAdf`; a fresh install on a new JSM project
+   (enable → reading room → samples → golden journey); remove the dev harness before the production deploy.
+2. Phase 7: UI pass on the panel, Today page and settings (needs BLOCKERS #1).
+3. Phase 8: README with judge install steps (including MCP), Devpost text, 3-minute story-first demo script,
+   architecture diagram. Then DONE.md.
+4. Buddy check on SDL (WATCH.md): SDL waits for shi's reset at 04:40 UTC; resume it then if nobody has.
 
 ## Blockers
-None. Human steps will be logged in BLOCKERS.md (e.g. enabling MCP tools in admin, linking the knowledge base in JSM).
+See BLOCKERS.md: browser login for the UI pass (#1), MCP admin switch (#2), knowledge-base link (#3), token expiry
+around 2026-12-25 (#4).
 
 ## Log
-- 2026-12-21: read SHARED-BRIEF, BRIEF and the context pack. Competition check found no public-records entries but
-  about 25 generic "triage + duplicates + draft reply" entries.
-- 2026-12-21: LLM spike OK; PRR2 sandbox created; Chicago data pipeline, analysis and matcher (11/11 tests).
-- 2026-12-21 (yog account): research re-run as three children. Research A is done (`research/users-market.md`):
-  incumbents already sell duplicate detection and deflection, so the claim is the combination of asks, pooled
-  work and separate clocks, natively in JSM. Deadline engine, calendar, splitter and real-data validation built.
-  USER.md, JUDGING-PLAN.md and SPEC.md written. Decisions D5–D9 recorded.
+- 2026-12-21: briefs read; competition check; LLM spike; PRR2 sandbox; Chicago data pipeline and matcher.
+- 2026-12-21 (yog): research A/B/C done (`research/`); deadline engine, calendars, splitter; USER, DATA,
+  JUDGING-PLAN, SPEC; decisions D1–D9.
+- 2026-12-21 00:00–01:15 UTC: Forge app built (manifest, pipeline, panel, Today, settings, Rovo agent, MCP,
+  reading room, sample loader, harness); deployed; PRR created and loaded. yog hit its limit at 01:15.
+- 2026-12-21 03:20–04:30 UTC: model check of published matches; look-alike matching on the requester's words;
+  breadth rule kept against the model; clarification answers read into items; release/automation fix; extension
+  wording; decisions D10–D19; BLOCKERS.md.

@@ -5,17 +5,18 @@
 import { chat } from '@forge/llm';
 import { kvs } from '@forge/kvs';
 import { hashText } from '../core/prepare.js';
+import { gapSentence } from '../core/letters.js';
 
 export const MODEL = 'claude-haiku-5-5';
 // Bump when the split prompt changes, so cached splits are made again.
-const SPLIT_VERSION = 'v3';
+const SPLIT_VERSION = 'v4';
 
 const SYSTEM = `You read public-records requests (FOIA and similar laws) for a records office and list what is being asked for.
 A request can bundle several asks. Follow these rules:
 - One ask per distinct set of records. Sub-points that only list the fields wanted for one record set belong to that ask.
 - An opening sentence that describes the whole request in general terms, followed by the specific items that spell it out ("Specifically, ...", "including:"), is not a separate ask: list the specific items only.
 - quote: copy the words of the request that make the ask exactly as written (same spelling and punctuation), 4 to 60 words. Never paraphrase in quote.
-- ask: restate the ask so it can be understood alone, in plain words, at most 25 words. If it refers back ("the same data for speed cameras"), carry over what it refers to.
+- ask: restate the ask so it can be understood alone, in plain words, at most 25 words. If it refers back ("the same data for speed cameras"), carry over what it refers to. Describe only what is asked for; do not remark on what is missing or unclear (that goes in missing).
 - label: a short title, at most 8 words, sentence case.
 - scope: "broad" only when the ask cannot be searched as written: it has no time period AND no specific kind of record, or it asks for all messages without saying whose or about what. Otherwise "specific".
 - For broad asks only: missing lists what is missing, and question is one short, polite, specific question that would make the ask searchable. Address the requester as "you".
@@ -164,13 +165,6 @@ const clip = (s, n) => {
 function sourceText(src) {
   const cols = (src.columns || []).map((c) => (typeof c === 'string' ? c : `${c.name}${c.description ? ` (${clip(c.description, 80)})` : ''}`));
   return [`Title: ${src.title}`, `Description: ${clip(src.description, 700)}`, cols.length ? `Fields: ${cols.slice(0, 30).join('; ')}` : null].filter(Boolean).join('\n');
-}
-
-/** The sentence a requester reads, built from the model's short phrase so its wording stays plain and safe. */
-export function gapSentence(missing) {
-  const m = clip(missing, 120).replace(/^["'\s]+|["'.\s]+$/g, '').replace(/^(?:it\s+)?(?:does not|doesn't)\s+(?:have|include|show|give|list)\s+/i, '');
-  if (!m) return '';
-  return `It does not include ${m.charAt(0).toLowerCase()}${m.slice(1)}.`;
 }
 
 /**

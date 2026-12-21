@@ -53,12 +53,18 @@ export function fitState(state, limit = LIMIT) {
     () => { if (s.replyEdited && s.replyEdited.length > 6000) s.replyEdited = s.replyEdited.slice(0, 6000); },
     () => { s.replies = (s.replies || []).slice(-2).map((r) => ({ ...r, text: String(r.text || '').slice(0, 500) })); },
     () => { s.sent = (s.sent || []).slice(-5); },
-    () => { s.asks = s.asks.slice(0, 40); s.truncated = true; },
+    () => { for (const a of s.asks) for (const k of ['source', 'partial', 'helpful', 'shared', 'candidate']) if (a[k]) delete a[k].reasons; },
+    () => { for (const a of s.asks) { if (a.quote?.length > 160) a.quote = `${a.quote.slice(0, 157)}…`; if (a.text?.length > 200) a.text = `${a.text.slice(0, 197)}…`; } },
+    () => { for (const a of s.asks) if (a.why?.length > 120) a.why = `${a.why.slice(0, 117)}…`; },
   ];
   for (const step of steps) {
     step();
     if (size(s) <= limit) return s;
   }
+  // Still too big: keep the first items and say so (the panel tells the clerk the letter has more).
+  const total = s.asks.length;
+  while (size(s) > limit && s.asks.length > 1) s.asks.pop();
+  s.truncated = { kept: s.asks.length, total };
   return s;
 }
 
