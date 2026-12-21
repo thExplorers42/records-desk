@@ -4,7 +4,7 @@ Goal: each screen is understood in one glance, looks like an established Marketp
 new users only. Same behaviour, data and permissions: no new scopes and no egress.
 
 ## What the kit offers, and what is used
-- **Charts** (`StackBarChart`, `DonutChart`): requests by due day; open items by where their answer comes from.
+- **Chart** (`StackBarChart`): requests by due day. A `DonutChart` was tried and dropped: its centre label is fixed and cut off.
 - **`ProgressTracker`**: where a request or a search is (3–4 steps), and the setup checklist.
 - **`Frame`** (own component inside UI Kit): the shared-search map. One per module, fed by bridge events, external CSS
   file and SVG only, so it needs no `permissions.content`. If it does not draw within 12 s the page shows a table.
@@ -14,7 +14,7 @@ new users only. Same behaviour, data and permissions: no new scopes and no egres
 ## Screens
 | Screen | The one glance | Before | Now |
 |---|---|---|---|
-| **Queues → One Search** | What is due when, and what to open first | Six number tiles and a table | **Next up** with one primary button, **Due by day** and **Open items** charts, then tabs; shared searches drawn as a map |
+| **Queues → One Search** | What is due when, and what to open first | Six number tiles and a table | **Next up** with one primary button, a **Due by day** chart and **Open items** bars, then tabs; shared searches drawn as a map |
 | **Request panel** | How many days are left and what to do now | Text lines and a "How?" button | The clock as day boxes (days off are gaps, the due day marked), a progress tracker, one **Review reply** button, items with one colour bar; rare actions under **More** |
 | **How it’s counted / item** | Why this date; why this answer | Lists of steps; fields first | The same day boxes with cited steps; the evidence first, then the fields |
 | **Search task panel** | Is it ready to release, and to whom | Text and a button | Tracker (Attach files → Release → Done), files, one button, each request with its time left |

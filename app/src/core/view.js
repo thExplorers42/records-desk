@@ -409,7 +409,7 @@ export const WORK_LABEL = {
   answer: 'Answer ready',
   partial: 'Partial answer ready',
   question: 'Question ready',
-  acknowledgement: 'Acknowledgement ready',
+  acknowledgement: 'Acknowledgement', // the chart's legend cuts longer labels
   searching: 'Searching',
   waiting: 'Waiting for requester',
 };
@@ -425,23 +425,23 @@ export function workload(rows, { today, rule, closures = [], days = 6 }) {
   const calendar = calendarFor(rule, closures);
   const columns = [];
   for (let d = today; columns.length < days; d = addDays(d, 1)) {
-    if (d === today || isWorkingDay(calendar, d)) columns.push({ date: d, label: d === today ? 'Today' : formatDate(d).replace(/ \w+ \d{4}$/, '') });
+    if (d === today || isWorkingDay(calendar, d)) columns.push({ date: d, label: d === today ? 'Today' : formatDate(d).replace(/^(\w\w)\w (\d+).*$/, '$1 $2') });
   }
   const last = columns[columns.length - 1].date;
   const columnOf = (due) => {
-    if (due < today) return 'Overdue';
+    if (due < today) return 'Late';
     if (due > last) return 'Later';
     return (columns.find((c) => c.date >= due) || {}).label;
   };
   const dated = rows.filter((r) => r.due);
-  const order = ['Overdue', ...columns.map((c) => c.label), 'Later'];
+  const order = ['Late', ...columns.map((c) => c.label), 'Later'];
   const kindOf = (r) => WORK_LABEL[r.stage === 'ready' ? r.replyKind : r.stage] || WORK_LABEL.searching;
   const kinds = WORK_ORDER.map((k) => WORK_LABEL[k]).filter((k) => dated.some((r) => kindOf(r) === k));
   const bars = [];
   const shown = [];
   for (const day of order) {
     const here = dated.filter((r) => columnOf(r.due) === day);
-    if (!here.length && (day === 'Overdue' || day === 'Later')) continue;
+    if (!here.length && (day === 'Late' || day === 'Later')) continue;
     shown.push({ label: day, n: here.length });
     for (const kind of kinds) bars.push({ day, kind, n: here.filter((r) => kindOf(r) === kind).length });
   }

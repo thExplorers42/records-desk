@@ -47,7 +47,8 @@ test('the Today page: chart totals match the open requests, and Next up is the e
   assert.equal(v.counts.overdue, 1);
   assert.equal(v.answered.length, 1);
   assert.equal(v.workload.bars.reduce((n, b) => n + b.n, 0), 2);
-  assert.equal(v.workload.columns[0].label, 'Overdue');
+  assert.equal(v.workload.columns[0].label, 'Late');
+  assert.deepEqual(v.workload.columns.slice(1, 4).map((c) => c.label), ['Today', 'We 23', 'Th 24']);
   assert.equal(v.mix.reduce((n, m) => n + m.n, 0), 3);
   assert.deepEqual(itemMix([ask(1, 'search'), ask(2, 'published')]).map((m) => m.key), ['published', 'search']);
   assert.equal(workload([], { today: '2026-12-22', rule }).bars.length, 0);

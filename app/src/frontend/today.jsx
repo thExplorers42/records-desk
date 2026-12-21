@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ForgeReconciler, {
-  Badge, Box, Button, ButtonGroup, DonutChart, DynamicTable, EmptyState, Frame, Heading, Inline, Link, Lozenge,
+  Badge, Box, Button, ButtonGroup, DynamicTable, EmptyState, Frame, Heading, Inline, Link, Lozenge,
   ModalTransition, SectionMessage, Spinner, Stack, StackBarChart, Tab, TabList, TabPanel, Tabs, Text, xcss,
 } from '@forge/react';
 import { events, invoke, router, rovo } from '@forge/bridge';
@@ -8,6 +8,7 @@ import { Card, MixBar, OUTCOME, Tour, flag, mixText, useTour } from './kit.jsx';
 
 const pad = xcss({ paddingBlock: 'space.200', width: '100%' });
 const third = xcss({ width: '28%', minWidth: '270px', flexGrow: 1 });
+const track = xcss({ width: '100%', borderRadius: 'radius.small', backgroundColor: 'color.background.neutral' });
 const wide = xcss({ width: '36%', minWidth: '330px', flexGrow: 2 });
 
 // What is ready for a request, from most to least finished; the chart stacks in this order.
@@ -15,7 +16,7 @@ const WORK_COLORS = [
   { key: 'Answer ready', value: '#4BCE97' },
   { key: 'Partial answer ready', value: '#6CC3E0' },
   { key: 'Question ready', value: '#F5CD47' },
-  { key: 'Acknowledgement ready', value: '#579DFF' },
+  { key: 'Acknowledgement', value: '#579DFF' },
   { key: 'Searching', value: '#9F8FEF' },
   { key: 'Waiting for requester', value: '#8590A2' },
 ];
@@ -162,17 +163,14 @@ function Overview({ data }) {
       </Box>
       <Box xcss={third}>
         <Card title="Open items" aside={<Badge>{items}</Badge>}>
-          <DonutChart
-            data={data.mix.map((m) => ({ type: m.label, label: m.label, value: m.n }))}
-            colorAccessor="type"
-            labelAccessor="label"
-            valueAccessor="value"
-            colorPalette={data.mix.map((m) => ({ key: m.label, value: OUTCOME[m.key].hex }))}
-            height={230}
-            showMarkLabels
-            showBorder={false}
-            hideMenu
-          />
+          <Stack space="space.200">
+            {data.mix.map((m) => (
+              <Stack key={m.key} space="space.050">
+                <Inline spread="space-between"><Text>{m.label}</Text><Text weight="semibold">{String(m.n)}</Text></Inline>
+                <Box xcss={track}><Box xcss={xcss({ width: `${Math.round((m.n / items) * 100)}%`, height: '8px', borderRadius: 'radius.small', backgroundColor: OUTCOME[m.key].bg })} /></Box>
+              </Stack>
+            ))}
+          </Stack>
         </Card>
       </Box>
     </Inline>
@@ -215,6 +213,7 @@ const TOUR = [
 function App() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [tab, setTab] = useState(0);
   const tour = useTour();
   const load = async () => {
     setLoading(true);
@@ -247,7 +246,7 @@ function App() {
         </ButtonGroup>
       </Inline>
       <Overview data={data} />
-      <Tabs id="rd-today">
+      <Tabs id="rd-today" onChange={(i) => setTab(i)}>
         <TabList>
           <Tab>{`Due soon (${data.dueSoon.length})`}</Tab>
           <Tab>{`To send (${data.ready.length})`}</Tab>
@@ -259,7 +258,7 @@ function App() {
         <TabPanel><Box xcss={pad}><Requests rows={data.dueSoon} title="Nothing due soon" description="Requests due in the next 5 business days appear here." /></Box></TabPanel>
         <TabPanel><Box xcss={pad}><Requests rows={data.ready} title="Nothing to send" description="Replies appear here as soon as they are drafted." /></Box></TabPanel>
         <TabPanel><Box xcss={pad}><Requests rows={data.waiting} title="No open questions" description="Requests waiting for the requester’s answer appear here." /></Box></TabPanel>
-        <TabPanel><Box xcss={pad}><Searches rows={data.searches} /></Box></TabPanel>
+        <TabPanel><Box xcss={pad}>{/* Mounted when opened: a Frame in a hidden tab never draws. */}{tab === 3 ? <Searches rows={data.searches} /> : null}</Box></TabPanel>
         <TabPanel><Box xcss={pad}><Lookalikes rows={data.lookalikes} /></Box></TabPanel>
         <TabPanel><Box xcss={pad}><Requests rows={data.answered} title="Nothing to resolve" description="Requests with every item answered appear here, ready to resolve." /></Box></TabPanel>
       </Tabs>

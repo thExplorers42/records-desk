@@ -54,7 +54,7 @@ FLOW="$(mktemp)"
 cat > "$FLOW" <<EOF
 #!/usr/bin/env bash
 set -e
-"$T/look" "$SETTINGS" /dev/null 14 >/dev/null
+"$T/look" "$SETTINGS" "$FLOW.png" 14 >/dev/null
 click() { "$T/js" "var b=Array.from(document.querySelectorAll('button,[role=tab]')).find(x=>\$1.test(x.textContent.trim())); if(b && !b.disabled){b.click(); 'clicked '+b.textContent.trim()} else (b ? 'disabled' : 'missing')"; }
 click '/^Skip\$/'; sleep 1   # the first-run tour, if this person has not seen it
 click '/^Reading room\$/'; sleep 2
@@ -70,7 +70,7 @@ done
 EOF
 chmod +x "$FLOW"
 "$T/with-browser" "$FLOW"
-rm -f "$FLOW"
+rm -f "$FLOW" "$FLOW.png"
 
 for i in $(seq 1 30); do
   sleep 10
