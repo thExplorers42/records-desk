@@ -1,7 +1,7 @@
 // Matching an ask against (1) published sources and (2) the asks of other open requests.
 // Deterministic and explainable: every verdict carries reasons a clerk can read and check.
 
-import { fingerprint, terms, tokens } from './text.js';
+import { fingerprint, terms, tokens, titlePhrases } from './text.js';
 import { vectorize, compare, sharedTerms } from './similarity.js';
 import { BACKGROUND_DOCS, BACKGROUND_DF } from './idf-background.js';
 import { coverageOf, askPeriod, checkCoverage } from './coverage.js';
@@ -130,9 +130,9 @@ export function matchPublished(askText, sources, { todayYear = new Date().getUTC
     else if (headOk && recall >= 0.8 && score >= 0.45) verdict = 'partly';
     if (verdict === 'published' && cov.covers === 'partly') verdict = 'partly';
     if (cov.covers === 'no') verdict = 'related';
-    const words = [...src.titleSet].filter((t) => !t.includes('_') && (askSet.has(t) || (EQUIVALENT[t] || []).some((x) => askSet.has(x))));
+    const words = titlePhrases(src.title, (t) => askSet.has(t) || (EQUIVALENT[t] || []).some((x) => askSet.has(x)));
     const reasons = [];
-    if (words.length) reasons.push({ kind: 'wording', text: `Asks for ${words.join(', ')}; the source is "${src.title}"` });
+    if (words.length) reasons.push({ kind: 'wording', text: `Words in common with its title: ${words.join(', ')}` });
     const cols = (src.columns || []).map((c) => (typeof c === 'string' ? c : c.name)).filter((c) => {
       const ct = terms(c).filter((t) => !t.includes('_'));
       return ct.length > 0 && ct.every((t) => askSet.has(t) || (EQUIVALENT[t] || []).some((x) => askSet.has(x)));

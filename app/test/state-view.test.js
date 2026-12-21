@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { stageOf, awaitingClarification, indexState, fitState, sameRecordsGroup, earliestDue } from '../src/core/state.js';
 import { panelView, daysPhrase, toneFor, localDay, todayRow } from '../src/core/view.js';
 import { textToAdf, adfToText, blocksToAdf } from '../src/core/adf.js';
-import { gapSentence } from '../src/core/letters.js';
+import { gapSentence, reasonClause, extensionNotice, toText } from '../src/core/letters.js';
 import { pageToSource, datasetPageBody } from '../src/forge/confluence.js';
 
 const ask = (n, outcome, extra = {}) => ({ id: `a${n}`, n, text: `Item ${n}`, quote: `item ${n}`, outcome, why: '', ...extra });
@@ -201,4 +201,15 @@ test('an answered request shows whether it was answered on time, and cannot be e
   assert.equal(v.canExtend, false);
   const late = panelView({ issue: { key: 'PRR-12' }, state: { ...state, sent: [{ at: '2026-12-23T15:00:00Z', kind: 'reply' }] }, settings: { timezone: 'America/Chicago' }, today: '2026-12-24' });
   assert.equal(late.due.note, 'Answered late');
+});
+
+test('an extension reason reads as part of the sentence, as typed or not', () => {
+  assert.equal(reasonClause('The records are stored at another location.'), 'the records are stored at another location');
+  assert.equal(reasonClause('because of the volume of records requested'), 'of the volume of records requested');
+  assert.equal(reasonClause('Chicago Police Department files are held off site.'), 'Chicago Police Department files are held off site');
+  assert.equal(reasonClause('FOIA staff are on leave'), 'FOIA staff are on leave');
+  const rule = { extension: { citation: '5 ILCS 140/3(e)-(f)' } };
+  const text = toText(extensionNotice({ rule, deadline: { due: '2026-12-30' }, reason: 'The records are stored at another location.', office: 'City Records Office' }));
+  assert.match(text, /because the records are stored at another location\. We will respond by Wed 30 Dec 2026 \(5 ILCS 140\/3\(e\)-\(f\)\)\./);
+  assert.doesNotMatch(text, /\.\./);
 });

@@ -21,7 +21,7 @@ const RULES = [
     extension: {
       days: 5, dayType: 'business', citation: '5 ILCS 140/3(e)-(f)',
       noticeBy: 'original_due',
-      notice: 'Tell the requester the reason and the date the response will come, within 5 business days of receipt.',
+      notice: 'Tell the requester why you need more time and the date they will get a response. Send it within 5 business days of receipt.',
     },
     clarification: {
       effect: 'none', citation: '5 ILCS 140/3(g)',

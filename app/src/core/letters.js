@@ -96,10 +96,25 @@ export function draftReply({ request, deadline, rule, asks, office = 'Records of
   return blocks;
 }
 
+// Sentence openers that are never proper nouns, so they can be lower-cased after "because".
+const OPENERS = new Set(['the', 'a', 'an', 'our', 'we', 'this', 'these', 'those', 'it', 'its', 'there', 'they', 'their', 'some', 'many', 'most', 'all', 'each', 'several', 'staff', 'records', 'your', 'you', 'more', 'other']);
+
+/**
+ * A reason as a clerk types it, made to follow "because": "The records are stored off site." becomes
+ * "the records are stored off site". A leading "because" and the final full stop go; names keep their capitals.
+ */
+export function reasonClause(reason) {
+  let r = String(reason || '').replace(/\s+/g, ' ').trim().replace(/^because\s+/i, '').replace(/[\s.;,:]+$/, '');
+  const first = r.split(' ')[0] || '';
+  if (/^[A-Z][a-z]*$/.test(first) && OPENERS.has(first.toLowerCase())) r = first.toLowerCase() + r.slice(first.length);
+  return r;
+}
+
 /** Notice of an extension, with the reason and the new date. */
 export function extensionNotice({ rule, deadline, reason, office = 'Records office' }) {
   const blocks = [p('Hello,')];
-  const why = reason ? ` because ${reason}` : '';
+  const clause = reasonClause(reason);
+  const why = clause ? ` because ${clause}` : '';
   blocks.push(p(`We need more time to respond to your request${why}. We will respond by ${formatDate(deadline.due)}${rule.extension?.citation ? ` (${rule.extension.citation})` : ''}.`));
   blocks.push(p(`Kind regards,\n${office}`));
   return blocks;

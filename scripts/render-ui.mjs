@@ -9,6 +9,7 @@
 // fixtures, and the component tree UI Kit sends to the host is saved to .dev/ui/<case>.json (drawn with Atlaskit by
 // scripts/preview/shoot.mjs) and as a readable outline in .dev/ui/<case>.txt. It catches runtime errors and shows what
 // a clerk would read and click. The host's own frame and styling are approximated, not reproduced.
+import { releaseNotice, toText } from '../app/src/core/letters.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -30,7 +31,6 @@ const PANEL_CASES = {
   answered: 'PRR-12', // reply sent
   released: 'PRR-2', // answered by a released shared search
   searches: 'PRR-4', // five items to search
-  clarified: 'PRR-16', // the requester's answer rewrote the item
   extended: 'PRR-6', // extension sent
   overdue: 'PRR-1',
   task: 'PRR-14', // a shared search task
@@ -51,6 +51,8 @@ async function capture() {
   for (const [name, issueKey] of Object.entries(PANEL_CASES)) {
     fixtures[`panel:${name}`] = { 'panel.load': await resolve('panel', 'panel.load', { issueKey }) };
   }
+  // What the extension dialog shows before anything is sent (read-only).
+  fixtures['panel:searches']['panel.previewExtension'] = await resolve('panel', 'panel.previewExtension', { issueKey: PANEL_CASES.searches, payload: { reason: 'The records are stored at another location.' } });
   fixtures['today:prr'] = { 'today.load': await resolve('today', 'today.load', { projectKey: 'PRR' }) };
   const settings = await resolve('settings', 'settings.load', { projectKey: 'PRR' });
   fixtures['settings:prr'] = { 'settings.load': settings, 'settings.spaces': await resolve('settings', 'settings.spaces', { projectKey: 'PRR' }) };
@@ -79,6 +81,17 @@ function derived(fixtures) {
   if (today) {
     const none = Object.fromEntries(Object.entries(today).map(([k, v]) => [k, Array.isArray(v) ? [] : v]));
     out['today:empty'] = { 'today.load': { ...none, counts: Object.fromEntries(Object.keys(today.counts || {}).map((k) => [k, 0])) } };
+  }
+  // A search task whose records are attached but not yet released: the Release dialog's state.
+  const task = fixtures['panel:task']?.['panel.load'];
+  if (task?.kind === 'search') {
+    const office = settings?.settings?.office || 'Records office';
+    const waiting = task.waiting.map((w) => ({ ...w, released: false }));
+    const previews = waiting.map((w) => ({
+      issueKey: w.issueKey,
+      text: toText(releaseNotice({ ask: { n: w.n, label: w.label, text: w.askText }, files: task.files.map((f) => f.filename), office })),
+    }));
+    out['panel:task-open'] = { 'panel.load': { ...task, waiting, previews, releasedAll: false, page: null } };
   }
   out['panel:preparing'] = { 'panel.load': { prepared: false, preparing: true, issueKey: 'PRR-99' } };
   out['panel:off'] = { 'panel.load': { kind: 'off' } };
@@ -166,7 +179,9 @@ async function render(screen, caseName, fixture, clicks = []) {
     require(file);
     await settle();
     for (const label of clicks) {
-      const target = findAll(latest, (n) => CLICKABLE.has(n.type) && textOf(n).trim() === label)[0];
+      // A button by its label; a row (Pressable) by the start of its text, e.g. "2. Red light violations".
+      const target = findAll(latest, (n) => CLICKABLE.has(n.type) && textOf(n).trim() === label)[0]
+        || findAll(latest, (n) => n.type === 'Pressable' && textOf(n).trim().startsWith(label))[0];
       if (!target) { errors.push(`no button labelled "${label}"`); break; }
       if (typeof target.props?.onClick !== 'function') { errors.push(`"${label}" has no onClick`); break; }
       await target.props.onClick();

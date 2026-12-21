@@ -179,7 +179,7 @@ function ReplyModal({ data, busy, onClose, onSend, onSave }) {
                     : `It asks the requester to clarify. Under ${data.law.name} the time to respond starts again when they answer.`}
               </Text>
             ) : null}
-            {(data.counts.published || 0) > 0 ? <Text size="small">{`Items answered with a link (${data.counts.published}) are marked done once it is sent.`}</Text> : null}
+            {(data.counts.published || 0) > 0 ? <Text size="small">{data.counts.published === 1 ? 'The item answered with a link is marked done when you send this.' : `The ${data.counts.published} items answered with a link are marked done when you send this.`}</Text> : null}
           </Stack>
         </Stack>
       </ModalBody>
@@ -196,6 +196,7 @@ function ReplyModal({ data, busy, onClose, onSend, onSave }) {
 
 function DeadlineModal({ data, busy, onClose, onReceived, onTrack }) {
   const [date, setDate] = useState(data.received.date);
+  const [changing, setChanging] = useState(false);
   const trackOptions = [{ label: 'Standard request', value: '' }, ...data.law.tracks.map((t) => ({ label: t.label, value: t.id }))];
   return (
     <Modal onClose={onClose} width="medium">
@@ -217,16 +218,24 @@ function DeadlineModal({ data, busy, onClose, onReceived, onTrack }) {
               <Text>{data.law.verifyNote || 'Records Desk applies the rule as configured. It does not give legal advice.'}</Text>
             </SectionMessage>
           ) : null}
-          <Stack space="space.050">
-            <Label labelFor="rd-received">Received</Label>
-            <Inline space="space.100" alignBlock="center">
-              <DatePicker id="rd-received" value={date} onChange={(v) => setDate(v)} />
-              <Button isDisabled={busy || !date || date === data.received.date} onClick={() => onReceived(date)}>Use this date</Button>
+          {changing ? (
+            <Stack space="space.050">
+              <Label labelFor="rd-received">Received</Label>
+              <Inline space="space.100" alignBlock="center">
+                <DatePicker id="rd-received" value={date} placeholder="Choose a date" onChange={(v) => setDate(v)} />
+                <Button appearance="primary" isDisabled={busy || !date || date === data.received.date} onClick={async () => { if (await onReceived(date)) setChanging(false); }}>Use this date</Button>
+                <Button appearance="subtle" onClick={() => { setDate(data.received.date); setChanging(false); }}>Cancel</Button>
+              </Inline>
+              <Text size="small" color="color.text.subtlest">The due date is worked out again from the new date.</Text>
+            </Stack>
+          ) : (
+            <Inline space="space.100" alignBlock="center" shouldWrap>
+              <Text size="small" color="color.text.subtlest">
+                {data.received.source === 'created' ? 'The received date is when the request was created in Jira. Change it for letters that arrived earlier by post or email.' : data.received.source === 'sample' ? 'The received date was set by the sample loader.' : 'The received date was set by a clerk.'}
+              </Text>
+              <Button appearance="subtle" spacing="compact" onClick={() => setChanging(true)}>Change received date</Button>
             </Inline>
-            <Text size="small" color="color.text.subtlest">
-              {data.received.source === 'created' ? 'Taken from when the request was created in Jira. Change it for letters received earlier by post or email.' : data.received.source === 'sample' ? 'Set by the sample loader.' : 'Set by a clerk.'}
-            </Text>
-          </Stack>
+          )}
           {data.law.tracks.length ? (
             <Stack space="space.050">
               <Label labelFor="rd-track">Handled as</Label>
@@ -246,6 +255,7 @@ function ExtendModal({ data, onClose, onDone }) {
   const [until, setUntil] = useState('');
   const [preview, setPreview] = useState(null);
   const [text, setText] = useState('');
+  const [edited, setEdited] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const refresh = async (r, u) => {
@@ -255,12 +265,14 @@ function ExtendModal({ data, onClose, onDone }) {
     if (p?.error) { setError(p.error); return; }
     setError(null);
     setPreview(p);
-    setText(p.text || '');
+    if (!edited) setText(p.text || '');
   };
   useEffect(() => { refresh('', ''); }, []);
   const send = async () => {
     setBusy(true);
-    const r = await invoke('panel.sendExtension', { reason, until: until || undefined, text });
+    // Unless the clerk edited the notice, the server writes it from the reason as it is now (the preview may be a
+    // keystroke behind when Send is pressed straight from the reason field).
+    const r = await invoke('panel.sendExtension', { reason, until: until || undefined, text: edited ? text : undefined });
     setBusy(false);
     if (r?.error) { setError(r.error); return; }
     onDone(r);
@@ -270,7 +282,12 @@ function ExtendModal({ data, onClose, onDone }) {
       <ModalHeader><ModalTitle>Extend the deadline</ModalTitle></ModalHeader>
       <ModalBody>
         <Stack space="space.200">
-          {data.law.extension?.notice ? <Text color="color.text.subtle">{`${data.law.extension.notice} (${data.law.extension.citation})`}</Text> : null}
+          {data.law.extension?.notice ? (
+            <Stack space="space.0">
+              <Text color="color.text.subtle">{data.law.extension.notice}</Text>
+              {data.law.extension.citation ? <Text size="small" color="color.text.subtlest">{data.law.extension.citation}</Text> : null}
+            </Stack>
+          ) : null}
           <Stack space="space.050">
             <Label labelFor="rd-reason">Reason</Label>
             <Textfield id="rd-reason" value={reason} placeholder="for example: the records must be collected from another office" onChange={(e) => setReason(e.target.value)} onBlur={() => refresh(reason, until)} />
@@ -286,8 +303,8 @@ function ExtendModal({ data, onClose, onDone }) {
           {preview?.applied ? (
             <Stack space="space.100">
               <Text weight="semibold">{`New due date: ${preview.newDueLabel}`}</Text>
-              <TextArea value={text} minimumRows={6} onChange={(e) => setText(e.target.value)} />
-              <Text size="small" color="color.text.subtle">Sent as a public reply in your name.</Text>
+              <TextArea value={text} minimumRows={9} onChange={(e) => { setText(e.target.value); setEdited(true); }} />
+              <Text size="small" color="color.text.subtle">{edited ? 'Sent as a public reply in your name. You edited the notice, so changing the reason no longer rewrites it.' : 'Sent as a public reply in your name.'}</Text>
             </Stack>
           ) : null}
         </Stack>
@@ -301,6 +318,19 @@ function ExtendModal({ data, onClose, onDone }) {
 }
 
 // ---- Search task view --------------------------------------------------------------------------------------------
+
+// Text ignores line breaks, so a letter is drawn a paragraph, and a line, at a time.
+function Letter({ text }) {
+  return (
+    <Stack space="space.150">
+      {String(text || '').split(/\n{2,}/).map((para, i) => (
+        <Stack key={i} space="space.0">
+          {para.split('\n').map((line, j) => <Text key={j}>{line}</Text>)}
+        </Stack>
+      ))}
+    </Stack>
+  );
+}
 
 function ReleaseModal({ data, onClose, onDone }) {
   const [publish, setPublish] = useState(data.readingRoom);
@@ -324,7 +354,7 @@ function ReleaseModal({ data, onClose, onDone }) {
           {data.previews.map((p) => (
             <Stack key={p.issueKey} space="space.050">
               <Inline space="space.100">{issueLink(p.issueKey)}</Inline>
-              <Box xcss={cardStyle}><Text>{p.text}</Text></Box>
+              <Box xcss={cardStyle}><Letter text={p.text} /></Box>
             </Stack>
           ))}
           {data.readingRoom ? (

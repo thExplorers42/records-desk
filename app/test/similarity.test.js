@@ -86,3 +86,23 @@ test('unrelated requests: different', () => {
   assert.equal(cmp(7, 8).verdict, 'different');
   assert.equal(cmp(3, 9).verdict, 'different');
 });
+
+test('shared wording reads as phrases, spelled the way the requester wrote them', async () => {
+  const { matchAsks, matchPublished } = await import('../src/core/match.js');
+  const [r] = matchAsks({ text: 'Records of parking tickets issued in 2024 on Milwaukee Avenue' },
+    [{ issueKey: 'PRR-9', n: 2, id: 'y', text: 'Parking tickets issued on the 1600 block of North Milwaukee Avenue during 2024.' }]);
+  const wording = r.reasons.find((x) => x.kind === 'wording').text;
+  assert.equal(wording, 'Words in common: parking tickets issued, milwaukee avenue');
+  // A phrase never jumps a dropped word: "camera and speed camera" is two phrases, not "camera speed camera".
+  const [s] = matchAsks({ text: 'All red light camera and speed camera violations issued in 2025' },
+    [{ issueKey: 'PRR-11', n: 1, id: 'x', text: 'Red light camera and speed camera violations for 2025, by camera' }]);
+  assert.equal(s.reasons.find((x) => x.kind === 'wording').text, 'Words in common: speed camera violations, red light camera');
+  const sources = [
+    { id: 1, title: 'Red Light Camera Violations', description: 'Violations by camera and day, from July 1, 2014 to present.', columns: ['INTERSECTION', 'CAMERA ID', 'VIOLATION DATE', 'VIOLATIONS'] },
+    { id: 2, title: 'Red Light Camera Locations', description: 'Locations of red light cameras.', columns: ['INTERSECTION', 'GO-LIVE DATE'] },
+  ];
+  const ms = matchPublished('Number of red light camera violations by camera per month since installation.', sources, { todayYear: 2026 });
+  const said = Object.fromEntries(ms.map((m) => [m.source.title, m.reasons.find((x) => x.kind === 'wording').text]));
+  assert.equal(said['Red Light Camera Violations'], 'Words in common with its title: red light camera violations');
+  assert.equal(said['Red Light Camera Locations'], 'Words in common with its title: red light camera');
+});

@@ -42,6 +42,43 @@ export function cosine(a, b) {
   return s;
 }
 
+/**
+ * The wording two texts share, as phrases in the first text's order: "red light camera violation" rather than
+ * "camera, light camera, red light, camera violation". A phrase grows only while each adjacent pair is shared too.
+ * @param seq  the first text's tokens in order, as { t, i } with i the word's place in the text (or plain tokens)
+ * @param a,b  the two vectors (term -> weight)
+ */
+export function sharedPhrases(seq, a, b, k = 3) {
+  const shared = (t) => !/\d/.test(t) && a.has(t) && b.has(t);
+  const weight = (t) => (a.get(t) || 0) * (b.get(t) || 0);
+  const runs = [];
+  let cur = [];
+  let last = null;
+  const end = () => { if (cur.length) runs.push(cur); cur = []; };
+  seq.forEach((x, n) => {
+    const { t, i } = typeof x === 'string' ? { t: x, i: n } : x;
+    if (!shared(t)) { end(); last = null; return; }
+    if (cur.length && last != null && i === last + 1 && shared(`${cur[cur.length - 1]}_${t}`)) cur.push(t);
+    else { end(); cur = [t]; }
+    last = i;
+  });
+  end();
+  const scored = new Map();
+  for (const run of runs) {
+    let w = run.reduce((s, t) => s + weight(t), 0);
+    for (let i = 0; i + 1 < run.length; i += 1) w += weight(`${run[i]}_${run[i + 1]}`);
+    const key = run.join(' ');
+    scored.set(key, Math.max(scored.get(key) || 0, w));
+  }
+  // A phrase inside a longer one adds nothing ("camera" beside "red light camera").
+  const keys = [...scored.keys()];
+  return [...scored.entries()]
+    .filter(([p]) => !keys.some((q) => q !== p && ` ${q} `.includes(` ${p} `)))
+    .sort((x, y) => y[1] - x[1])
+    .slice(0, k)
+    .map(([p]) => p);
+}
+
 /** The shared terms that contribute most to the cosine, for the explanation shown to the clerk. */
 export function sharedTerms(a, b, k = 5) {
   const out = [];
@@ -126,8 +163,10 @@ export function compare(a, b, va, vb, thresholds = {}) {
   if (sharedRef.length) reasons.push({ kind: 'reference', text: `Same reference: ${sharedRef.join(', ')}` });
   if (sharedDates.length && (incident(A) || incident(B))) reasons.push({ kind: 'date', text: `Same date: ${sharedDates.join(', ')}` });
   if (A.times.length && B.times.length && !timeConflict) reasons.push({ kind: 'time', text: `Overlapping times: ${fmtWindow(A.times[0])} / ${fmtWindow(B.times[0])}` });
-  const words = sharedTerms(va, vb, 4);
-  if (words.length) reasons.push({ kind: 'wording', text: `Shared wording: ${words.join(', ')}` });
+  const seq = A.seq || (A.terms || []).filter((t) => !t.includes('_'));
+  const phrases = seq.length ? sharedPhrases(seq, va, vb) : sharedTerms(va, vb, 4);
+  const spell = (p) => p.split(' ').map((w) => A.surface?.[w] || w).join(' ');
+  if (phrases.length) reasons.push({ kind: 'wording', text: `Words in common: ${phrases.map(spell).join(', ')}` });
   if (addrConflict) reasons.push({ kind: 'conflict', text: `Different addresses: ${A.addresses[0]} / ${B.addresses[0]}` });
   if (interConflict) reasons.push({ kind: 'conflict', text: `Different intersections: ${A.intersections[0]} / ${B.intersections[0]}` });
   if (refConflict) reasons.push({ kind: 'conflict', text: `Different references: ${A.references[0]} / ${B.references[0]}` });

@@ -65,27 +65,52 @@ const CITATION = /\b\d+\s*ILCS\s*\d+(?:\/[\w.()-]+)?|\b\d+\s*U\.?\s?S\.?\s?C\.?\
 
 /** Lower-case word tokens, stop words removed, lightly stemmed. Numbers of 3+ digits are kept (addresses, ids). */
 export function tokens(text) {
+  return tokenWords(text).map((x) => x.t);
+}
+
+/** tokens(), each with the word it came from, for showing a stem to people: { t: 'issu', w: 'issued' }. */
+export function tokenWords(text) {
   const clean = scrubContacts(text).replace(CITATION, ' ').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ');
   const out = [];
-  for (const raw of clean.split(/\s+/)) {
-    if (!raw) continue;
+  // i is the word's place in the text, so phrases shown to people never jump a dropped word ("camera [and] speed").
+  clean.split(/\s+/).filter(Boolean).forEach((raw, i) => {
     if (/^\d+$/.test(raw)) {
-      if (raw.length >= 3) out.push(raw);
-      continue;
+      if (raw.length >= 3) out.push({ t: raw, w: raw, i });
+      return;
     }
-    if (raw.length < 2 || STOPWORDS.has(raw)) continue;
+    if (raw.length < 2 || STOPWORDS.has(raw)) return;
     const s = stem(raw);
-    if (!STOPWORDS.has(s)) out.push(s);
-  }
+    if (!STOPWORDS.has(s)) out.push({ t: s, w: raw, i });
+  });
+  return out;
+}
+
+function withBigrams(t) {
+  const out = [...t];
+  for (let i = 0; i + 1 < t.length; i += 1) out.push(`${t[i]}_${t[i + 1]}`);
   return out;
 }
 
 /** Unigrams plus adjacent bigrams ("building_permit"), which separate record types far better than single words. */
 export function terms(text) {
-  const t = tokens(text);
-  const out = [...t];
-  for (let i = 0; i + 1 < t.length; i += 1) out.push(`${t[i]}_${t[i + 1]}`);
-  return out;
+  return withBigrams(tokens(text));
+}
+
+/**
+ * The words of a title that `keep(token)` accepts, as runs in title order and in the title's own spelling:
+ * "Red Light Camera Violations" against an ask about red light camera tickets gives ["red light camera"].
+ */
+export function titlePhrases(title, keep) {
+  const runs = [];
+  let cur = [];
+  const end = () => { if (cur.length) runs.push(cur.join(' ')); cur = []; };
+  for (const word of String(title || '').split(/\s+/)) {
+    const t = tokens(word);
+    if (t.length && t.every(keep)) cur.push(word.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '').toLowerCase());
+    else end();
+  }
+  end();
+  return [...new Set(runs)];
 }
 
 /**
@@ -271,8 +296,14 @@ export function extractTimeWindows(text) {
 
 /** Everything the matcher needs from one piece of text. */
 export function fingerprint(text) {
+  const words = tokenWords(text);
+  // How each stem was written, to show "issued" rather than "issu"; the stem's own spelling wins when it occurs.
+  const surface = {};
+  for (const { t, w } of words) if (!surface[t] || w === t) surface[t] = w;
   return {
-    terms: terms(text),
+    terms: withBigrams(words.map((x) => x.t)),
+    surface,
+    seq: words.map(({ t, i }) => ({ t, i })),
     addresses: extractAddresses(text),
     intersections: extractIntersections(text),
     references: extractReferences(text),
