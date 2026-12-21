@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { prepareRequest, askId, verifiedModelAsks } from '../src/core/prepare.js';
+import { prepareRequest, askId, verifiedModelAsks, staleLookalikes } from '../src/core/prepare.js';
 import { indexSource } from '../src/core/match.js';
 import { toText } from '../src/core/letters.js';
 import { blocksToAdf } from '../src/core/adf.js';
@@ -188,4 +188,36 @@ test('a model\'s summary of the whole letter does not pull every item toward the
   assert.equal(state.method, 'model');
   assert.equal(state.asks[0].outcome, 'published');
   assert.equal(state.asks[0].source.title, 'Red Light Camera Locations');
+});
+
+// The first of two look-alikes was prepared before the second existed. The second's arrival prepares it again, so
+// both show the shared search, and the second round asks for nothing more.
+test('an earlier look-alike is prepared again so both requests show the shared search', () => {
+  for (const [first, second] of [['rlc-4am-a', 'rlc-4am-b'], ['pay-a', 'pay-b']]) {
+    const A = R[first]; const B = R[second];
+    const asRequest = (x) => ({ issueKey: x.sample.key, state: x.state });
+    const asksOfB = B.state.asks.map((a) => ({ issueKey: B.sample.key, n: a.n, id: a.id, text: a.text, quote: a.quote, outcome: a.outcome }));
+    assert.deepEqual(staleLookalikes(B.state.asks, [asRequest(A), asRequest(R['rlc-3am'])]), [A.sample.key], first);
+    const s = A.sample;
+    const again = prepareRequest({
+      request: { key: s.key, summary: s.summary, description: s.description, received: A.state.received },
+      settings, sources: room, openAsks: asksOfB, previous: A.state, today: TODAY, now: `${TODAY}T13:00:00Z`,
+    }).state;
+    assert.equal(again.asks[0].outcome, 'shared', first);
+    assert.equal(again.asks[0].shared.issueKey, B.sample.key, first);
+    assert.deepEqual(staleLookalikes(again.asks, [{ issueKey: B.sample.key, state: B.state }]), [], first);
+  }
+});
+
+test('stopped requests and items a clerk edited or closed are not prepared again for a look-alike', () => {
+  const ref = (issueKey, askId) => ({ outcome: 'shared', shared: { issueKey, n: 1, askId } });
+  const asks = [ref('X-1', 'a'), ref('X-2', 'b'), ref('X-3', 'c'), ref('X-4', 'd'), ref('X-5', 'e'), ref('X-1', 'a'), { outcome: 'search' }];
+  const requests = [
+    { issueKey: 'X-1', state: { asks: [{ id: 'a', n: 1, outcome: 'search' }] } },
+    { issueKey: 'X-2', state: { asks: [{ id: 'b', n: 1, outcome: 'shared', shared: { issueKey: 'X-9' } }] } },
+    { issueKey: 'X-3', state: { stopped: true, asks: [{ id: 'c', n: 1, outcome: 'search' }] } },
+    { issueKey: 'X-4', state: { asks: [{ id: 'd', n: 1, outcome: 'search', edited: true }] } },
+    { issueKey: 'X-5', state: { asks: [{ id: 'e', n: 1, outcome: 'done' }] } },
+  ];
+  assert.deepEqual(staleLookalikes(asks, requests), ['X-1']);
 });

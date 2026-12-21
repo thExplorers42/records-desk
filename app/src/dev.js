@@ -32,7 +32,7 @@ const OPS = {
   refreshRoom: async ({ projectKey }) => { const p = await project(projectKey); const s = await getSettings(p.id); return (await refreshSources({ ...s, projectKey: p.key })).map((x) => ({ title: x.title, url: x.url, kind: x.kind, cols: x.columns.length })); },
   loadSample: async ({ projectKey }) => { const p = await project(projectKey); return loadSampleRequests(p.id, p.key); },
   sendLetter: async ({ projectKey }) => { const p = await project(projectKey); return sendSampleLetter(p.id, p.key); },
-  prepare: async ({ key, force = true }) => { const r = await prepareIssue(key, { force }); return { prepared: r.prepared, skipped: r.skipped, state: r.state }; },
+  prepare: async ({ key, force = true }) => { const r = await prepareIssue(key, { force }); return { prepared: r.prepared, skipped: r.skipped, refreshed: r.refreshed, state: r.state }; },
   prepareOpen: async ({ projectKey }) => {
     const p = await project(projectKey);
     const reqs = await openRequests([p]);

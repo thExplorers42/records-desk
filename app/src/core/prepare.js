@@ -253,6 +253,27 @@ export function prepareRequest(input) {
   };
 }
 
+/**
+ * Look-alike requests that were prepared before this one and still read "search" for the item this request now
+ * shares with them. Preparing them again makes both requests show the shared search. Stopped requests, and items a
+ * clerk edited or closed, are left alone.
+ * @param asks      this request's prepared asks
+ * @param requests  other open requests [{ issueKey, state }]
+ */
+export function staleLookalikes(asks, requests) {
+  const byKey = new Map((requests || []).map((r) => [r.issueKey, r]));
+  const keys = [];
+  for (const a of asks || []) {
+    const k = a.shared?.issueKey;
+    if (!k || keys.includes(k)) continue;
+    const other = byKey.get(k)?.state;
+    if (!other?.asks || other.stopped) continue;
+    const theirs = other.asks.find((o) => o.id === a.shared.askId) || other.asks.find((o) => o.n === a.shared.n);
+    if (theirs?.outcome === 'search' && !theirs.edited) keys.push(k);
+  }
+  return keys;
+}
+
 /** Re-derive the reply for a stored state (after a clerk edits an outcome or question). */
 export function replyFor(state, request, settings = {}) {
   const j = getJurisdiction(state.jurisdiction);

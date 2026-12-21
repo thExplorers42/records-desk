@@ -33,9 +33,9 @@ export async function onIssueEvent(event) {
   await enqueue({ type: 'prepare', issueKey: issue.key, force: false }, { projectId: project.id });
 }
 
-async function runPrepare(issueKey, force) {
+async function runPrepare(issueKey, opts) {
   try {
-    return await prepareIssue(issueKey, { force });
+    return await prepareIssue(issueKey, opts);
   } finally {
     await kvs.delete(`preparing:${issueKey}`).catch(() => {});
   }
@@ -47,7 +47,7 @@ export async function prepareWorker(event) {
   const started = Date.now();
   try {
     if (body.type === 'prepare') {
-      const r = await runPrepare(body.issueKey, Boolean(body.force));
+      const r = await runPrepare(body.issueKey, { force: Boolean(body.force), refresh: Boolean(body.refresh) });
       if (r?.skipped) console.log('records-desk: skipped', body.issueKey, r.skipped);
     } else if (body.type === 'prepareMany') {
       const keys = body.keys || [];
@@ -60,7 +60,7 @@ export async function prepareWorker(event) {
           return;
         }
         try {
-          await runPrepare(keys[i], body.force !== false);
+          await runPrepare(keys[i], { force: body.force !== false });
         } catch (e) {
           console.error('records-desk: prepare failed', keys[i], String(e?.stack || e).slice(0, 800));
         }

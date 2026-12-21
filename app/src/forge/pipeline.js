@@ -2,7 +2,7 @@
 // Automatic work is idempotent and reversible; nothing here is sent to a requester.
 
 import { Queue } from '@forge/events';
-import { prepareRequest, requestHash, buildAsk, STATE_VERSION } from '../core/prepare.js';
+import { prepareRequest, requestHash, buildAsk, staleLookalikes, STATE_VERSION } from '../core/prepare.js';
 import { computeDeadline } from '../core/deadlines.js';
 import { ruleFor } from '../core/jurisdictions.js';
 import { adfToText, blocksToAdf } from '../core/adf.js';
@@ -93,11 +93,12 @@ export async function syncDueDate(issue, state, previous) {
 
 /**
  * Prepare one request.
- * @param opts.force   re-prepare even if nothing changed
+ * @param opts.force   re-prepare even if nothing changed, including a request a clerk stopped
+ * @param opts.refresh re-prepare even if nothing changed (a look-alike arrived after it), but not a stopped request
  * @param opts.inline  called from the panel (shorter model timeout)
  * @param opts.received a received date the clerk or the sample loader set
  */
-export async function prepareIssue(issueKey, { force = false, inline = false, received: receivedOverride, receivedSource } = {}) {
+export async function prepareIssue(issueKey, { force = false, refresh = false, inline = false, received: receivedOverride, receivedSource } = {}) {
   const issue = await getIssue(issueKey);
   const f = issue.fields;
   const settings = await getSettings(f.project.id);
@@ -120,7 +121,7 @@ export async function prepareIssue(issueKey, { force = false, inline = false, re
   }
   const request = { key: issue.key, summary: f.summary, description: text, received };
   const hash = requestHash(request);
-  if (!force && previous?.preparedAt && previous.hash === hash && previous.received === received) return { skipped: 'unchanged', state: previous };
+  if (!force && !refresh && previous?.preparedAt && previous.hash === hash && previous.received === received) return { skipped: 'unchanged', state: previous };
 
   const projects = await enabledProjects();
   const [sources, requests] = await Promise.all([
@@ -173,7 +174,14 @@ export async function prepareIssue(issueKey, { force = false, inline = false, re
   }
   const saved = await saveState(issue.key, state);
   console.log('records-desk: prepared', JSON.stringify({ key: issue.key, items: state.asks.length, method: state.method, due: state.deadline.due, counts: state.counts, links: state.links }));
-  return { prepared: true, state: saved };
+  // An earlier look-alike was prepared before this request existed: prepare it again so both show the shared search.
+  const stale = staleLookalikes(state.asks, requests);
+  for (const k of stale) {
+    const projectId = requests.find((r) => r.issueKey === k)?.project?.id;
+    await enqueue({ type: 'prepare', issueKey: k, refresh: true }, { projectId }).catch((e) => console.warn('records-desk: refresh', k, String(e.message || e).slice(0, 200)));
+  }
+  if (stale.length) console.log('records-desk: preparing look-alikes again', JSON.stringify({ key: issue.key, lookalikes: stale }));
+  return { prepared: true, state: saved, refreshed: stale };
 }
 
 /**
