@@ -139,7 +139,7 @@ No outside calls.
 - Measured on production, the install judges get (21 Dec 2026): the six-item letter was ready 8.9 s after it
   arrived, nothing cached; one release answered both requesters and published the page in 9.4 s; the next request
   for that footage was answered with the page 6.7 s after it arrived.
-- The deadline engine reproduces the City of Chicago's own logged due date for 74.2% of 473,433 requests, and 200
+- The deadline engine matches 74.2% of the 473,433 due dates in the City of Chicago's logs, and 200
   real date pairs are a regression test.
 - One judge run makes 23 Forge LLM calls, about $0.03; Rovo and MCP make none. 72 of 72 unit tests pass and
   `forge lint` is clean.
@@ -399,7 +399,7 @@ Gallery order on Devpost: 1 to 5, then the user flow, then the architecture.
 | 72 of 72 unit tests pass; `forge lint` "No issues found" | `submission/proof/tests-and-lint.txt` (lines 76–86) |
 | Production 3.7.0 eligible for Runs on Atlassian | `submission/proof/forge-production-deploy.txt` (line 6) |
 | 363,559 requests; 11.4% have a near-copy within 30 days; in 46% of near-copy pairs a number differs | `DATA.md` (lines 22, 29, 31); `DEMO-NUMBERS.md` (line 141) |
-| Deadline engine matches the City's logged due date for 74.2% of 473,433 requests; 200 real date pairs in the tests | `DATA.md` (lines 38–40); `DEMO-NUMBERS.md` (line 142) |
+| Deadline engine matches 74.2% of 473,433 logged due dates (received → due pairs; 363,559 is the de-duplicated request count); 200 real date pairs in the tests | `DATA.md` (lines 38–40); `DEMO-NUMBERS.md` (line 142) |
 | "Covers July 1, 2014 to the present" (partly published) | The City's description "from July 1, 2014 until present" in `app/src/sample/reading-room.js` (line 62), read by `app/src/core/coverage.js`; the item dialog's line "It covers July 1, 2014 to the present…" (`REVIEW-FINAL.md` line 51, `README.md` line 69) |
 | First commit 20 Dec 2026, 23:17 UTC | `git log --reverse` (2026-12-21T04:47:34+05:30) |
 | 1,570 catalog entries after the rewrite | `data/derived/chicago_catalog.json` (parsed after the rewrite) |
