@@ -5,6 +5,7 @@ sets the legal due date, splits the request into the items it asks for, finds th
 or that another requester is already waiting for, and drafts the reply. The records officer checks it and sends it.
 
 ```mermaid
+%%{init: {'look': 'classic', 'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'fontFamily': 'Atlassian Sans, Segoe UI, Helvetica Neue, Helvetica, Arial', 'fontSize': '15px', 'primaryColor': '#F8F8F8', 'primaryTextColor': '#292A2E', 'primaryBorderColor': '#6B6E76', 'secondaryColor': '#E9F2FE', 'secondaryTextColor': '#292A2E', 'secondaryBorderColor': '#1868DB', 'tertiaryColor': '#FFFFFF', 'tertiaryTextColor': '#292A2E', 'tertiaryBorderColor': '#DDDEE1', 'lineColor': '#6B6E76', 'textColor': '#292A2E', 'edgeLabelBackground': '#FFFFFF', 'clusterBkg': '#FFFFFF', 'clusterBorder': '#DDDEE1', 'titleColor': '#292A2E', 'actorBkg': '#E9F2FE', 'actorBorder': '#1868DB', 'actorTextColor': '#292A2E', 'signalColor': '#6B6E76', 'signalTextColor': '#6B6E76', 'labelBoxBkgColor': '#F8F8F8', 'labelBoxBorderColor': '#6B6E76', 'labelTextColor': '#292A2E', 'loopTextColor': '#6B6E76', 'noteBkgColor': '#EFFFD6', 'noteBorderColor': '#6A9A23', 'noteTextColor': '#292A2E', 'sequenceNumberColor': '#FFFFFF', 'transitionColor': '#6B6E76', 'transitionLabelColor': '#292A2E', 'stateLabelColor': '#292A2E'}}}%%
 flowchart LR
     A["`**Requester**
     writes in by email or the portal`"]
@@ -25,10 +26,14 @@ flowchart LR
     C -->|"needs a search"| E
     E --> F --> G
     G -.->|"the next request for them"| D
-    classDef person fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
-    classDef app fill:#F7F8F9,stroke:#8590A2,color:#172B4D
+    classDef person fill:#E9F2FE,stroke:#1868DB,color:#292A2E,rx:8px,ry:8px
+    classDef app fill:#F8F8F8,stroke:#6B6E76,color:#292A2E,rx:8px,ry:8px
+    classDef search fill:#F8EEFE,stroke:#AF59E1,stroke-width:2px,color:#292A2E,rx:8px,ry:8px
+    classDef published fill:#EFFFD6,stroke:#6A9A23,color:#292A2E,rx:8px,ry:8px
     class A,C,D,F person
-    class B,E,G app
+    class B app
+    class E search
+    class G published
 ```
 
 **Why items, not requests.** One letter can ask for six different records. One may already be published, one may be
@@ -83,6 +88,7 @@ look-alike requests are shown as information, never as a reason to refuse.
 ## How it works
 
 ```mermaid
+%%{init: {'look': 'classic', 'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'fontFamily': 'Atlassian Sans, Segoe UI, Helvetica Neue, Helvetica, Arial', 'fontSize': '15px', 'primaryColor': '#F8F8F8', 'primaryTextColor': '#292A2E', 'primaryBorderColor': '#6B6E76', 'secondaryColor': '#E9F2FE', 'secondaryTextColor': '#292A2E', 'secondaryBorderColor': '#1868DB', 'tertiaryColor': '#FFFFFF', 'tertiaryTextColor': '#292A2E', 'tertiaryBorderColor': '#DDDEE1', 'lineColor': '#6B6E76', 'textColor': '#292A2E', 'edgeLabelBackground': '#FFFFFF', 'clusterBkg': '#FFFFFF', 'clusterBorder': '#DDDEE1', 'titleColor': '#292A2E', 'actorBkg': '#E9F2FE', 'actorBorder': '#1868DB', 'actorTextColor': '#292A2E', 'signalColor': '#6B6E76', 'signalTextColor': '#6B6E76', 'labelBoxBkgColor': '#F8F8F8', 'labelBoxBorderColor': '#6B6E76', 'labelTextColor': '#292A2E', 'loopTextColor': '#6B6E76', 'noteBkgColor': '#EFFFD6', 'noteBorderColor': '#6A9A23', 'noteTextColor': '#292A2E', 'sequenceNumberColor': '#FFFFFF', 'transitionColor': '#6B6E76', 'transitionLabelColor': '#292A2E', 'stateLabelColor': '#292A2E'}}}%%
 flowchart LR
     subgraph PEOPLE["People"]
         EXT(["`**MCP client**
@@ -122,6 +128,12 @@ flowchart LR
     ISSUE <-->|"due date, items,<br/>reply draft"| PREP
     PREP <-->|"split and check"| LLM
     PREP <--> KVS
+    classDef person fill:#E9F2FE,stroke:#1868DB,color:#292A2E,rx:8px,ry:8px
+    classDef app fill:#F8F8F8,stroke:#6B6E76,color:#292A2E,rx:8px,ry:8px
+    classDef published fill:#EFFFD6,stroke:#6A9A23,color:#292A2E,rx:8px,ry:8px
+    class EXT,OFF,REQ,UI person
+    class ACT,PREP,LLM,KVS,ROVO,ISSUE app
+    class ROOM published
 ```
 
 Everything runs on Atlassian. The app makes no outside calls, and the production version is eligible for
@@ -147,6 +159,7 @@ Everything runs on Atlassian. The app makes no outside calls, and the production
 ### What happens to each item
 
 ```mermaid
+%%{init: {'look': 'classic', 'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'fontFamily': 'Atlassian Sans, Segoe UI, Helvetica Neue, Helvetica, Arial', 'fontSize': '15px', 'primaryColor': '#F8F8F8', 'primaryTextColor': '#292A2E', 'primaryBorderColor': '#6B6E76', 'secondaryColor': '#E9F2FE', 'secondaryTextColor': '#292A2E', 'secondaryBorderColor': '#1868DB', 'tertiaryColor': '#FFFFFF', 'tertiaryTextColor': '#292A2E', 'tertiaryBorderColor': '#DDDEE1', 'lineColor': '#6B6E76', 'textColor': '#292A2E', 'edgeLabelBackground': '#FFFFFF', 'clusterBkg': '#FFFFFF', 'clusterBorder': '#DDDEE1', 'titleColor': '#292A2E', 'actorBkg': '#E9F2FE', 'actorBorder': '#1868DB', 'actorTextColor': '#292A2E', 'signalColor': '#6B6E76', 'signalTextColor': '#6B6E76', 'labelBoxBkgColor': '#F8F8F8', 'labelBoxBorderColor': '#6B6E76', 'labelTextColor': '#292A2E', 'loopTextColor': '#6B6E76', 'noteBkgColor': '#EFFFD6', 'noteBorderColor': '#6A9A23', 'noteTextColor': '#292A2E', 'sequenceNumberColor': '#FFFFFF', 'transitionColor': '#6B6E76', 'transitionLabelColor': '#292A2E', 'stateLabelColor': '#292A2E'}}}%%
 stateDiagram-v2
     direction LR
     state check <<choice>>
@@ -160,6 +173,12 @@ stateDiagram-v2
     Shared --> Done: records released to every requester
     Search --> Done: records released
     Done --> [*]
+    classDef app fill:#F8F8F8,stroke:#6B6E76,color:#292A2E,rx:8px,ry:8px
+    classDef search fill:#F8EEFE,stroke:#AF59E1,stroke-width:2px,color:#292A2E,rx:8px,ry:8px
+    classDef published fill:#EFFFD6,stroke:#6A9A23,color:#292A2E,rx:8px,ry:8px
+    class Clarify,Search,Done app
+    class Shared search
+    class Published published
 ```
 
 ### Atlassian pieces

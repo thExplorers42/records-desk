@@ -15,6 +15,7 @@ Pictures are production screenshots with the account's name, email and avatar re
 shared browser window could not take pictures, so those steps show the text copied from the screen instead.
 
 ```mermaid
+%%{init: {'look': 'classic', 'theme': 'base', 'themeVariables': {'background': '#FFFFFF', 'fontFamily': 'Atlassian Sans, Segoe UI, Helvetica Neue, Helvetica, Arial', 'fontSize': '15px', 'primaryColor': '#F8F8F8', 'primaryTextColor': '#292A2E', 'primaryBorderColor': '#6B6E76', 'secondaryColor': '#E9F2FE', 'secondaryTextColor': '#292A2E', 'secondaryBorderColor': '#1868DB', 'tertiaryColor': '#FFFFFF', 'tertiaryTextColor': '#292A2E', 'tertiaryBorderColor': '#DDDEE1', 'lineColor': '#6B6E76', 'textColor': '#292A2E', 'edgeLabelBackground': '#FFFFFF', 'clusterBkg': '#FFFFFF', 'clusterBorder': '#DDDEE1', 'titleColor': '#292A2E', 'actorBkg': '#E9F2FE', 'actorBorder': '#1868DB', 'actorTextColor': '#292A2E', 'signalColor': '#6B6E76', 'signalTextColor': '#6B6E76', 'labelBoxBkgColor': '#F8F8F8', 'labelBoxBorderColor': '#6B6E76', 'labelTextColor': '#292A2E', 'loopTextColor': '#6B6E76', 'noteBkgColor': '#EFFFD6', 'noteBorderColor': '#6A9A23', 'noteTextColor': '#292A2E', 'sequenceNumberColor': '#FFFFFF', 'transitionColor': '#6B6E76', 'transitionLabelColor': '#292A2E', 'stateLabelColor': '#292A2E'}}}%%
 flowchart LR
     A["`**Requester**
     writes in by email or the portal`"]
@@ -35,10 +36,14 @@ flowchart LR
     C -->|"needs a search"| E
     E --> F --> G
     G -.->|"the next request for them"| D
-    classDef person fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
-    classDef app fill:#F7F8F9,stroke:#8590A2,color:#172B4D
+    classDef person fill:#E9F2FE,stroke:#1868DB,color:#292A2E,rx:8px,ry:8px
+    classDef app fill:#F8F8F8,stroke:#6B6E76,color:#292A2E,rx:8px,ry:8px
+    classDef search fill:#F8EEFE,stroke:#AF59E1,stroke-width:2px,color:#292A2E,rx:8px,ry:8px
+    classDef published fill:#EFFFD6,stroke:#6A9A23,color:#292A2E,rx:8px,ry:8px
     class A,C,D,F person
-    class B,E,G app
+    class B app
+    class E search
+    class G published
 ```
 
 **Contents:** [1. Install](#1-install) ·

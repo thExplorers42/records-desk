@@ -146,8 +146,8 @@ Rovo and MCP tools only read. (Teamwork Graph is not claimed.)
 
 ### Shot 10 · Close (2:38–2:50)
 **Say:** "Two people ask. The city looks once. One Search."
-**Do:** 3 s on the Today page → 5 s on `submission/devpost/diagram-architecture.png` → 4 s name card: **One Search**, "Two people ask.
-The city looks once.", `github.com/thexplorers42/records-desk`.
+**Do:** 3 s on the Today page → 5 s on `submission/cards/architecture.png` → 4 s on `submission/cards/end.png` (**One Search**, "Two people
+ask. The city looks once.", the GitHub link). Fade 300 ms, no other motion. Colours and font: `submission/THEME.md`.
 
 ---
 
@@ -155,7 +155,8 @@ The city looks once.", `github.com/thexplorers42/records-desk`.
 
 **The day before**
 - [ ] Make props A to D. No real people, no real mail account, no real phone numbers.
-- [ ] Export the name card and the architecture picture at 1920 px wide.
+- [ ] Put the 1920×1080 cards from `submission/cards/` on the timeline: `title.png` (optional, 2 s before shot 4),
+      `architecture.png` and `end.png`. Captions: Atlassian Sans or Inter, `#292A2E` on white, 6 px corners.
 - [ ] Add the MCP server and approve it once, so the take has no sign-in:
       `claude mcp add --transport http records-desk https://mcp.atlassian.com/forge/d6488451-8ff1-424f-8813-72b963453509`, then `/mcp`.
       If a tool says One Search cannot read Jira as you yet, ask the Rovo agent one question first.
