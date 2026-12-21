@@ -145,19 +145,8 @@ function windowsOverlap(a = [], b = [], tolerance = 10) {
   return a.some(([s1, e1]) => b.some(([s2, e2]) => s1 <= e2 + tolerance && s2 <= e1 + tolerance));
 }
 
-/**
- * Compare two fingerprints (from text.fingerprint) that were vectorised against the same IDF.
- * Returns a verdict the matcher can act on and reasons a clerk can read.
- *  - 'same'      : very likely the same records; safe to propose working them together
- *  - 'related'   : overlapping topic or place; worth showing, not worth merging
- *  - 'different' : not the same records
- * Anchors decide before wording does: a different address, intersection, reference, year, date or time window
- * means different records, however similar the text.
- */
-export function compare(a, b, va, vb, thresholds = {}) {
-  const t = { anchored: 0.25, unanchored: 0.55, related: 0.35, ...thresholds };
-  const text = cosine(va, vb);
-  const reasons = [];
+/** Places, references, dates and times of two fingerprints, and what conflicts between them. */
+function anchors(a, b) {
   const A = { addresses: [], intersections: [], references: [], years: [], dates: [], times: [], ...a };
   const B = { addresses: [], intersections: [], references: [], years: [], dates: [], times: [], ...b };
   const sharedAddr = intersect(A.addresses, B.addresses);
@@ -176,36 +165,63 @@ export function compare(a, b, va, vb, thresholds = {}) {
   const incident = (x) => x.dates.length > 0 && x.dates.length <= 2;
   const dateConflict = incident(A) && incident(B) && sharedDates.length === 0 && !yearConflict;
   const timeConflict = A.times.length > 0 && B.times.length > 0 && !windowsOverlap(A.times, B.times);
+  const conflicts = [];
+  if (addrConflict) conflicts.push({ kind: 'conflict', text: `Different addresses: ${placeName(A.addresses[0])} / ${placeName(B.addresses[0])}` });
+  if (interConflict) conflicts.push({ kind: 'conflict', text: `Different intersections: ${placeName(A.intersections[0])} / ${placeName(B.intersections[0])}` });
+  if (refConflict) conflicts.push({ kind: 'conflict', text: `Different references: ${A.references[0]} / ${B.references[0]}` });
+  if (yearConflict) conflicts.push({ kind: 'conflict', key: 'year', text: `Different years: ${ya.join('–')} / ${yb.join('–')}` });
+  if (dateConflict) conflicts.push({ kind: 'conflict', text: `Different dates: ${A.dates.map(day).join(', ')} / ${B.dates.map(day).join(', ')}` });
+  if (timeConflict) conflicts.push({ kind: 'conflict', text: `Different times: ${fmtWindow(A.times[0])} / ${fmtWindow(B.times[0])}` });
+  return { A, B, sharedAddr, sharedInter, sharedRef, sharedDates, place, anchorMatch, incident, timeConflict, placeConflict: addrConflict || interConflict, conflicts };
+}
+
+/**
+ * What makes records described by `b` (for example a page of released records) different from what `a` asks
+ * for: another address or intersection, reference, date or time. Years are optional, as a source's coverage
+ * period is checked separately.
+ */
+export function anchorConflicts(a, b, { years = true } = {}) {
+  return anchors(a, b).conflicts.filter((r) => years || r.key !== 'year').map(({ kind, text }) => ({ kind, text }));
+}
+
+/**
+ * Compare two fingerprints (from text.fingerprint) that were vectorised against the same IDF.
+ * Returns a verdict the matcher can act on and reasons a clerk can read.
+ *  - 'same'      : very likely the same records; safe to propose working them together
+ *  - 'related'   : overlapping topic or place; worth showing, not worth merging
+ *  - 'different' : not the same records
+ * Anchors decide before wording does: a different address, intersection, reference, year, date or time window
+ * means different records, however similar the text.
+ */
+export function compare(a, b, va, vb, thresholds = {}) {
+  const t = { anchored: 0.25, unanchored: 0.55, related: 0.35, ...thresholds };
+  const text = cosine(va, vb);
+  const reasons = [];
+  const x = anchors(a, b);
+  const { A, B, sharedAddr, sharedInter, sharedRef, sharedDates, place, anchorMatch, incident } = x;
 
   if (sharedAddr.length) reasons.push({ kind: 'address', text: `Same address: ${sharedAddr.map(placeName).join(', ')}` });
   if (sharedInter.length) reasons.push({ kind: 'address', text: `Same intersection: ${sharedInter.map(placeName).join(', ')}` });
   if (sharedRef.length) reasons.push({ kind: 'reference', text: `Same reference: ${sharedRef.join(', ')}` });
   if (sharedDates.length && (incident(A) || incident(B))) reasons.push({ kind: 'date', text: `Same date: ${sharedDates.map(day).join(', ')}` });
-  if (A.times.length && B.times.length && !timeConflict) {
+  if (A.times.length && B.times.length && !x.timeConflict) {
     const [wa, wb] = [fmtWindow(A.times[0]), fmtWindow(B.times[0])];
     reasons.push({ kind: 'time', text: wa === wb ? `Same time: ${wa}` : `Overlapping times: ${wa} / ${wb}` });
   }
-  const seq = A.seq || (A.terms || []).filter((t) => !t.includes('_'));
+  const seq = A.seq || (A.terms || []).filter((w) => !w.includes('_'));
   // Words already said by a place or date reason ("Same intersection: Fullerton & Narragansett") are not repeated.
-  const skip = new Set([...MONTH_WORDS, ...[...sharedAddr, ...sharedInter].flatMap((x) => tokens(x))]);
+  const skip = new Set([...MONTH_WORDS, ...[...sharedAddr, ...sharedInter].flatMap((w) => tokens(w))]);
   const phrases = seq.length ? sharedPhrases(seq, va, vb, 3, skip) : sharedTerms(va, vb, 4);
   const spell = (p) => p.split(' ').map((w) => A.surface?.[w] || w).join(' ');
   if (phrases.length) reasons.push({ kind: 'wording', text: `Words in common: ${phrases.map(spell).join(', ')}` });
-  if (addrConflict) reasons.push({ kind: 'conflict', text: `Different addresses: ${placeName(A.addresses[0])} / ${placeName(B.addresses[0])}` });
-  if (interConflict) reasons.push({ kind: 'conflict', text: `Different intersections: ${placeName(A.intersections[0])} / ${placeName(B.intersections[0])}` });
-  if (refConflict) reasons.push({ kind: 'conflict', text: `Different references: ${A.references[0]} / ${B.references[0]}` });
-  if (yearConflict) reasons.push({ kind: 'conflict', text: `Different years: ${ya.join('–')} / ${yb.join('–')}` });
-  if (dateConflict) reasons.push({ kind: 'conflict', text: `Different dates: ${A.dates.map(day).join(', ')} / ${B.dates.map(day).join(', ')}` });
-  if (timeConflict) reasons.push({ kind: 'conflict', text: `Different times: ${fmtWindow(A.times[0])} / ${fmtWindow(B.times[0])}` });
+  reasons.push(...x.conflicts.map(({ kind, text }) => ({ kind, text })));
 
-  const placeConflict = addrConflict || interConflict;
-  const conflict = placeConflict || refConflict || yearConflict || dateConflict || timeConflict;
   let verdict = 'different';
-  if (!conflict) {
+  if (!x.conflicts.length) {
     if (anchorMatch && text >= t.anchored) verdict = 'same';
     else if (!anchorMatch && text >= t.unanchored) verdict = 'same';
     else if (text >= t.related) verdict = 'related';
-  } else if (!placeConflict && (text >= t.related || (place && text >= t.anchored))) {
+  } else if (!x.placeConflict && (text >= t.related || (place && text >= t.anchored))) {
     verdict = 'related';
   }
   // When the records differ, what differs comes first ("Different times: 4:00–4:30 am / 3:00–3:30 am").

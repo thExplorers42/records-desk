@@ -2,7 +2,7 @@
 // Deterministic and explainable: every verdict carries reasons a clerk can read and check.
 
 import { fingerprint, terms, tokens, titlePhrases } from './text.js';
-import { vectorize, compare, sharedTerms } from './similarity.js';
+import { vectorize, compare, sharedTerms, anchorConflicts } from './similarity.js';
 import { BACKGROUND_DOCS, BACKGROUND_DF } from './idf-background.js';
 import { coverageOf, askPeriod, checkCoverage } from './coverage.js';
 
@@ -65,6 +65,8 @@ export function indexSource(src) {
     titleSet,
     head,
     coverage: coverageOf(src.title, src.description),
+    // A page of released records is about one incident or place; its anchors are checked against each ask.
+    fp: src.kind === 'page' ? fingerprint(`${src.title} ${src.description || ''}`) : null,
   };
 }
 
@@ -113,6 +115,8 @@ export function matchPublished(askText, sources, { todayYear = new Date().getUTC
   const vec = vectorize(askTerms, idf);
   // The period can come from the requester's own words when a restatement drops it ("since camera's installation").
   const period = askPeriod(askText, todayYear) || (periodText ? askPeriod(periodText, todayYear) : null);
+  // The requester's own words keep details a restatement may drop ("between 3 am - 3:30 am").
+  const askFp = fingerprint(periodText ? `${askText}\n${periodText}` : askText);
   const out = [];
   for (const raw of sources) {
     const src = raw.termSet ? raw : indexSource(raw);
@@ -130,8 +134,11 @@ export function matchPublished(askText, sources, { todayYear = new Date().getUTC
     else if (headOk && recall >= 0.8 && score >= 0.45) verdict = 'partly';
     if (verdict === 'published' && cov.covers === 'partly') verdict = 'partly';
     if (cov.covers === 'no') verdict = 'related';
+    // Released footage of one corner at 4:00–4:30 am does not answer an ask for 3:00–3:30 am.
+    const conflicts = src.fp ? anchorConflicts(askFp, src.fp, { years: false }) : [];
+    if (conflicts.length) verdict = 'related';
     const words = titlePhrases(src.title, (t) => askSet.has(t) || (EQUIVALENT[t] || []).some((x) => askSet.has(x)));
-    const reasons = [];
+    const reasons = [...conflicts];
     if (words.length) reasons.push({ kind: 'wording', text: `Words in common with its title: ${words.join(', ')}` });
     const cols = (src.columns || []).map((c) => (typeof c === 'string' ? c : c.name)).filter((c) => {
       const ct = terms(c).filter((t) => !t.includes('_'));

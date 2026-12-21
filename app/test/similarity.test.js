@@ -106,3 +106,23 @@ test('shared wording reads as phrases, spelled the way the requester wrote them'
   assert.equal(said['Red Light Camera Violations'], 'Words in common with its title: red light camera violations');
   assert.equal(said['Red Light Camera Locations'], 'Words in common with its title: red light camera');
 });
+
+test('released footage answers the same night and half hour, not another half hour or corner', async () => {
+  const { matchPublished } = await import('../src/core/match.js');
+  const { releasePageBody, pageToSource } = await import('../src/forge/confluence.js');
+  const text = 'Red light camera video footage at Narragansett and Fullerton on September 16, 2019, between 4:00 and 4:30 a.m.';
+  const body = releasePageBody({ summary: text, requests: [1, 2], files: ['footage.mp4'], released: 'Mon 21 Dec 2026', covers: '2019' });
+  const page = pageToSource({ id: 99, title: 'Red light camera footage, Narragansett and Fullerton', body: { storage: { value: body } }, webUrl: 'https://example.test/p/99' });
+  const verdict = (ask) => matchPublished(ask, [page], { todayYear: 2026 })[0];
+  const same = verdict('Red light camera video at Fullerton & Narragansett, Sept 16 2019, 4:00-4:30 am');
+  assert.equal(same.verdict, 'published');
+  const earlier = verdict('Red light camera video footage at Narragansett & Fullerton on Sept 16, 2019 between 3 am - 3:30 am');
+  assert.equal(earlier.verdict, 'related');
+  assert.equal(earlier.reasons[0].text, 'Different times: 3:00–3:30 am / 4:00–4:30 am');
+  const corner = verdict('Red light camera video at Western & Fullerton on Sept 16 2019 4-4:30 am');
+  assert.equal(corner.verdict, 'related');
+  assert.equal(corner.reasons[0].text, 'Different intersections: Fullerton & Western / Fullerton & Narragansett');
+  const night = verdict('Red light camera video at Fullerton & Narragansett on Sept 18 2019 4-4:30 am');
+  assert.equal(night.verdict, 'related');
+  assert.match(night.reasons[0].text, /^Different dates: 18 Sep 2019 \/ 16 Sep 2019/);
+});

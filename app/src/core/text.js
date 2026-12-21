@@ -108,6 +108,7 @@ export function titlePhrases(title, keep) {
     const t = tokens(word);
     if (t.length && t.every(keep)) cur.push(word.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '').toLowerCase());
     else end();
+    if (/[,;:()–—]$/.test(word)) end(); // "Red Light Camera Footage, Narragansett" is two phrases
   }
   end();
   return [...new Set(runs)];
@@ -222,10 +223,12 @@ export function extractIntersections(text) {
   const street = String.raw`(?:(?:N|S|E|W|So|No)\.?\s+)?${word}(?:\s+${word}){0,2}(?:\s+(?:Rd|Road|St|Street|Ave|Avenue|Blvd|Boulevard|Dr|Drive|Pkwy|Parkway|Expy|Expwy|Expressway|Hwy|Highway)\b\.?)?`;
   const amp = new RegExp(String.raw`(${street})\s*(?:&|\/)\s*(${street})`, 'g');
   const corner = new RegExp(String.raw`corner of\s+(${street})\s+and\s+(${street})`, 'gi');
+  // "footage at Narragansett and Fullerton", "the intersection of Western and Fullerton"
+  const atAnd = new RegExp(String.raw`(?:\b[Aa]t|\b[Ii]ntersection of)\s+(${street})\s+and\s+(${street})`, 'g');
   const found = new Set();
   // A side with a street suffix ("State Street") or the phrase "corner of" is a street even if the word is common.
   const plausible = (raw, key, explicit) => explicit || STREET_SUFFIX.test(raw.trim()) || !key.split(' ').some((w) => NOT_STREET.has(w));
-  for (const re of [amp, corner]) {
+  for (const re of [amp, corner, atAnd]) {
     let m;
     while ((m = re.exec(src))) {
       const a = streetKey(m[1]);
@@ -260,13 +263,20 @@ export function extractTimeWindows(text) {
   const t12 = String.raw`(\d{1,2})(?::(\d{2}))?\s*${mer}`;
   // 4 am - 4:30 am | 4:30-5 pm | 11:45 pm to 12:30 am
   const range12 = new RegExp(String.raw`(\d{1,2})(?::(\d{2}))?\s*${mer}?\s*(?:-|–|to|until)\s*${t12}`, 'gi');
+  // between 4:00 and 4:30 a.m.
+  const between12 = new RegExp(String.raw`between\s+(\d{1,2})(?::(\d{2}))?\s*${mer}?\s*and\s*${t12}`, 'gi');
   // 04:30 - 05:10 hrs | 2030 hours to 2200 hours
   const range24 = /\b(\d{1,2}):?(\d{2})\s*(?:hrs|hours)?\s*(?:-|–|to|until)\s*(\d{1,2}):?(\d{2})\s*(?:hrs|hours)\b/gi;
   const single12 = new RegExp(String.raw`\b${t12}`, 'gi');
   const single24 = /\b(\d{2}):?(\d{2})\s*(?:hrs|hours)\b/gi;
   const used = [];
   let m;
-  while ((m = range12.exec(src))) {
+  const ranges = [];
+  for (const re of [between12, range12]) {
+    while ((m = re.exec(src))) ranges.push(m);
+  }
+  for (m of ranges) {
+    if (used.some(([a, b]) => m.index < b && m.index + m[0].length > a)) continue;
     const endMer = m[6];
     const start = toMinutes(m[1], m[2], m[3] || endMer);
     let end = toMinutes(m[4], m[5], endMer);
