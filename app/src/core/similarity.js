@@ -46,6 +46,7 @@ export function cosine(a, b) {
 export function sharedTerms(a, b, k = 5) {
   const out = [];
   for (const [t, w] of a) {
+    if (/\d/.test(t)) continue; // numbers are shown as anchors (addresses, years), not as wording
     const o = b.get(t);
     if (o) out.push([t, w * o]);
   }
@@ -71,42 +72,77 @@ function yearSpan(years) {
   return [years[0], years[years.length - 1]];
 }
 
+function fmtTime(min) {
+  const m = ((min % 1440) + 1440) % 1440;
+  const h = Math.floor(m / 60);
+  const mm = String(m % 60).padStart(2, '0');
+  const suffix = h < 12 ? 'am' : 'pm';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${mm} ${suffix}`;
+}
+
+function fmtWindow([a, b]) {
+  return a === b ? fmtTime(a) : `${fmtTime(a)}–${fmtTime(b)}`;
+}
+
+function windowsOverlap(a = [], b = [], tolerance = 10) {
+  return a.some(([s1, e1]) => b.some(([s2, e2]) => s1 <= e2 + tolerance && s2 <= e1 + tolerance));
+}
+
 /**
  * Compare two fingerprints (from text.fingerprint) that were vectorised against the same IDF.
  * Returns a verdict the matcher can act on and reasons a clerk can read.
  *  - 'same'      : very likely the same records; safe to propose working them together
- *  - 'related'   : overlapping topic; worth showing, not worth merging
+ *  - 'related'   : overlapping topic or place; worth showing, not worth merging
  *  - 'different' : not the same records
+ * Anchors decide before wording does: a different address, intersection, reference, year, date or time window
+ * means different records, however similar the text.
  */
 export function compare(a, b, va, vb, thresholds = {}) {
   const t = { anchored: 0.25, unanchored: 0.55, related: 0.35, ...thresholds };
   const text = cosine(va, vb);
   const reasons = [];
-  const sharedAddr = intersect(a.addresses, b.addresses);
-  const sharedRef = intersect(a.references, b.references);
-  const bothHaveAddr = a.addresses.length > 0 && b.addresses.length > 0;
-  const bothHaveRef = a.references.length > 0 && b.references.length > 0;
-  const anchorMatch = sharedAddr.length > 0 || sharedRef.length > 0;
-  const addrConflict = bothHaveAddr && sharedAddr.length === 0;
-  const refConflict = bothHaveRef && sharedRef.length === 0 && sharedAddr.length === 0;
-  const ya = yearSpan(a.years);
-  const yb = yearSpan(b.years);
+  const A = { addresses: [], intersections: [], references: [], years: [], dates: [], times: [], ...a };
+  const B = { addresses: [], intersections: [], references: [], years: [], dates: [], times: [], ...b };
+  const sharedAddr = intersect(A.addresses, B.addresses);
+  const sharedInter = intersect(A.intersections, B.intersections);
+  const sharedRef = intersect(A.references, B.references);
+  const sharedDates = intersect(A.dates, B.dates);
+  const place = sharedAddr.length > 0 || sharedInter.length > 0;
+  const anchorMatch = place || sharedRef.length > 0;
+  const addrConflict = A.addresses.length > 0 && B.addresses.length > 0 && sharedAddr.length === 0 && sharedInter.length === 0;
+  const interConflict = A.intersections.length > 0 && B.intersections.length > 0 && sharedInter.length === 0 && sharedAddr.length === 0;
+  const refConflict = A.references.length > 0 && B.references.length > 0 && sharedRef.length === 0 && !place;
+  const ya = yearSpan(A.years);
+  const yb = yearSpan(B.years);
   const yearConflict = Boolean(ya && yb && (ya[1] < yb[0] || yb[1] < ya[0]));
+  // Incident-style requests name one or two dates; different dates mean different records.
+  const incident = (x) => x.dates.length > 0 && x.dates.length <= 2;
+  const dateConflict = incident(A) && incident(B) && sharedDates.length === 0 && !yearConflict;
+  const timeConflict = A.times.length > 0 && B.times.length > 0 && !windowsOverlap(A.times, B.times);
 
   if (sharedAddr.length) reasons.push({ kind: 'address', text: `Same address: ${sharedAddr.join(', ')}` });
+  if (sharedInter.length) reasons.push({ kind: 'address', text: `Same intersection: ${sharedInter.join(', ')}` });
   if (sharedRef.length) reasons.push({ kind: 'reference', text: `Same reference: ${sharedRef.join(', ')}` });
+  if (sharedDates.length && (incident(A) || incident(B))) reasons.push({ kind: 'date', text: `Same date: ${sharedDates.join(', ')}` });
+  if (A.times.length && B.times.length && !timeConflict) reasons.push({ kind: 'time', text: `Overlapping times: ${fmtWindow(A.times[0])} / ${fmtWindow(B.times[0])}` });
   const words = sharedTerms(va, vb, 4);
   if (words.length) reasons.push({ kind: 'wording', text: `Shared wording: ${words.join(', ')}` });
-  if (addrConflict) reasons.push({ kind: 'conflict', text: `Different addresses: ${a.addresses[0]} / ${b.addresses[0]}` });
-  if (refConflict) reasons.push({ kind: 'conflict', text: `Different references: ${a.references[0]} / ${b.references[0]}` });
+  if (addrConflict) reasons.push({ kind: 'conflict', text: `Different addresses: ${A.addresses[0]} / ${B.addresses[0]}` });
+  if (interConflict) reasons.push({ kind: 'conflict', text: `Different intersections: ${A.intersections[0]} / ${B.intersections[0]}` });
+  if (refConflict) reasons.push({ kind: 'conflict', text: `Different references: ${A.references[0]} / ${B.references[0]}` });
   if (yearConflict) reasons.push({ kind: 'conflict', text: `Different years: ${ya.join('–')} / ${yb.join('–')}` });
+  if (dateConflict) reasons.push({ kind: 'conflict', text: `Different dates: ${A.dates.join(', ')} / ${B.dates.join(', ')}` });
+  if (timeConflict) reasons.push({ kind: 'conflict', text: `Different times: ${fmtWindow(A.times[0])} / ${fmtWindow(B.times[0])}` });
 
+  const placeConflict = addrConflict || interConflict;
+  const conflict = placeConflict || refConflict || yearConflict || dateConflict || timeConflict;
   let verdict = 'different';
-  if (!addrConflict && !refConflict && !yearConflict) {
+  if (!conflict) {
     if (anchorMatch && text >= t.anchored) verdict = 'same';
     else if (!anchorMatch && text >= t.unanchored) verdict = 'same';
     else if (text >= t.related) verdict = 'related';
-  } else if (text >= t.related && !addrConflict) {
+  } else if (!placeConflict && (text >= t.related || (place && text >= t.anchored))) {
     verdict = 'related';
   }
   return { verdict, score: Math.round(text * 100) / 100, reasons, anchorMatch };

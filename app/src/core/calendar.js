@@ -153,6 +153,18 @@ export function addWorkingDays(calendar, iso, n) {
   return d;
 }
 
+/** The working day `n` working days before `iso` (n = 0 gives the last working day on or before `iso`). */
+export function workingDaysBefore(calendar, iso, n) {
+  let d = iso;
+  while (!isWorkingDay(calendar, d)) d = addDays(d, -1);
+  let k = 0;
+  while (k < n) {
+    d = addDays(d, -1);
+    if (isWorkingDay(calendar, d)) k += 1;
+  }
+  return d;
+}
+
 /** Number of working days strictly after `from` up to and including `to`. Negative if `to` is earlier. */
 export function workingDaysBetween(calendar, from, to) {
   if (to === from) return 0;

@@ -1,0 +1,130 @@
+// Messages to requesters and internal notes. Neutral wording; every legal statement comes from the configured
+// rule with its citation. Nothing here is sent automatically: the clerk reviews and sends.
+// Output is a list of blocks (paragraphs, items, links) that renders as plain text, UI Kit, or Atlassian
+// Document Format (adf.js).
+
+import { formatDate } from './deadlines.js';
+
+const p = (text) => ({ type: 'p', text });
+
+function itemTitle(ask) {
+  const t = String(ask.label || ask.text || '').replace(/\s+/g, ' ').trim();
+  if (t.length <= 120) return t;
+  const cut = t.slice(0, 117);
+  return `${cut.slice(0, cut.lastIndexOf(' ') > 60 ? cut.lastIndexOf(' ') : 117).replace(/[\s,;:.-]+$/, '')}…`;
+}
+
+function referralLine(rule) {
+  if (!rule.referral?.allowed) return null;
+  if (rule.id === 'us-il') {
+    return `Under ${rule.referral.citation}, a public body does not have to copy records that are published on its website. If you cannot reasonably access a published record online, reply to this message and say so, and we will make it available to you.`;
+  }
+  return `Records that are already published are linked above${rule.referral.citation ? ` (${rule.referral.citation})` : ''}. If you cannot access them online, reply to this message and we will provide copies.`;
+}
+
+/** The reply to one requester, assembled from the outcomes of their asks. */
+export function draftReply({ request, deadline, rule, asks, office = 'Records office' }) {
+  const blocks = [];
+  blocks.push(p('Hello,'));
+  const received = request.received ? ` on ${formatDate(request.received)}` : '';
+  blocks.push(p(asks.length > 1
+    ? `Thank you for your request, received${received}. We have read it as ${asks.length} separate items and set out where each one stands below.`
+    : `Thank you for your request, received${received}.`));
+
+  let anyPublished = false;
+  let anyPending = false;
+  for (const ask of asks) {
+    const lines = [];
+    const links = [];
+    if (ask.outcome === 'published' && ask.source) {
+      anyPublished = true;
+      lines.push(`This is already published: ${ask.source.title}.`);
+      links.push({ title: ask.source.title, url: ask.source.url });
+    } else if (ask.outcome === 'clarify') {
+      anyPending = true;
+      lines.push(ask.question || `To search for item ${ask.n}, could you tell us a little more about the records you need?`);
+      if (ask.helpful) {
+        lines.push(`Some related information is already published: ${ask.helpful.title}.`);
+        links.push({ title: ask.helpful.title, url: ask.helpful.url });
+      }
+    } else if (ask.outcome === 'done') {
+      lines.push(ask.doneNote || 'We have responded to this item.');
+    } else {
+      anyPending = true;
+      if (ask.partial) {
+        anyPublished = true;
+        const gap = ask.partial.reasons?.find((r) => r.kind === 'conflict');
+        lines.push(`Part of this is already published: ${ask.partial.title}.${gap ? ` ${gap.text}` : ''}`);
+        links.push({ title: ask.partial.title, url: ask.partial.url });
+        lines.push('We are gathering the rest.');
+      } else {
+        lines.push('We are gathering these records.');
+      }
+    }
+    blocks.push({ type: 'item', n: ask.n, title: itemTitle(ask), lines, links });
+  }
+
+  const ref = anyPublished ? referralLine(rule) : null;
+  if (ref) blocks.push(p(ref));
+  if (anyPending && deadline?.due) {
+    const settled = asks.some((a) => a.outcome === 'published' || a.outcome === 'done');
+    blocks.push(p(`We will respond${settled ? ' on the remaining items' : ''} by ${formatDate(deadline.due)}.`));
+  }
+  if (asks.some((a) => a.outcome === 'clarify') && rule.clarification?.effect && rule.clarification.effect !== 'none') {
+    blocks.push(p(rule.clarification.effect === 'pause'
+      ? 'While we wait for your answer, the time to respond is paused, as the law allows.'
+      : 'The time to respond starts again when we receive your answer.'));
+  }
+  blocks.push(p(`Kind regards,\n${office}`));
+  return blocks;
+}
+
+/** Notice of an extension, with the reason and the new date. */
+export function extensionNotice({ rule, deadline, reason, office = 'Records office' }) {
+  const blocks = [p('Hello,')];
+  const why = reason ? ` because ${reason}` : '';
+  blocks.push(p(`We need more time to respond to your request${why}. We will respond by ${formatDate(deadline.due)}${rule.extension?.citation ? ` (${rule.extension.citation})` : ''}.`));
+  blocks.push(p(`Kind regards,\n${office}`));
+  return blocks;
+}
+
+/** Release message for one requester when a shared search is complete. */
+export function releaseNotice({ ask, files = [], page = null, office = 'Records office' }) {
+  const blocks = [p('Hello,')];
+  blocks.push(p(`The records for item ${ask.n} of your request (${itemTitle(ask)}) are ready.${files.length ? ` They are attached: ${files.join(', ')}.` : ''}`));
+  if (page) blocks.push({ type: 'item', n: ask.n, title: 'Also published', lines: ['These records are now published for everyone:'], links: [{ title: page.title, url: page.url }] });
+  blocks.push(p(`Kind regards,\n${office}`));
+  return blocks;
+}
+
+/** Internal note summarising what Records Desk did. Visible to agents only. */
+export function preparedNote({ deadline, rule, asks, links = [] }) {
+  const counts = {};
+  for (const a of asks) counts[a.outcome] = (counts[a.outcome] || 0) + 1;
+  const order = [['published', 'already published', 'already published'], ['shared', 'shared with another request', 'shared with other requests'], ['search', 'needs a search', 'need a search'], ['clarify', 'needs clarification', 'need clarification'], ['done', 'done', 'done']];
+  const parts = order.filter(([k]) => counts[k]).map(([k, one, many]) => `${counts[k]} ${counts[k] === 1 ? one : many}`);
+  const blocks = [];
+  blocks.push(p(`Records Desk prepared this request.`));
+  if (deadline?.due) {
+    const step = deadline.steps?.find((s) => s.citation);
+    blocks.push(p(`Due ${formatDate(deadline.due)}${step ? ` (${rule.shortName}, ${step.citation})` : ''}. The due date field was set to match.`));
+  }
+  blocks.push(p(`${asks.length} item${asks.length === 1 ? '' : 's'}: ${parts.join(', ') || 'none'}.`));
+  if (links.length) blocks.push(p(`Linked to ${links.join(', ')} (same records).`));
+  blocks.push(p('A reply is drafted in the Records Desk panel. Nothing has been sent to the requester.'));
+  return blocks;
+}
+
+/** Plain text rendering (previews, tests, Rovo answers). */
+export function toText(blocks) {
+  const out = [];
+  for (const b of blocks) {
+    if (b.type === 'p') out.push(b.text);
+    else if (b.type === 'item') {
+      out.push(`${b.n}. ${b.title}`);
+      for (const l of b.lines) out.push(`   ${l}`);
+      for (const k of b.links || []) out.push(`   ${k.title}: ${k.url}`);
+    }
+  }
+  return out.join('\n\n');
+}

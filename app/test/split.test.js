@@ -48,7 +48,7 @@ test('prose with semicolons splits after the colon', () => {
   const r = splitRequest('I am requesting the following: payroll and salary records for all Department of Water Management employees; email logs for the Commissioner from December 1, 2023 through March 1, 2024; and the 2024 departmental budget.');
   assert.equal(r.method, 'prose');
   assert.equal(r.asks.length, 3, JSON.stringify(r.asks));
-  assert.match(r.asks[1].text, /email logs for the Commissioner/);
+  assert.match(r.asks[1].text, /email logs for the Commissioner/i);
 });
 
 test('bulleted lists work too', () => {

@@ -22,7 +22,8 @@ emailed mail mailed address addressed contact office public body department dept
 chicago illinois il section statute law laws applicable available possible advise information informations
 responsive response respond reply questions question accordance accordingly amended reference ref thereof
 therein herein whereas also additionally furthermore name named fee fees waive waiver cost costs exceed exceeding
-dollar dollars prior approval`.split(/\s+/);
+dollar dollars prior approval showing stating reflecting indicating containing obtain kind year years month
+months`.split(/\s+/);
 
 export const STOPWORDS = new Set([...ENGLISH, ...BOILERPLATE]);
 
@@ -59,9 +60,12 @@ export function stem(word) {
   return w;
 }
 
+// Statute citations ("5 ILCS 140/3(d)", "5 U.S.C. 552", "RCW 42.56.520") say which law, not which records.
+const CITATION = /\b\d+\s*ILCS\s*\d+(?:\/[\w.()-]+)?|\b\d+\s*U\.?\s?S\.?\s?C\.?\s*(?:§+\s*)?\d+[\w()]*|\bRCW\s*[\d.]+|\bGov(?:ernment|'t|t)?\.?\s*Code\s*(?:§+\s*)?[\d.]+|\bWAC\s*[\d-]+/gi;
+
 /** Lower-case word tokens, stop words removed, lightly stemmed. Numbers of 3+ digits are kept (addresses, ids). */
 export function tokens(text) {
-  const clean = scrubContacts(text).toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ');
+  const clean = scrubContacts(text).replace(CITATION, ' ').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ');
   const out = [];
   for (const raw of clean.split(/\s+/)) {
     if (!raw) continue;
@@ -169,13 +173,111 @@ export function extractDates(text) {
   return [...out].sort();
 }
 
+// Words that look like street names when capitalised but are not ("Business Affairs & Consumer Protection").
+const NOT_STREET = new Set(`affairs protection consumer business department services service special events cultural
+light red speed camera cameras program office city county state police fire water finance law human resources
+planning development public health streets sanitation buildings transportation aviation library board commission
+clerk treasurer mayor council court records request requests and the of`.split(/\s+/));
+const STREET_SUFFIX = /\s+(?:rd|road|st|street|ave|av|avenue|blvd|boulevard|dr|drive|pkwy|parkway|expy|expwy|expressway|hwy|highway|ct|court|pl|place|ln|lane|ter|terrace|way)\.?$/i;
+
+function streetKey(raw) {
+  let s = raw.trim().replace(/\.$/, '');
+  s = s.replace(STREET_SUFFIX, '');
+  s = s.replace(/^(?:n|s|e|w|north|south|east|west|so|no)\.?\s+/i, '');
+  return s.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Street intersections ("Narragansett & Fullerton", "Irving Park Road & Pulaski Road", "the southeast corner of
+ * State Street and Superior Street"), normalised so that the order of the streets does not matter.
+ */
+export function extractIntersections(text) {
+  const src = scrubContacts(text);
+  const word = String.raw`(?:[A-Z][a-z]+|\d{1,3}(?:st|nd|rd|th))`;
+  const street = String.raw`(?:(?:N|S|E|W|So|No)\.?\s+)?${word}(?:\s+${word}){0,2}(?:\s+(?:Rd|Road|St|Street|Ave|Avenue|Blvd|Boulevard|Dr|Drive|Pkwy|Parkway|Expy|Expwy|Expressway|Hwy|Highway)\b\.?)?`;
+  const amp = new RegExp(String.raw`(${street})\s*(?:&|\/)\s*(${street})`, 'g');
+  const corner = new RegExp(String.raw`corner of\s+(${street})\s+and\s+(${street})`, 'gi');
+  const found = new Set();
+  // A side with a street suffix ("State Street") or the phrase "corner of" is a street even if the word is common.
+  const plausible = (raw, key, explicit) => explicit || STREET_SUFFIX.test(raw.trim()) || !key.split(' ').some((w) => NOT_STREET.has(w));
+  for (const re of [amp, corner]) {
+    let m;
+    while ((m = re.exec(src))) {
+      const a = streetKey(m[1]);
+      const b = streetKey(m[2]);
+      if (!a || !b || a === b) continue;
+      const explicit = re === corner;
+      if (!plausible(m[1], a, explicit) || !plausible(m[2], b, explicit)) continue;
+      found.add([a, b].sort().join(' & '));
+    }
+  }
+  return [...found];
+}
+
+function toMinutes(h, m, mer) {
+  let hour = Number(h);
+  const min = Number(m || 0);
+  if (hour > 24 || min > 59) return null;
+  const ap = mer ? mer.toLowerCase().replace(/[^ap]/g, '') : '';
+  if (ap === 'p' && hour < 12) hour += 12;
+  if (ap === 'a' && hour === 12) hour = 0;
+  return hour * 60 + min;
+}
+
+/**
+ * Times of day mentioned in a request, as [start, end] minute ranges ("between 4 am - 4:30 am" → [240, 270]).
+ * A single time ("at approximately 8:57 pm") becomes a zero-length range.
+ */
+export function extractTimeWindows(text) {
+  const src = String(text || '');
+  const out = [];
+  const mer = String.raw`(a\.?\s?m\.?|p\.?\s?m\.?)`;
+  const t12 = String.raw`(\d{1,2})(?::(\d{2}))?\s*${mer}`;
+  // 4 am - 4:30 am | 4:30-5 pm | 11:45 pm to 12:30 am
+  const range12 = new RegExp(String.raw`(\d{1,2})(?::(\d{2}))?\s*${mer}?\s*(?:-|–|to|until)\s*${t12}`, 'gi');
+  // 04:30 - 05:10 hrs | 2030 hours to 2200 hours
+  const range24 = /\b(\d{1,2}):?(\d{2})\s*(?:hrs|hours)?\s*(?:-|–|to|until)\s*(\d{1,2}):?(\d{2})\s*(?:hrs|hours)\b/gi;
+  const single12 = new RegExp(String.raw`\b${t12}`, 'gi');
+  const single24 = /\b(\d{2}):?(\d{2})\s*(?:hrs|hours)\b/gi;
+  const used = [];
+  let m;
+  while ((m = range12.exec(src))) {
+    const endMer = m[6];
+    const start = toMinutes(m[1], m[2], m[3] || endMer);
+    let end = toMinutes(m[4], m[5], endMer);
+    if (start == null || end == null) continue;
+    if (end < start) end += 24 * 60;
+    out.push([start, end]);
+    used.push([m.index, m.index + m[0].length]);
+  }
+  while ((m = range24.exec(src))) {
+    const start = toMinutes(m[1], m[2]);
+    let end = toMinutes(m[3], m[4]);
+    if (start == null || end == null) continue;
+    if (end < start) end += 24 * 60;
+    out.push([start, end]);
+    used.push([m.index, m.index + m[0].length]);
+  }
+  const inside = (i) => used.some(([a, b]) => i >= a && i < b);
+  for (const re of [single12, single24]) {
+    while ((m = re.exec(src))) {
+      if (inside(m.index)) continue;
+      const t = re === single12 ? toMinutes(m[1], m[2], m[3]) : toMinutes(m[1], m[2]);
+      if (t != null) out.push([t, t]);
+    }
+  }
+  return out;
+}
+
 /** Everything the matcher needs from one piece of text. */
 export function fingerprint(text) {
   return {
     terms: terms(text),
     addresses: extractAddresses(text),
+    intersections: extractIntersections(text),
     references: extractReferences(text),
     years: extractYears(text),
     dates: extractDates(text),
+    times: extractTimeWindows(text),
   };
 }
