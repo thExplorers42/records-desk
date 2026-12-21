@@ -104,14 +104,15 @@ function titleRecall(titleSet, askSet) {
  * Published sources that may already answer an ask, best first.
  * verdict: 'published' (likely answers it), 'partly' (answers part; coverage or scope gap), 'related'.
  */
-export function matchPublished(askText, sources, { todayYear = new Date().getUTCFullYear(), limit = 3 } = {}) {
+export function matchPublished(askText, sources, { todayYear = new Date().getUTCFullYear(), limit = 3, periodText = null } = {}) {
   const idf = backgroundIdf();
   // Numbers (years, statute sections) say when or under which law, not what; coverage handles years.
   const askTerms = terms(askText).filter((t) => !/\d/.test(t));
   if (askTerms.length === 0) return [];
   const askSet = new Set(askTerms);
   const vec = vectorize(askTerms, idf);
-  const period = askPeriod(askText, todayYear);
+  // The period can come from the requester's own words when a restatement drops it ("since camera's installation").
+  const period = askPeriod(askText, todayYear) || (periodText ? askPeriod(periodText, todayYear) : null);
   const out = [];
   for (const raw of sources) {
     const src = raw.termSet ? raw : indexSource(raw);

@@ -107,10 +107,11 @@ export function datasetPageBody(src) {
 const CHICAGO_DISCLAIMER = "This site provides applications using data that has been modified for use from its original source, www.cityofchicago.org, the official website of the City of Chicago. The City of Chicago makes no claims as to the content, accuracy, timeliness, or completeness of any of the data provided at this site. The data provided at this site is subject to change at any time. It is understood that the data provided at this site is being used at one's own risk.";
 
 /** Storage-format body for records released through Records Desk. */
-export function releasePageBody({ summary, text, requests = [], files = [], released }) {
+export function releasePageBody({ summary, text, requests = [], files = [], released, covers = null }) {
   const parts = [];
   parts.push(`<p>${esc(summary)}</p>`);
   if (text) parts.push(`<p>${esc(text)}</p>`);
+  if (covers) parts.push(`<p><strong>Covers:</strong> ${esc(covers)}</p>`);
   if (files.length) parts.push(`<p><strong>Files:</strong> ${esc(files.join(', '))}</p>`);
   parts.push(`<p><strong>Released:</strong> ${esc(released)}${requests.length ? ` in response to ${requests.length} request${requests.length === 1 ? '' : 's'}` : ''}.</p>`);
   return parts.join('\n');
@@ -142,7 +143,7 @@ export function pageToSource(page) {
   const firstLink = firstRaw ? [firstRaw[0], decodeEntities(firstRaw[1])] : null;
   const description = text
     .split('\n')
-    .filter((l) => !/^\s*(Fields|Columns|Where|Published by|Released|Files|About this page|Disclaimer):/i.test(l))
+    .filter((l) => !/^\s*(Fields|Columns|Where|Published by|Released|Files|About this page|Disclaimer|Covers):/i.test(l))
     .join(' ')
     .trim();
   const covers = text.match(/(?:^|\n)\s*Covers:\s*(.+)/i);
@@ -150,7 +151,7 @@ export function pageToSource(page) {
     id: `page-${page.id}`,
     pageId: page.id,
     title: decodeEntities(page.title),
-    description: covers ? `${description} ${covers[1]}` : description,
+    description: covers ? `${description} Covers: ${covers[1]}` : description,
     columns: fieldLine ? fieldLine[1].split(/\s*,\s*/).filter(Boolean) : [],
     url: (where?.[1] || firstLink?.[1] || page.webUrl || null),
     pageUrl: page.webUrl || null,

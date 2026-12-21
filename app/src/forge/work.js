@@ -8,6 +8,7 @@ import { replyFor } from '../core/prepare.js';
 import { extensionNotice, releaseNotice, toText } from '../core/letters.js';
 import { clarificationQuestion, OUTCOMES } from '../core/outcomes.js';
 import { sameRecordsGroup, earliestDue } from '../core/state.js';
+import { askPeriod } from '../core/coverage.js';
 import { panelView, daysPhrase, toneFor } from '../core/view.js';
 import { daysLeft, computeDeadline } from '../core/deadlines.js';
 import {
@@ -347,6 +348,13 @@ export async function searchView(issue, settings) {
   };
 }
 
+/** "2020 to 2025" for a page of released records, when the ask names its years (so the next match can check them). */
+function coversLabel(text, day) {
+  const p = askPeriod(String(text || ''), Number(String(day).slice(0, 4)));
+  if (!p || p.from == null || p.openStart) return null;
+  return p.to != null && p.to !== p.from ? `${p.from} to ${p.to}` : String(p.from);
+}
+
 /** Release the records on a search task: each waiting requester gets their own reply and the files. */
 export async function release(taskKey, { publish = false, title } = {}, accountId) {
   const { issue, settings, search } = await load(taskKey);
@@ -366,7 +374,7 @@ export async function release(taskKey, { publish = false, title } = {}, accountI
     const p = await createPage({
       spaceId: settings.readingRoom.spaceId,
       title: pageTitle,
-      storage: releasePageBody({ summary: search.text || pageTitle, requests: targets, files: files.map((f) => f.filename), released: formatDate(today(settings)) }),
+      storage: releasePageBody({ summary: search.text || pageTitle, requests: targets, files: files.map((f) => f.filename), released: formatDate(today(settings)), covers: coversLabel(search.text, today(settings)) }),
       who: 'user',
     });
     if (files.length) await attachToPage(p.id, files, 'user').catch((e) => console.warn('records-desk: page files', String(e.message || e).slice(0, 200)));

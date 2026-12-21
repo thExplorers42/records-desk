@@ -119,7 +119,7 @@ export function buildAsk(raw, { id, prev = null, matchText, matchQuote = raw.quo
   const text = matchText || raw.text;
   const keep = prev?.outcome === 'done' || prev?.edited;
   // A model's check of the published matches (when there is one) can only make them more careful.
-  const published = applyChecks(matchPublished(text, sources, { todayYear }), id, checks, keep ? null : pending, { text: raw.text, quote: matchQuote });
+  const published = applyChecks(matchPublished(text, sources, { todayYear, periodText: matchQuote }), id, checks, keep ? null : pending, { text: raw.text, quote: matchQuote });
   const shared = matchAsks({ text, quote: matchQuote }, others);
   const base = { ...raw, edited: Boolean(keep), outcome: prev?.outcome };
   const decision = decideOutcome(base, published, shared, { todayYear });
