@@ -331,7 +331,7 @@ The signature is the office name from Space settings → Office ("Records office
   the page was reloaded; 3.8.0 shows "updating…" until the new preparation is done (tests only; not clicked again
   on production).
 - **Prepare again** re-reads the request now: PRR-146 at 12:45:29, prepared 2.3 s later.
-- **Prepare open  requests again** (Space settings) does the same for every open request, for example after
+- **Prepare open requests again** (Space settings) does the same for every open request, for example after
   changing the jurisdiction, the time zone or the office closures.
 
 ### 2.13 Queues and filters (JQL)
@@ -499,7 +499,7 @@ samples.
 |---|---|
 | **No One Search panel, or no Queues → One Search** | One Search is off for this project. Space settings → One Search → turn on "On: new requests are prepared as they arrive" (or run Set up with example data). The panel and the queue page appear only where it is on |
 | **A new request still shows "Preparing this request…", or never got a panel** | Forge can deliver the "created" event late. Open the panel again after a minute (it also prepares a request when opened), or click **Prepare again**. If the request was stopped, the panel says so: **Turn on for this request** |
-| **Items look roughly split (read by rules, not by AI)** | AI assistance is off (Space settings → One Search → General), or the hourly Forge LLM limit shared by all installations was reached. Wait for the next hour, then **Prepare again** (or **Prepare open  requests again**) |
+| **Items look roughly split (read by rules, not by AI)** | AI assistance is off (Space settings → One Search → General), or the hourly Forge LLM limit shared by all installations was reached. Wait for the next hour, then **Prepare again** (or **Prepare open requests again**) |
 | **The MCP client lists no tools ("not allowed to expose its tools"), or a tool answers "One Search cannot read Jira as you yet"** | Turn the tools on (section 1); after a reinstall, turn Enable tools off and on. For the second message, ask the One Search agent one question in Rovo chat, then try again (a platform issue, Atlassian Community thread 104088) |
-| **No reading room, or a new Confluence page does not match** | Setup step 2 creates `<KEY>ROOM`; on a site without Confluence the records stay in the app. After adding or removing pages, click **Check for new pages**, then **Prepare open  requests again** |
+| **No reading room, or a new Confluence page does not match** | Setup step 2 creates `<KEY>ROOM`; on a site without Confluence the records stay in the app. After adding or removing pages, click **Check for new pages**, then **Prepare open requests again** |
 | **"The Due date field says …; the legal due date is …"** | Someone changed Jira's Due date by hand, so One Search no longer overwrites it and shows both. Set the field back, or keep yours. "The Due date field could not be set" means the Due date field is not on the request's screens: add it |
