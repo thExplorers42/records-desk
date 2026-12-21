@@ -1,5 +1,5 @@
 // Published sources the matcher checks: the reading-room pages, cached in KVS so preparing a request does not
-// re-read Confluence every time. The cache is refreshed when Records Desk publishes a page, when the clerk asks,
+// re-read Confluence every time. The cache is refreshed when One Search publishes a page, when the clerk asks,
 // and when it is older than an hour.
 
 import { kvs } from '@forge/kvs';

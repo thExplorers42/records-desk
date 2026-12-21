@@ -137,17 +137,17 @@ export function releaseNotice({ ask, files = [], page = null, office = 'Records 
   return blocks;
 }
 
-/** Internal note summarising what Records Desk did. Visible to agents only. */
+/** Internal note summarising what One Search did. Visible to agents only. */
 export function preparedNote({ deadline, rule, asks, links = [] }) {
   const blocks = [];
-  blocks.push(p(`Records Desk prepared this request.`));
+  blocks.push(p(`One Search prepared this request.`));
   if (deadline?.due) {
     const step = deadline.steps?.find((s) => s.citation);
     blocks.push(p(`Due ${formatDate(deadline.due)}${step ? ` (${rule.shortName}, ${step.citation})` : ''}. The due date field was set to match.`));
   }
   blocks.push(p(`${asks.length ? summaryLine(asks) : 'No items'}.`));
   if (links.length) blocks.push(p(`Linked to ${links.join(', ')} (same records).`));
-  blocks.push(p('A reply is drafted in the Records Desk panel. Nothing has been sent to the requester.'));
+  blocks.push(p('A reply is drafted in the One Search panel. Nothing has been sent to the requester.'));
   return blocks;
 }
 

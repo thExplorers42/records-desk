@@ -191,7 +191,7 @@ export function extractDates(text) {
     const iso = isoDate(Number(m[3]), MONTHS[m[1].toLowerCase()], Number(m[2]));
     if (iso) out.add(iso);
   }
-  // "16 Sep 2019", as Records Desk itself writes dates (and as many requesters outside the US do).
+  // "16 Sep 2019", as One Search itself writes dates (and as many requesters outside the US do).
   const dmy = /\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|january|feb|february|mar|march|apr|april|may|jun|june|jul|july|aug|august|sep|sept|september|oct|october|nov|november|dec|december)\.?,?\s+(\d{4})\b/gi;
   while ((m = dmy.exec(src))) {
     const v = isoDate(Number(m[3]), MONTHS[m[2].toLowerCase()], Number(m[1]));

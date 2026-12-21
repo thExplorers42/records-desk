@@ -103,7 +103,7 @@ Proof: [submission/proof/model-timings.txt](submission/proof/model-timings.txt).
 
 ### 4.3 The Rovo agent
 
-Asked "What's due this week, and what can I send today?" (the Today page's **Ask Records Desk in Rovo** button), the
+Asked "What's due this week, and what can I send today?" (the Today page's **Ask Rovo** button), the
 Records Desk agent called the app's Get due work action and answered: "There
 are 13 requests due within the next 5 business days, and all of them have a reply ready to review and send." The
 action ran 3 times in 0.8–1.2 s. Proof: [submission/proof/rovo-agent-forge-logs.txt](submission/proof/rovo-agent-forge-logs.txt).

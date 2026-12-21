@@ -240,3 +240,16 @@ from the issue read before the write), and after **Turn on for this request** th
 (the result lacked the `preparing` flag, so the panel did not wait for the new preparation). Fix: syncDueDate puts the
 written date on the issue object it was given; mutate() returns `preparing`. Tests 72/72, forge lint clean, production
 3.8.0 deployed 16:40. Not clicked again on production (the walk was stopped at the user's request at 16:55).
+
+## D54 (2026-12-21 23:10 UTC): new screens, a first-run tour, and the name "One Search"
+The user asked for a UI that reads in one glance and looks like an established app, and renamed the app to **One Search**.
+What changed per screen is in UI-UPGRADE.md. Choices worth keeping:
+- **Charts only where they beat a sentence:** due-by-day and open items on the Today page. The shared-search map is our own
+  component in UI Kit's `Frame`, with a table as fallback.
+- **The tour is stored per account** (`tour:<accountId>` in Forge storage) and marked when shown, so nobody sees it twice.
+- **Seeded requests carry plain requester labels** ("Newsroom", not "Newsroom (sample 07)"). Provenance is in README and DATA.
+- **Rename:** titles, agent, MCP server and copy in the manifest, and the registered name through the GraphQL API
+  (`updateAppDetails`). Repo, app ID, project keys, module keys and storage keys keep "records-desk", so installs, data and
+  the MCP switch are untouched. Older entries and proof files keep the old name because they record what was on screen.
+- The development install no longer exists on the demo site, so development proves only the build; screens were checked on
+  production (3.9.0, then 3.10.0 with the new name).

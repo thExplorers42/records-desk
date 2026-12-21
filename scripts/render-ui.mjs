@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Render Records Desk's UI Kit screens without the Atlassian host, from real resolver responses.
+// Render One Search's UI Kit screens without the Atlassian host, from real resolver responses.
 //
 //   node scripts/render-ui.mjs capture                 fetch the screens' data from the demo site (dev harness)
+//   node scripts/render-ui.mjs capture-live [KEY]      the same from the production site over REST (no harness)
 //   node scripts/render-ui.mjs [case ...] [--print]    render all cases, or some (e.g. panel:letter)
 //   node scripts/render-ui.mjs panel:letter --click "Reply"   click buttons by label (repeatable), then render
 //
@@ -60,6 +61,29 @@ async function capture() {
   console.log(`captured ${Object.keys(fixtures).length} cases into .dev/ui/fixtures.json`);
 }
 
+// The same screens from the production site's own requests, read over REST (scripts/atl.sh) and passed through the same
+// core code the resolvers use. Reads only; the model is not called.
+async function captureProduction(projectKey = 'PRR') {
+  const { panelView, todayView } = await import('../app/src/core/view.js');
+  const { jurisdictionOptions } = await import('../app/src/core/jurisdictions.js');
+  const atl = (method, p, body) => JSON.parse(execFileSync(path.join(ROOT, 'scripts/atl.sh'), [method, p, ...(body ? [JSON.stringify(body)] : [])], { encoding: 'utf8', maxBuffer: 5e7 }));
+  const { issues } = atl('POST', '/rest/api/3/search/jql', { jql: `project = ${projectKey} AND statusCategory != Done ORDER BY key`, fields: ['summary', 'duedate', 'created', 'status', 'labels'], properties: ['records-desk', 'records-desk-search'], maxResults: 100 });
+  const settings = { jurisdiction: 'us-il', office: 'City Records Office', closures: [], timezone: 'America/Chicago', enabled: true, ai: true, readingRoom: { name: 'City Records Office reading room', url: '#' } };
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: settings.timezone }).format(new Date());
+  const requests = issues.filter((i) => i.properties?.['records-desk']).map((i) => ({ issueKey: i.key, summary: i.fields.summary, created: i.fields.created, duedate: i.fields.duedate, state: i.properties['records-desk'] }));
+  const tasks = issues.filter((i) => i.properties?.['records-desk-search']).map((i) => ({ key: i.key, summary: i.fields.summary, duedate: i.fields.duedate, status: i.fields.status.name, ...i.properties['records-desk-search'] }));
+  const fixtures = { 'today:live': { 'today.load': todayView({ requests, tasks, settings, today }) } };
+  for (const r of requests) {
+    fixtures[`panel:${r.issueKey}`] = { 'panel.load': panelView({ issue: { key: r.issueKey, summary: r.summary, duedate: r.duedate }, state: r.state, settings, today }) };
+  }
+  const old = JSON.parse(fs.readFileSync(path.join(OUT, 'fixtures.json'), 'utf8'));
+  fixtures['settings:prr'] = old['settings:prr'];
+  fixtures['panel:task'] = old['panel:task'];
+  fixtures['settings:prr']['settings.load'].jurisdictions ??= jurisdictionOptions();
+  fs.writeFileSync(path.join(OUT, 'fixtures-live.json'), JSON.stringify(fixtures, null, 1));
+  console.log(`captured ${Object.keys(fixtures).length} cases into .dev/ui/fixtures-live.json`);
+}
+
 // States that are hard to catch live, derived from the captured ones.
 function derived(fixtures) {
   const out = {};
@@ -77,10 +101,10 @@ function derived(fixtures) {
     };
   }
   out['today:off'] = { 'today.load': { enabled: false } };
-  const today = fixtures['today:prr']?.['today.load'];
+  const today = (fixtures['today:live'] || fixtures['today:prr'])?.['today.load'];
   if (today) {
     const none = Object.fromEntries(Object.entries(today).map(([k, v]) => [k, Array.isArray(v) ? [] : v]));
-    out['today:empty'] = { 'today.load': { ...none, counts: Object.fromEntries(Object.keys(today.counts || {}).map((k) => [k, 0])) } };
+    out['today:empty'] = { 'today.load': { ...none, counts: Object.fromEntries(Object.keys(today.counts || {}).map((k) => [k, 0])), next: null } };
   }
   // A search task whose records are attached but not yet released: the Release dialog's state.
   const task = fixtures['panel:task']?.['panel.load'];
@@ -93,9 +117,12 @@ function derived(fixtures) {
     }));
     out['panel:task-open'] = { 'panel.load': { ...task, waiting, previews, releasedAll: false, page: null } };
   }
+  for (const [name, from, fn] of [['panel:tour', 'panel:PRR-163', 'panel.load'], ['today:tour', 'today:live', 'today.load'], ['settings:tour', 'settings:prr', 'settings.load']]) {
+    if (fixtures[from]) out[name] = { ...fixtures[from], [fn]: { ...fixtures[from][fn], tour: true }, 'tour.seen': { ok: true } };
+  }
   out['panel:preparing'] = { 'panel.load': { prepared: false, preparing: true, issueKey: 'PRR-99' } };
   out['panel:off'] = { 'panel.load': { kind: 'off' } };
-  out['panel:error'] = { 'panel.load': { error: 'Something went wrong (500). Try again, or check the app logs.' } };
+  out['panel:error'] = { 'panel.load': { error: 'That didn’t work (500). Try again.' } };
   return out;
 }
 
@@ -113,7 +140,7 @@ function bundle(screen) {
   const outfile = path.join(OUT, `${screen}.cjs`);
   const src = path.join(OUT, 'src');
   fs.mkdirSync(src, { recursive: true });
-  fs.copyFileSync(path.join(APP, `src/frontend/${screen}.jsx`), path.join(src, `${screen}.jsx`));
+  fs.cpSync(path.join(APP, 'src/frontend'), src, { recursive: true });
   const modules = path.join(OUT, 'node_modules');
   if (!fs.existsSync(modules)) fs.symlinkSync(path.join(APP, 'node_modules'), modules, 'dir');
   const [cmd, ...pre] = esbuild();
@@ -149,7 +176,7 @@ function findAll(node, pred, acc = []) {
 }
 const textOf = (n) => findAll(n, (x) => x.type === 'String').map((x) => x.props.text).join('');
 const settle = async () => { for (let i = 0; i < 40; i += 1) await new Promise((r) => setTimeout(r, 10)); };
-const CLICKABLE = new Set(['Button', 'LoadingButton', 'Pressable', 'Link']);
+const CLICKABLE = new Set(['Button', 'LoadingButton', 'Pressable', 'Link', 'Tab']);
 
 async function render(screen, caseName, fixture, clicks = []) {
   const docs = [];
@@ -205,8 +232,11 @@ async function render(screen, caseName, fixture, clicks = []) {
 const cmd = process.argv[2];
 if (cmd === 'capture') {
   await capture();
+} else if (cmd === 'capture-live') {
+  await captureProduction(process.argv[3]);
 } else {
-  const captured = JSON.parse(fs.readFileSync(path.join(OUT, 'fixtures.json'), 'utf8'));
+  const live = path.join(OUT, 'fixtures-live.json');
+  const captured = JSON.parse(fs.readFileSync(fs.existsSync(live) ? live : path.join(OUT, 'fixtures.json'), 'utf8'));
   const fixtures = { ...captured, ...derived(captured) };
   const clicks = process.argv.flatMap((a, i) => (process.argv[i - 1] === '--click' ? [a] : []));
   const wanted = process.argv.slice(2).filter((a, i, all) => !a.startsWith('--') && all[i - 1] !== '--click');

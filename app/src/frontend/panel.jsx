@@ -1,18 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ForgeReconciler, {
-  Box, Stack, Inline, Text, Heading, Lozenge, Button, Link, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle,
-  ModalTransition, SectionMessage, Spinner, TextArea, Textfield, Select, DatePicker, Label, Checkbox, Pressable, List,
-  ListItem, xcss,
+  Box, Stack, Inline, Text, Heading, Icon, Lozenge, Button, Link, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle,
+  ModalTransition, Popup, ProgressTracker, SectionMessage, Spinner, TextArea, Textfield, Select, DatePicker, Label,
+  Checkbox, Pressable, List, ListItem, xcss,
 } from '@forge/react';
-import { invoke, view, showFlag } from '@forge/bridge';
+import { invoke, view } from '@forge/bridge';
+import { ClockStrip, MixBar, OUTCOME, Tour, flag, useTour } from './kit.jsx';
 
 // Pressable is filled grey by default in Jira; a list row is clear until hovered.
 const rowStyle = xcss({
+  width: '100%',
   padding: 'space.100',
-  borderRadius: 'border.radius',
+  borderRadius: 'radius.medium',
   backgroundColor: 'color.background.neutral.subtle',
   ':hover': { backgroundColor: 'color.background.neutral.subtle.hovered' },
 });
+const linkStyle = xcss({ padding: 'space.0', backgroundColor: 'color.background.neutral.subtle' });
+const menuStyle = xcss({ padding: 'space.075', width: '200px' });
+const menuRow = xcss({ width: '100%', paddingBlock: 'space.100', paddingInline: 'space.150', borderRadius: 'radius.small', textAlign: 'left', backgroundColor: 'color.background.neutral.subtle', ':hover': { backgroundColor: 'color.background.neutral.subtle.hovered' } });
 const quoteStyle = xcss({
   paddingInlineStart: 'space.150',
   borderInlineStartWidth: 'border.width.outline',
@@ -21,12 +26,12 @@ const quoteStyle = xcss({
 });
 const cardStyle = xcss({
   padding: 'space.150',
-  borderRadius: 'border.radius.200',
-  backgroundColor: 'color.background.neutral.subtle',
+  borderRadius: 'radius.large',
   borderWidth: 'border.width',
   borderStyle: 'solid',
   borderColor: 'color.border',
 });
+const actionStyle = xcss({ padding: 'space.150', borderRadius: 'radius.large', backgroundColor: 'elevation.surface.sunken' });
 
 const OUTCOME_OPTIONS = [
   { label: 'Published: answer with a link', value: 'published' },
@@ -36,14 +41,7 @@ const OUTCOME_OPTIONS = [
   { label: 'Done: already answered', value: 'done' },
 ];
 
-function flag(title, type = 'success', description) {
-  try {
-    showFlag({ id: `rd-${Date.now()}`, title, description, type, isAutoDismiss: true });
-  } catch (e) {
-    // flags are optional
-  }
-}
-
+const toneOf = (item) => (OUTCOME[item.partlyPublished ? 'partly' : item.outcome] || OUTCOME.done).tone;
 const issueLink = (key) => <Link href={`/browse/${key}`}>{key}</Link>;
 
 function ago(iso) {
@@ -71,10 +69,9 @@ function SourceBlock({ label, source }) {
   if (!source) return null;
   return (
     <Stack space="space.050">
-      <Text size="small" weight="semibold">{label}</Text>
+      <Inline space="space.075" alignBlock="center"><Text size="small" weight="semibold">{label}</Text>{source.checked ? <Lozenge>AI-checked</Lozenge> : null}</Inline>
       {source.url ? <Link href={source.url} openNewTab>{source.title}</Link> : <Text>{source.title}</Text>}
       <Reasons reasons={source.reasons} />
-      {source.checked ? <Text size="small" color="color.text.subtlest">Checked against its description and fields by the Forge LLM</Text> : null}
     </Stack>
   );
 }
@@ -86,23 +83,57 @@ function ItemModal({ item, busy, onClose, onSave, onCreateTask }) {
   const changed = outcome !== item.outcome || text.trim() !== item.text || (outcome === 'clarify' && question.trim() !== (item.question || ''));
   return (
     <Modal onClose={onClose} width="large">
-      <ModalHeader><ModalTitle>{`Item ${item.n}`}</ModalTitle></ModalHeader>
+      <ModalHeader>
+        <Inline space="space.100" alignBlock="center"><ModalTitle>{`${item.n}. ${item.title}`}</ModalTitle><Lozenge appearance={toneOf(item)}>{item.outcomeLabel}</Lozenge></Inline>
+      </ModalHeader>
       <ModalBody>
         <Stack space="space.200">
           <Stack space="space.050">
             <Text size="small" weight="semibold">In the requester's words</Text>
             <Box xcss={quoteStyle}><Text color="color.text.subtle">{item.quote}</Text></Box>
           </Stack>
+          {item.source || item.partial || item.helpful || item.shared || item.sharedBy?.length || item.related?.length ? (
+            <Box xcss={cardStyle}>
+              <Stack space="space.200">
+                <SourceBlock label="Published" source={item.source} />
+                <SourceBlock label="Partly published" source={item.partial} />
+                <SourceBlock label="Related published records" source={item.helpful} />
+                {item.shared ? (
+                  <Stack space="space.050">
+                    <Text size="small" weight="semibold">Same records as</Text>
+                    <Inline space="space.050">{issueLink(item.shared.issueKey)}<Text>{`item ${item.shared.n}`}</Text></Inline>
+                    <Reasons reasons={item.shared.reasons} />
+                  </Stack>
+                ) : null}
+                {item.sharedBy?.length ? (
+                  <Stack space="space.050">
+                    <Text size="small" weight="semibold">Also asked in</Text>
+                    <Inline space="space.100" shouldWrap>{item.sharedBy.map((s) => <Inline key={s.issueKey} space="space.050">{issueLink(s.issueKey)}<Text>{`item ${s.n}`}</Text></Inline>)}</Inline>
+                  </Stack>
+                ) : null}
+                {item.related?.length ? (
+                  <Stack space="space.050">
+                    <Text size="small" weight="semibold">Related, not the same</Text>
+                    {item.related.map((r, i) => (
+                      <Stack key={i} space="space.025">
+                        {r.kind === 'request' ? <Inline space="space.050">{issueLink(r.issueKey)}<Text>{`item ${r.n}`}</Text></Inline> : (r.url ? <Link href={r.url} openNewTab>{r.title}</Link> : <Text>{r.title}</Text>)}
+                        <Reasons reasons={r.reasons} />
+                      </Stack>
+                    ))}
+                  </Stack>
+                ) : null}
+              </Stack>
+            </Box>
+          ) : null}
           <Stack space="space.050">
-            <Label labelFor="rd-text">What they are asking for</Label>
+            <Label labelFor="rd-text">Records asked for</Label>
             <TextArea id="rd-text" value={text} minimumRows={2} onChange={(e) => setText(e.target.value)} />
             {item.clarified ? <Text size="small" color="color.text.subtle">{`Updated from the requester's answer${item.clarified.label ? ` on ${item.clarified.label}` : ''}. Before: "${item.clarified.from}"`}</Text> : null}
-            <Text size="small" color="color.text.subtlest">Changing the wording checks it again against published records and open requests.</Text>
           </Stack>
           <Stack space="space.050">
             <Label labelFor="rd-outcome">Outcome</Label>
             <Select inputId="rd-outcome" options={OUTCOME_OPTIONS} value={OUTCOME_OPTIONS.find((o) => o.value === outcome)} onChange={(o) => setOutcome(o.value)} />
-            <Text size="small" color="color.text.subtle">{item.edited ? 'Set by a clerk.' : item.why}</Text>
+            <Text size="small" color="color.text.subtle">{item.edited ? 'Set by a person.' : item.why}</Text>
           </Stack>
           {outcome === 'clarify' ? (
             <Stack space="space.050">
@@ -110,40 +141,13 @@ function ItemModal({ item, busy, onClose, onSave, onCreateTask }) {
               <TextArea id="rd-question" value={question} minimumRows={2} onChange={(e) => setQuestion(e.target.value)} />
             </Stack>
           ) : null}
-          <SourceBlock label="Published" source={item.source} />
-          <SourceBlock label="Partly published" source={item.partial} />
-          <SourceBlock label="Related published records" source={item.helpful} />
-          {item.shared ? (
-            <Stack space="space.050">
-              <Text size="small" weight="semibold">Same records as</Text>
-              <Inline space="space.050">{issueLink(item.shared.issueKey)}<Text>{`item ${item.shared.n}`}</Text></Inline>
-              <Reasons reasons={item.shared.reasons} />
-            </Stack>
-          ) : null}
-          {item.sharedBy?.length ? (
-            <Stack space="space.050">
-              <Text size="small" weight="semibold">Also asked in</Text>
-              <Inline space="space.100" shouldWrap>{item.sharedBy.map((s) => <Inline key={s.issueKey} space="space.050">{issueLink(s.issueKey)}<Text>{`item ${s.n}`}</Text></Inline>)}</Inline>
-            </Stack>
-          ) : null}
-          {item.related?.length ? (
-            <Stack space="space.050">
-              <Text size="small" weight="semibold">Related, not the same</Text>
-              {item.related.map((r, i) => (
-                <Stack key={i} space="space.025">
-                  {r.kind === 'request' ? <Inline space="space.050">{issueLink(r.issueKey)}<Text>{`item ${r.n}`}</Text></Inline> : (r.url ? <Link href={r.url} openNewTab>{r.title}</Link> : <Text>{r.title}</Text>)}
-                  <Reasons reasons={r.reasons} />
-                </Stack>
-              ))}
-            </Stack>
-          ) : null}
           {(item.outcome === 'search' || item.outcome === 'shared') ? (
             <Stack space="space.050">
               <Text size="small" weight="semibold">Search task</Text>
               {item.searchTask ? <Inline space="space.050">{issueLink(item.searchTask)}<Text size="small" color="color.text.subtle">gathers these records for every request that needs them.</Text></Inline> : (
                 <Inline space="space.100" alignBlock="center">
-                  <Button onClick={onCreateTask} isDisabled={busy}>Create search task</Button>
-                  <Text size="small" color="color.text.subtle">One task for every open request that needs these records.</Text>
+                  <Button iconBefore="search" onClick={onCreateTask} isDisabled={busy}>Create search task</Button>
+                  <Text size="small" color="color.text.subtle">Shared by every open request for these records.</Text>
                 </Inline>
               )}
             </Stack>
@@ -166,10 +170,10 @@ function ReplyModal({ data, busy, onClose, onSend, onSave }) {
   const effect = data.law.clarification;
   return (
     <Modal onClose={onClose} width="x-large">
-      <ModalHeader><ModalTitle>Review and send reply</ModalTitle></ModalHeader>
+      <ModalHeader><ModalTitle>Review reply</ModalTitle></ModalHeader>
       <ModalBody>
         <Stack space="space.200">
-          <Text color="color.text.subtle">This is posted as a public reply on the request, in your name. The requester gets it by email and in the portal.</Text>
+          <Text color="color.text.subtle">Sent as a public reply in your name, by email and in the portal.</Text>
           <TextArea value={text} minimumRows={16} onChange={(e) => setText(e.target.value)} />
           <Stack space="space.050">
             {clar ? (
@@ -202,24 +206,25 @@ function DeadlineModal({ data, busy, onClose, onReceived, onTrack }) {
   const trackOptions = [{ label: 'Standard request', value: '' }, ...data.law.tracks.map((t) => ({ label: t.label, value: t.id }))];
   return (
     <Modal onClose={onClose} width="medium">
-      <ModalHeader><ModalTitle>How the due date was calculated</ModalTitle></ModalHeader>
+      <ModalHeader>
+        <Inline space="space.100" alignBlock="center"><ModalTitle>{data.due.label}</ModalTitle>{data.due.note ? <Lozenge appearance={data.due.tone}>{data.due.note}</Lozenge> : null}</Inline>
+      </ModalHeader>
       <ModalBody>
-        <Stack space="space.200">
-          <Stack space="space.075">
+        <Stack space="space.300">
+          <ClockStrip clock={data.clock} tone={data.due.tone} />
+          <Stack space="space.150">
             {data.steps.map((s, i) => (
-              <Stack key={i} space="space.0">
-                <Text>{s.text}</Text>
-                {s.citation ? <Text size="small" color="color.text.subtlest">{s.citation}</Text> : null}
-              </Stack>
+              <Inline key={i} space="space.150" alignBlock="start">
+                <Icon glyph={i === 0 ? 'email' : i === data.steps.length - 1 ? 'flag' : 'calendar'} label="" color="color.icon.subtle" />
+                <Stack space="space.0">
+                  <Text>{s.text}</Text>
+                  {s.citation ? <Text size="small" color="color.text.subtlest">{s.citation}</Text> : null}
+                </Stack>
+              </Inline>
             ))}
           </Stack>
           {data.due.acknowledgment ? <Text size="small">{data.due.acknowledgment}</Text> : null}
           {data.due.closeBy ? <Text size="small">{data.due.closeBy}</Text> : null}
-          {data.law.verify ? (
-            <SectionMessage appearance="information" title="Check this rule applies to your office">
-              <Text>{data.law.verifyNote || 'Records Desk applies the rule as configured. It does not give legal advice.'}</Text>
-            </SectionMessage>
-          ) : null}
           {changing ? (
             <Stack space="space.050">
               <Label labelFor="rd-received">Received</Label>
@@ -228,14 +233,11 @@ function DeadlineModal({ data, busy, onClose, onReceived, onTrack }) {
                 <Button appearance="primary" isDisabled={busy || !date || date === data.received.date} onClick={async () => { if (await onReceived(date)) setChanging(false); }}>Use this date</Button>
                 <Button appearance="subtle" onClick={() => { setDate(data.received.date); setChanging(false); }}>Cancel</Button>
               </Inline>
-              <Text size="small" color="color.text.subtlest">The due date is worked out again from the new date.</Text>
             </Stack>
           ) : (
             <Inline space="space.100" alignBlock="center" shouldWrap>
-              <Text size="small" color="color.text.subtlest">
-                {data.received.source === 'created' ? 'The received date is when the request was created in Jira. Change it for letters that arrived earlier by post or email.' : data.received.source === 'sample' ? 'The received date was set by the sample loader.' : 'The received date was set by a clerk.'}
-              </Text>
-              <Button appearance="subtle" spacing="compact" onClick={() => setChanging(true)}>Change received date</Button>
+              <Text>{`Received ${data.received.label}`}</Text>
+              <Button spacing="compact" onClick={() => setChanging(true)}>Change received date</Button>
             </Inline>
           )}
           {data.law.tracks.length ? (
@@ -244,7 +246,10 @@ function DeadlineModal({ data, busy, onClose, onReceived, onTrack }) {
               <Select inputId="rd-track" options={trackOptions} value={trackOptions.find((o) => o.value === (data.law.track || ''))} onChange={(o) => onTrack(o.value)} isDisabled={busy} />
             </Stack>
           ) : null}
-          {data.law.sourceUrl ? <Link href={data.law.sourceUrl} openNewTab>{`Read ${data.law.name}`}</Link> : null}
+          <Stack space="space.050">
+            {data.law.sourceUrl ? <Link href={data.law.sourceUrl} openNewTab>{`Read ${data.law.name}`}</Link> : null}
+            <Text size="small" color="color.text.subtlest">{data.law.verify ? `${data.law.verifyNote || 'Confirm this rule applies to your office.'} Not legal advice.` : 'Not legal advice.'}</Text>
+          </Stack>
         </Stack>
       </ModalBody>
       <ModalFooter><Button appearance="primary" onClick={onClose}>Done</Button></ModalFooter>
@@ -351,8 +356,8 @@ function ReleaseModal({ data, onClose, onDone }) {
       <ModalHeader><ModalTitle>{`Release to ${data.previews.length} request${data.previews.length === 1 ? '' : 's'}`}</ModalTitle></ModalHeader>
       <ModalBody>
         <Stack space="space.200">
-          <Text color="color.text.subtle">Each requester gets their own reply with the attached files. Nothing else in their request changes.</Text>
-          {data.files.length === 0 ? <SectionMessage appearance="warning"><Text>No files are attached to this task. Attach the records first, or release a reply without files.</Text></SectionMessage> : null}
+          <Text color="color.text.subtle">Each requester gets their own reply with the attached files.</Text>
+          {data.files.length === 0 ? <SectionMessage appearance="warning"><Text>No files are attached to this task. Attach the records first, or send the reply without files.</Text></SectionMessage> : null}
           {data.previews.map((p) => (
             <Stack key={p.issueKey} space="space.050">
               <Inline space="space.100">{issueLink(p.issueKey)}</Inline>
@@ -361,7 +366,7 @@ function ReleaseModal({ data, onClose, onDone }) {
           ))}
           {data.readingRoom ? (
             <Stack space="space.100">
-              <Checkbox isChecked={publish} label="Also publish in the reading room, so the next person finds these records without asking" onChange={(e) => setPublish(e.target.checked)} />
+              <Checkbox isChecked={publish} label="Publish in the reading room" onChange={(e) => setPublish(e.target.checked)} />
               {publish ? (
                 <Stack space="space.050">
                   <Label labelFor="rd-title">Page title</Label>
@@ -369,7 +374,7 @@ function ReleaseModal({ data, onClose, onDone }) {
                 </Stack>
               ) : null}
             </Stack>
-          ) : <Text size="small" color="color.text.subtle">Set up a reading room in Space settings → Records Desk to publish released records.</Text>}
+          ) : <Text size="small" color="color.text.subtle">To publish released records, add a reading room in Space settings → One Search.</Text>}
           {error ? <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage> : null}
         </Stack>
       </ModalBody>
@@ -384,15 +389,34 @@ function ReleaseModal({ data, onClose, onDone }) {
 function SearchTask({ data, reload }) {
   const [open, setOpen] = useState(false);
   const pending = data.waiting.filter((w) => !w.released && !w.closed && w.exists);
+  const attached = data.files.length > 0;
+  const step = (id, label, status) => ({ id, label, percentageComplete: status === 'visited' ? 100 : 0, status });
   return (
     <Stack space="space.200">
       <Stack space="space.050">
-        <Text size="small" color="color.text.subtle">Shared search</Text>
         <Heading size="small">{data.label}</Heading>
-        {data.dueLabel ? <Text>{`Due ${data.dueLabel}: the earliest date among the requests waiting on it.`}</Text> : null}
+        {data.dueLabel ? <Text color="color.text.subtle">{`Due ${data.dueLabel}, the earliest of its requests`}</Text> : null}
       </Stack>
+      <ProgressTracker
+        label="Search progress"
+        spacing="compact"
+        items={[
+          step('attach', 'Attach files', attached || !pending.length ? 'visited' : 'current'),
+          step('release', 'Release', !pending.length ? 'visited' : attached ? 'current' : 'unvisited'),
+          step('done', 'Done', pending.length ? 'unvisited' : 'visited'),
+        ]}
+      />
+      <Box xcss={actionStyle}>
+        <Stack space="space.100">
+          {attached ? data.files.map((f) => <Inline key={f.id} space="space.075" alignBlock="center"><Icon glyph="attachment" label="" size="small" /><Text>{f.filename}</Text></Inline>) : <Text color="color.text.subtle">Attach the records to this task.</Text>}
+          {pending.length
+            ? <Button appearance="primary" shouldFitContainer onClick={() => setOpen(true)}>{`Release to ${pending.length} request${pending.length === 1 ? '' : 's'}`}</Button>
+            : <Text color="color.text.success">Every request has these records.</Text>}
+          {data.page ? <Inline space="space.050"><Text size="small">Published:</Text><Link href={data.page.url} openNewTab>{data.page.title}</Link></Inline> : null}
+        </Stack>
+      </Box>
       <Stack space="space.100">
-        <Text weight="semibold">{`${data.waiting.length} request${data.waiting.length === 1 ? '' : 's'} need these records`}</Text>
+        <Heading size="xsmall">{`${data.waiting.length} request${data.waiting.length === 1 ? '' : 's'}, one search`}</Heading>
         {data.waiting.map((w) => (
           <Inline key={w.issueKey} spread="space-between" alignBlock="center">
             <Stack space="space.0">
@@ -403,12 +427,6 @@ function SearchTask({ data, reload }) {
           </Inline>
         ))}
       </Stack>
-      <Stack space="space.050">
-        <Text weight="semibold">Files</Text>
-        {data.files.length ? data.files.map((f) => <Text key={f.id} size="small">{f.filename}</Text>) : <Text size="small" color="color.text.subtle">Attach the records to this task.</Text>}
-      </Stack>
-      {data.page ? <Inline space="space.050"><Text size="small">Published:</Text><Link href={data.page.url} openNewTab>{data.page.title}</Link></Inline> : null}
-      {pending.length ? <Button appearance="primary" onClick={() => setOpen(true)}>{`Release to ${pending.length} request${pending.length === 1 ? '' : 's'}`}</Button> : <Text color="color.text.success">Every waiting request has these records.</Text>}
       <ModalTransition>
         {open ? <ReleaseModal data={data} onClose={() => setOpen(false)} onDone={(r) => { setOpen(false); flag(r.message || 'Released'); reload(r); }} /> : null}
       </ModalTransition>
@@ -427,7 +445,7 @@ function ItemRow({ item, onOpen }) {
       <Stack space="space.050">
         <Inline spread="space-between" alignBlock="start" space="space.100">
           <Text as="span" weight="medium" maxLines={2} align="start">{`${item.n}. ${item.title}`}</Text>
-          <Box><Lozenge appearance={item.tone}>{item.outcomeLabel}</Lozenge></Box>
+          <Box><Lozenge appearance={toneOf(item)}>{item.outcomeLabel}</Lozenge></Box>
         </Inline>
         {item.outcome === 'published' && ref ? <Text as="span" size="small" color="color.text.subtle" align="start" maxLines={1}>{ref.title}</Text> : null}
         {(item.outcome === 'search' || item.outcome === 'shared') && item.partial ? <Text as="span" size="small" color="color.text.subtle" align="start" maxLines={2}>{item.partlyPublished ? `${item.partial.title} · the rest needs a search` : `Part published: ${item.partial.title}`}</Text> : null}
@@ -441,7 +459,26 @@ function ItemRow({ item, onOpen }) {
   );
 }
 
-function Request({ data, setData, reload }) {
+function MoreMenu({ actions }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popup
+      isOpen={open}
+      onClose={() => setOpen(false)}
+      placement="bottom-end"
+      content={() => (
+        <Box xcss={menuStyle}>
+          <Stack>
+            {actions.map((a) => <Pressable key={a.label} xcss={menuRow} onClick={() => { setOpen(false); a.run(); }}><Text as="span" align="start">{a.label}</Text></Pressable>)}
+          </Stack>
+        </Box>
+      )}
+      trigger={() => <Button appearance="subtle" iconAfter="chevron-down" isSelected={open} onClick={() => setOpen(!open)}>More</Button>}
+    />
+  );
+}
+
+function Request({ data, setData, reload, startTour }) {
   const [modal, setModal] = useState(null);
   const [busy, setBusy] = useState(false);
   const run = async (fn, payload, success) => {
@@ -457,75 +494,87 @@ function Request({ data, setData, reload }) {
   if (data.stopped) {
     return (
       <Stack space="space.150">
-        <Text color="color.text.subtle">Records Desk is not preparing this request.</Text>
-        <Button onClick={() => run('panel.resume', {}, 'Records Desk is preparing this request again.')} isDisabled={busy}>Turn on for this request</Button>
+        <Text color="color.text.subtle">One Search is off for this request.</Text>
+        <Button appearance="primary" onClick={() => run('panel.resume', {}, 'One Search is preparing this request again.')} isDisabled={busy}>Turn on for this request</Button>
       </Stack>
     );
   }
   const d = data.due;
   const item = modal?.type === 'item' ? data.items.find((i) => i.id === modal.id) : null;
   return (
-    <Stack space="space.200">
-      <Stack space="space.075">
+    <Stack space="space.250">
+      <Stack space="space.100">
         <Inline spread="space-between" alignBlock="center" space="space.100">
           <Heading size="small">{d.label}</Heading>
           {d.note ? <Box><Lozenge appearance={d.tone}>{d.note}</Lozenge></Box> : null}
         </Inline>
-        <Inline space="space.050" shouldWrap alignBlock="center">
+        <ClockStrip clock={data.clock} tone={d.tone} />
+        <Inline space="space.075" shouldWrap alignBlock="center">
           <Text size="small" color="color.text.subtle">{`${data.law.name} · ${data.law.citation}${data.law.trackLabel ? ` · ${data.law.trackLabel}` : ''}`}</Text>
-          <Button appearance="subtle-link" spacing="none" onClick={() => setModal({ type: 'deadline' })}>How?</Button>
+          <Pressable xcss={linkStyle} onClick={() => setModal({ type: 'deadline' })}><Text as="span" size="small" color="color.link">How it’s counted</Text></Pressable>
         </Inline>
-        {d.originalLabel ? <Text size="small" color="color.text.subtlest">{d.originalLabel}</Text> : null}
+        {d.originalLabel ? <Text size="small" color="color.text.subtlest">{`Extended · ${d.originalLabel.replace(/^O/, 'o')}`}</Text> : null}
         {d.fieldDiffers ? <Text size="small" color="color.text.warning">{`The Due date field says ${d.fieldValue}; the legal due date is ${d.date}.`}</Text> : null}
         {d.fieldError ? <Text size="small" color="color.text.warning">{d.fieldError}</Text> : null}
       </Stack>
 
-      <Box xcss={cardStyle}>
+      <ProgressTracker
+        label="Where this request is"
+        spacing="compact"
+        items={data.journey.map((x) => ({ id: x.id, label: x.label, status: x.status, percentageComplete: x.status === 'visited' ? 100 : 0 }))}
+      />
+
+      <Box xcss={actionStyle}>
         <Stack space="space.100">
-          <Inline spread="space-between" alignBlock="center">
-            <Text weight="semibold">{data.stageLabel}</Text>
-            {data.sent.length ? <Text size="small" color="color.text.subtlest">{`Last sent ${data.sent[data.sent.length - 1].label}`}</Text> : null}
-          </Inline>
-          <Text size="small" color="color.text.subtle">{data.nextStep}</Text>
+          <Heading size="xsmall">{data.stageLabel}</Heading>
+          <Text color="color.text.subtle">{data.nextStep}</Text>
           {data.lastReply ? (
             <Stack space="space.050">
               <Text size="small" weight="semibold">{`Requester replied ${data.lastReply.label}`}</Text>
               <Box xcss={quoteStyle}><Text size="small" maxLines={4}>{data.lastReply.text}</Text></Box>
-              <Text size="small" color="color.text.subtlest">{data.items.some((i) => i.clarified) ? 'Records Desk updated the items their answer clarifies. Check them before you reply.' : 'Open an item to update it with their answer.'}</Text>
             </Stack>
           ) : null}
-          {data.reply.sendable ? <Button appearance="primary" onClick={() => setModal({ type: 'reply' })} isDisabled={busy}>Review and send reply</Button> : null}
+          {data.reply.sendable ? <Button appearance={data.sent.length && data.stage === 'searching' ? 'default' : 'primary'} shouldFitContainer onClick={() => setModal({ type: 'reply' })} isDisabled={busy}>Review reply</Button> : null}
+          {data.sent.length ? <Text size="small" color="color.text.subtlest">{`Last sent ${data.sent[data.sent.length - 1].label}`}</Text> : null}
         </Stack>
       </Box>
 
-      <Stack space="space.050">
-        <Text size="small" color="color.text.subtle">{data.summaryLine}</Text>
+      <Stack space="space.100">
+        <Heading size="xsmall">{`${data.items.length} item${data.items.length === 1 ? '' : 's'}`}</Heading>
+        {data.items.length > 1 ? <MixBar mix={data.mix} /> : null}
         {data.truncated ? <SectionMessage appearance="warning"><Text>{data.truncated}</Text></SectionMessage> : null}
-        {data.items.map((it) => <ItemRow key={it.id} item={it} onOpen={() => setModal({ type: 'item', id: it.id })} />)}
+        <Stack space="space.0">
+          {data.items.map((it) => <ItemRow key={it.id} item={it} onOpen={() => setModal({ type: 'item', id: it.id })} />)}
+        </Stack>
       </Stack>
 
       {data.links.length ? (
         <Inline space="space.050" shouldWrap alignBlock="center">
-          <Text size="small" color="color.text.subtle">Linked:</Text>
+          <Text size="small" color="color.text.subtle">Shares records with</Text>
           {data.links.map((k) => <Box key={k}>{issueLink(k)}</Box>)}
         </Inline>
       ) : null}
 
       {data.instructions?.length ? (
         <Stack space="space.025">
-          <Text size="small" color="color.text.subtle">Requester's notes</Text>
+          <Text size="small" weight="semibold">Requester’s notes</Text>
           {data.instructions.map((t, i) => <Text key={i} size="small">{t}</Text>)}
         </Stack>
       ) : null}
 
-      <Inline space="space.100" shouldWrap>
-        {data.canExtend ? <Button appearance="subtle" onClick={() => setModal({ type: 'extend' })} isDisabled={busy}>Extend</Button> : null}
-        <Button appearance="subtle" onClick={() => run('panel.prepareAgain', {}, 'Preparing again…').then(() => reload())} isDisabled={busy}>Prepare again</Button>
-        <Button appearance="subtle" onClick={() => run('panel.stop', {}, 'Records Desk stopped for this request.')} isDisabled={busy}>Stop</Button>
+      <Inline spread="space-between" alignBlock="center">
+        <Text size="small" color="color.text.subtlest">{data.preparing ? 'Updating…' : `Prepared ${ago(data.preparedAt)}`}</Text>
+        <Inline space="space.050">
+          {data.canExtend ? <Button appearance="subtle" onClick={() => setModal({ type: 'extend' })} isDisabled={busy}>Extend</Button> : null}
+          <MoreMenu
+            actions={[
+              { label: 'Prepare again', run: () => run('panel.prepareAgain', {}, 'Preparing again…').then(() => reload()) },
+              { label: 'Stop for this request', run: () => run('panel.stop', {}, 'One Search stopped for this request.') },
+              { label: 'Take the tour', run: startTour },
+            ]}
+          />
+        </Inline>
       </Inline>
-      <Text size="small" color="color.text.subtlest">
-        {`Prepared ${ago(data.preparedAt)}${data.method === 'model' ? ' · items read with the Forge LLM, quotes checked' : data.method ? ' · items read by rules, not the Forge LLM' : ''}${data.preparing ? ' · updating…' : ''}`}
-      </Text>
 
       <ModalTransition>
         {modal?.type === 'reply' ? (
@@ -581,7 +630,31 @@ function Request({ data, setData, reload }) {
   );
 }
 
+const TOUR = [
+  {
+    title: 'The legal due date, counted for you',
+    text: 'Each box is a day that counts. Weekends and holidays are skipped, and How it’s counted shows the rule behind it.',
+    picture: <ClockStrip clock={{ skips: [], used: 1, total: 5, days: [['Mon', 'received'], ['Tue', 'past'], ['Wed', 'today'], ['Thu', 'left'], ['Fri', 'left'], ['Mon', 'left']].map(([dow, state], i) => ({ date: String(i), dow, num: [7, 8, 9, 10, 11, 14][i], state, due: i === 5, gap: i === 5 })) }} />,
+  },
+  {
+    title: 'Every item, already checked',
+    text: 'The letter is split into items. Each shows whether it is published, shared with another request, or needs a search. Select one to see why or change it.',
+    picture: (
+      <Stack space="space.100">
+        <MixBar mix={[{ key: 'published', n: 1 }, { key: 'shared', n: 1 }, { key: 'search', n: 1 }]} />
+        <Inline space="space.100" alignInline="center"><Lozenge appearance="success">Published</Lozenge><Lozenge appearance="new">Shared</Lozenge><Lozenge appearance="inprogress">Search</Lozenge></Inline>
+      </Stack>
+    ),
+  },
+  {
+    title: 'Review the reply, then send',
+    text: 'A reply is drafted from the items. Nothing goes to the requester until you send it.',
+    picture: <Button appearance="primary" shouldFitContainer>Review reply</Button>,
+  },
+];
+
 function App() {
+  const tour = useTour();
   const [data, setData] = useState(null);
   const timer = useRef(null);
   const load = async () => {
@@ -590,7 +663,7 @@ function App() {
     return r;
   };
   useEffect(() => {
-    load();
+    load().then((r) => tour.firstRun(r?.tour && r.kind === 'request' && !r.stopped));
     return () => clearTimeout(timer.current);
   }, []);
   useEffect(() => {
@@ -600,20 +673,25 @@ function App() {
     }
   }, [data]);
 
-  if (!data) return <Spinner label="Loading Records Desk" />;
+  if (!data) return <Spinner label="Loading One Search" />;
   if (data.error) return <SectionMessage appearance="error"><Text>{data.error}</Text></SectionMessage>;
-  if (data.kind === 'off') return <Text color="color.text.subtle">Records Desk is off here. An admin can turn it on in Space settings → Records Desk.</Text>;
-  if (data.kind === 'subtask') return <Text color="color.text.subtle">Sub-tasks are part of their request.</Text>;
+  if (data.kind === 'off') return <Text color="color.text.subtle">One Search is off in this project. An admin can turn it on in Space settings → One Search.</Text>;
+  if (data.kind === 'subtask') return <Text color="color.text.subtle">Open the parent request to use One Search.</Text>;
   if (data.kind === 'search') return <SearchTask data={data} reload={(r) => (r?.kind ? setData(r) : load())} />;
   if (!data.prepared) {
     return (
       <Inline space="space.100" alignBlock="center">
         <Spinner size="small" label="Preparing" />
-        <Text color="color.text.subtle">Preparing this request: due date, items and matches…</Text>
+        <Text color="color.text.subtle">Preparing this request…</Text>
       </Inline>
     );
   }
-  return <Request data={data} setData={setData} reload={load} />;
+  return (
+    <>
+      <Request data={data} setData={setData} reload={load} startTour={tour.start} />
+      <ModalTransition>{tour.open ? <Tour steps={TOUR} onClose={tour.close} /> : null}</ModalTransition>
+    </>
+  );
 }
 
 ForgeReconciler.render(

@@ -1,9 +1,10 @@
 // What the clerk sees: view models for the issue panel and the Today page, built from the stored state.
 // Pure, so the wording is tested and the UI stays thin.
 
-import { formatDate, daysLeft } from './deadlines.js';
+import { addDays, closureName, isWorkingDay, weekday } from './calendar.js';
+import { calendarFor, formatDate, daysLeft } from './deadlines.js';
 import { getJurisdiction, ruleFor } from './jurisdictions.js';
-import { outcomeLabelOf, isPartlyPublished, summaryLine } from './outcomes.js';
+import { outcomeLabelOf, isPartlyPublished, itemCounts, summaryLine } from './outcomes.js';
 import { replyFor } from './prepare.js';
 import { toText } from './letters.js';
 import { stageOf, awaitingClarification, replyKind } from './state.js';
@@ -63,8 +64,82 @@ export function extensionOpen(rule, deadline, left = null) {
   return true;
 }
 
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const STRIP_MAX = 12;
+
+/**
+ * The clock as a picture: the day the request arrived, then every day that counts up to the due date (and past it when
+ * late), so weekends and holidays are seen to be skipped. A long period (more than 12 counted days) is a bar instead.
+ * @returns {{ days: null|Array<{date,dow,num,state,due,extension,gap}>, used, total, skips: [{label,name}] }|null}
+ *   state: received | past | today | left | late      gap: days off lie between this day and the one before it
+ */
+export function clockStrip({ rule, deadline, received, today, closures = [] }) {
+  const due = deadline?.due;
+  if (!due || !received || due < received) return null;
+  const calendar = calendarFor(rule, closures);
+  const byCalendarDay = rule.deadline?.dayType === 'calendar';
+  const counts = (d) => byCalendarDay || isWorkingDay(calendar, d) || d === due;
+  const end = today > due ? today : due;
+  const original = deadline.originalDue || due;
+  const days = [];
+  const skips = [];
+  let gap = false;
+  let total = 0;
+  let used = 0;
+  const cell = (d, state) => ({ date: d, dow: DOW[weekday(d)], num: Number(d.slice(8)), state, due: d === due, extension: d > original && d <= due, gap });
+  days.push(cell(received, 'received'));
+  for (let d = addDays(received, 1); d <= end; d = addDays(d, 1)) {
+    if (!counts(d)) {
+      gap = true;
+      const name = d <= due ? closureName(calendar, d) : null;
+      if (name && weekday(d) !== 0 && weekday(d) !== 6) skips.push({ label: formatDate(d).replace(/ \d{4}$/, ''), name });
+      continue;
+    }
+    if (d <= due) {
+      total += 1;
+      if (d < today) used += 1;
+    }
+    days.push(cell(d, d > due ? 'late' : d < today ? 'past' : d === today ? 'today' : 'left'));
+    gap = false;
+    if (days.length > 400) break;
+  }
+  return { days: days.length <= STRIP_MAX ? days : null, used, total, skips };
+}
+
+/** Where the request is, as three or four steps for a progress tracker. */
+export function journeyOf(state, stage = stageOf(state)) {
+  const asks = state.asks || [];
+  const replied = (state.sent || []).some((x) => x.kind !== 'extension');
+  const asking = stage === 'waiting' || (stage === 'ready' && replyKind(state) === 'question');
+  const searches = asks.some((a) => a.outcome === 'search' || a.outcome === 'shared' || a.searchTask);
+  const steps = [
+    { id: 'prepared', label: 'Prepared' },
+    { id: 'reply', label: asking ? 'Question' : 'Reply' },
+    ...(searches ? [{ id: 'search', label: 'Search' }] : []),
+    { id: 'answered', label: 'Answered' },
+  ];
+  const at = { ready: 'reply', waiting: 'reply', searching: 'search', answered: 'answered' }[stage] || 'reply';
+  const i = steps.findIndex((x) => x.id === at);
+  return steps.map((x, n) => ({ ...x, status: n < i || stage === 'answered' ? 'visited' : n === i ? 'current' : 'unvisited', sent: x.id === 'reply' ? replied : undefined }));
+}
+
+const MIX = [
+  ['published', 'Published', 'published'],
+  ['partly', 'Partly published', 'partly published'],
+  ['shared', 'Shared search', 'shared'],
+  ['search', 'Search', 'to search'],
+  ['clarify', 'Ask requester', 'to clarify'],
+  ['done', 'Answered', 'answered'],
+];
+
+/** Items by where their answer comes from, in reading order: [{ key, label, short, n }]. */
+export function itemMix(asks = []) {
+  const counts = itemCounts(asks);
+  return MIX.filter(([k]) => counts[k]).map(([key, label, short]) => ({ key, label, short, n: counts[key] }));
+}
+
 function nextStep(stage, state, counts, left = null, rule = null) {
-  if (stage === 'stopped') return 'Records Desk is not preparing this request. Turn it back on to see the items and a draft reply.';
+  if (stage === 'stopped') return 'One Search is not preparing this request. Turn it back on to see the items and a draft reply.';
   if (stage === 'ready') {
     const ev = state.events || [];
     if (counts.clarify && ev[ev.length - 1]?.type === 'clarification_received') {
@@ -182,6 +257,9 @@ export function panelView({ issue, state, settings = {}, today, sharedBy = [] })
       fieldError: state.effects?.dueError || null,
     },
     steps: (d.steps || []).map((s) => ({ text: s.text, citation: s.citation || null })),
+    clock: stage === 'answered' ? null : clockStrip({ rule, deadline: d, received: state.received, today, closures: settings.closures || [] }),
+    journey: journeyOf(state, stage),
+    mix: itemMix(state.asks || []),
     law: {
       id: j.id,
       name: j.shortName,
@@ -200,7 +278,7 @@ export function panelView({ issue, state, settings = {}, today, sharedBy = [] })
     method: state.method,
     modelNote: state.modelNote || null,
     summaryLine: summaryLine(state.asks || []),
-    truncated: state.truncated && typeof state.truncated === 'object' ? `This letter has ${state.truncated.total} items; Records Desk tracks the first ${state.truncated.kept}. Handle the rest in Jira.` : null,
+    truncated: state.truncated && typeof state.truncated === 'object' ? `This letter has ${state.truncated.total} items; One Search tracks the first ${state.truncated.kept}. Handle the rest in Jira.` : null,
     items: (state.asks || []).map((a) => ({
       id: a.id,
       n: a.n,
@@ -321,8 +399,110 @@ export function todayRow({ issue, state, settings = {}, today }) {
     actToday,
     canExtend: actToday && extensionOpen(rule, state.deadline, left),
     items: summaryLine(state.asks || []),
+    mix: itemMix(state.asks || []),
     links: state.links || [],
     received: state.received,
+  };
+}
+
+export const WORK_LABEL = {
+  answer: 'Answer ready',
+  partial: 'Partial answer ready',
+  question: 'Question ready',
+  acknowledgement: 'Acknowledgement ready',
+  searching: 'Searching',
+  waiting: 'Waiting for requester',
+};
+const WORK_ORDER = Object.keys(WORK_LABEL);
+
+/**
+ * Open requests by due day and by what is ready, for the workload chart: overdue, then each of the next `days` working
+ * days (a day with nothing due is still a column), then later.
+ * @param rows  todayRow() rows that are not answered
+ * @returns {{ columns: [{label, n}], bars: [{ day, kind, n }], kinds: [label] }}
+ */
+export function workload(rows, { today, rule, closures = [], days = 6 }) {
+  const calendar = calendarFor(rule, closures);
+  const columns = [];
+  for (let d = today; columns.length < days; d = addDays(d, 1)) {
+    if (d === today || isWorkingDay(calendar, d)) columns.push({ date: d, label: d === today ? 'Today' : formatDate(d).replace(/ \w+ \d{4}$/, '') });
+  }
+  const last = columns[columns.length - 1].date;
+  const columnOf = (due) => {
+    if (due < today) return 'Overdue';
+    if (due > last) return 'Later';
+    return (columns.find((c) => c.date >= due) || {}).label;
+  };
+  const dated = rows.filter((r) => r.due);
+  const order = ['Overdue', ...columns.map((c) => c.label), 'Later'];
+  const kindOf = (r) => WORK_LABEL[r.stage === 'ready' ? r.replyKind : r.stage] || WORK_LABEL.searching;
+  const kinds = WORK_ORDER.map((k) => WORK_LABEL[k]).filter((k) => dated.some((r) => kindOf(r) === k));
+  const bars = [];
+  const shown = [];
+  for (const day of order) {
+    const here = dated.filter((r) => columnOf(r.due) === day);
+    if (!here.length && (day === 'Overdue' || day === 'Later')) continue;
+    shown.push({ label: day, n: here.length });
+    for (const kind of kinds) bars.push({ day, kind, n: here.filter((r) => kindOf(r) === kind).length });
+  }
+  return { columns: shown, bars, kinds };
+}
+
+/** Everything the Today page shows. `tasks`: open search tasks [{ key, summary, duedate, status, waiting, released }]. */
+export function todayView({ requests, tasks = [], settings, today, now = Date.now() }) {
+  const byDue = (a, b) => String(a.due || '9999').localeCompare(String(b.due || '9999'));
+  const rows = requests.filter((r) => r.state?.asks && !r.state.stopped)
+    .map((r) => ({ ...todayRow({ issue: { key: r.issueKey, summary: r.summary }, state: r.state, settings, today }), created: r.created }));
+  // Once every item has its answer the clock no longer matters: answered requests leave "Due soon" and "Overdue".
+  const live = rows.filter((r) => r.stage !== 'answered').sort(byDue);
+  const dueSoon = live.filter((r) => r.due && r.daysLeft !== null && r.daysLeft <= 5);
+  const answered = rows.filter((r) => r.stage === 'answered').sort(byDue);
+  const ready = rows.filter((r) => r.stage === 'ready').sort(byDue);
+  const waiting = rows.filter((r) => r.stage === 'waiting').sort(byDue);
+  const weekAgo = new Date(now - 7 * 86400000).toISOString();
+  const lookalikes = rows.filter((r) => r.links.length && String(r.created) >= weekAgo).sort(byDue);
+  const started = tasks.map((t) => ({
+    key: t.key, summary: t.summary, due: t.duedate, dueLabel: t.duedate ? formatDate(t.duedate) : '', waiting: (t.waiting || []).filter((w) => !t.released?.[w.issueKey]).map((w) => w.issueKey), status: t.status,
+  }));
+  // Requests that share an item before anyone has created its search task: the search is waiting to start.
+  const notStarted = sharedGroups(requests).filter((g) => !g.task).map((g) => ({ key: null, summary: g.label, due: g.due, dueLabel: g.dueLabel, waiting: g.waiting, items: g.items, status: null }));
+  const byKey = new Map(rows.map((r) => [r.key, r]));
+  const searches = [...started, ...notStarted].sort(byDue).map((g) => ({
+    ...g,
+    requests: g.waiting.map((key) => { const r = byKey.get(key); return { key, summary: r?.summary || '', dueLabel: r?.dueLabel || '', daysLabel: r?.daysLabel || '', tone: r?.tone || 'default' }; }),
+  }));
+  const mix = {};
+  for (const r of live) for (const m of r.mix) mix[m.key] = { ...m, n: (mix[m.key]?.n || 0) + m.n };
+  const rule = ruleFor(settings.jurisdiction, today, settings.track);
+  // What to open first: the earliest due request with something to send, else the earliest due one.
+  const next = live.find((r) => r.stage === 'ready' && r.due) || live.find((r) => r.due) || null;
+  return {
+    enabled: true,
+    today: formatDate(today),
+    office: settings.office,
+    law: getJurisdiction(settings.jurisdiction).shortName,
+    counts: {
+      open: rows.length,
+      dueSoon: dueSoon.length,
+      overdue: live.filter((r) => r.daysLeft !== null && r.daysLeft < 0).length,
+      // Only replies that answer every item; partial answers and acknowledgements are in "To send" but not counted here.
+      answers: ready.filter((r) => r.replyKind === 'answer').length,
+      actToday: live.filter((r) => r.actToday).length,
+      ready: ready.length,
+      waiting: waiting.length,
+      searches: searches.length,
+      answered: answered.length,
+    },
+    extendable: Boolean(getJurisdiction(settings.jurisdiction).extension),
+    next,
+    workload: workload(live, { today, rule, closures: settings.closures || [] }),
+    mix: MIX.map(([k]) => mix[k]).filter((m) => m && m.key !== 'done'),
+    dueSoon,
+    ready,
+    waiting,
+    searches,
+    lookalikes,
+    answered,
   };
 }
 

@@ -1,4 +1,4 @@
-# Devpost submission text: Records Desk
+# Devpost submission text: One Search
 
 Paste these fields into the Devpost form. The items marked *(human)* are filled in at submission time.
 
@@ -10,13 +10,13 @@ Devpost does not render Mermaid. Where a diagram appears below, insert the match
 image gallery as well, followed by the five screenshots in `submission/gallery/` (in order; captions in its
 README.md).
 
-- **Project name:** Records Desk
+- **Project name:** One Search
 - **Tagline:** Every public-records request prepared the moment it arrives, in the Jira Service Management you
   already run. You check it and send it.
 - **Category:** Apps for Business Teams (public-records offices of cities, counties and universities)
 - **Bonus prizes:** Best Agents; Best app with Atlassian MCP
 - **Video:** *(human: YouTube link)*
-- **Install link:** [Install Records Desk (production)](https://developer.atlassian.com/console/install/d6488451-8ff1-424f-8813-72b963453509?signature=AYABeAu%2BZRV9BBMeqLsNQjVi6KYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBnE6NFW3OKv%2FMjcMs9lP0EAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOCPavY1rxt3KqbShwIBEIA7YfOFpCfr3jC3AAWsk3vcGISRJppzjFqibp4IeMiS4nNa7YECYrzTCQSFK2P0RGC%2BtpdrewCCNOEeXM4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHLwl2ASsMgrSy%2FBGywKDxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMg25rwSUzSn34ZLHKAgEQgDtI%2BWdJDv5brei4ci8zApQ6ThRD0dMHsbvLsdAy1LAVjhDDCYpbWYDcVV9F5mRX5Zzhd2aLRPxTg9pRwQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAeEansp1eS%2F70EHTZyoCQjgAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy1ab07XG4lPLEg2zUCARCAOx7bE4wpEmdMbKxLEPnSPm4emhbCz9URHFcjYgemxVSiZNbVrug%2BxAD1mZ5sAdxLTFlB42DLyePqBKEwAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOACJNtR1X0uD5YkIWewpTX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIaOqDIfBcKgMj%2FEv7HER2POEYO7BHD9odEzdl6en2x9k%2B%2FclbUgvqtKkX7ltfHQ8UYVBOaPDblxDiHkR1PVIQIkC4%3D&product=jira&product=confluence)
+- **Install link:** [Install One Search (production)](https://developer.atlassian.com/console/install/d6488451-8ff1-424f-8813-72b963453509?signature=AYABeAu%2BZRV9BBMeqLsNQjVi6KYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBnE6NFW3OKv%2FMjcMs9lP0EAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOCPavY1rxt3KqbShwIBEIA7YfOFpCfr3jC3AAWsk3vcGISRJppzjFqibp4IeMiS4nNa7YECYrzTCQSFK2P0RGC%2BtpdrewCCNOEeXM4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHLwl2ASsMgrSy%2FBGywKDxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMg25rwSUzSn34ZLHKAgEQgDtI%2BWdJDv5brei4ci8zApQ6ThRD0dMHsbvLsdAy1LAVjhDDCYpbWYDcVV9F5mRX5Zzhd2aLRPxTg9pRwQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAeEansp1eS%2F70EHTZyoCQjgAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy1ab07XG4lPLEg2zUCARCAOx7bE4wpEmdMbKxLEPnSPm4emhbCz9URHFcjYgemxVSiZNbVrug%2BxAD1mZ5sAdxLTFlB42DLyePqBKEwAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOACJNtR1X0uD5YkIWewpTX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIaOqDIfBcKgMj%2FEv7HER2POEYO7BHD9odEzdl6en2x9k%2B%2FclbUgvqtKkX7ltfHQ8UYVBOaPDblxDiHkR1PVIQIkC4%3D&product=jira&product=confluence)
 - **Repository:** *(human: link, if published)*
 
 ---
@@ -43,7 +43,7 @@ half the time, and it would also break the law: every requester is owed their ow
 
 **The insight: the request isn't the unit of work. The ask is.**
 
-Records systems already flag duplicates and point to published records. Records Desk works at the level of each item
+Records systems already flag duplicates and point to published records. One Search works at the level of each item
 in a request: it pools the search across requesters while each keeps their own reply and legal clock, and it says
 which part of a published dataset does not cover the ask.
 
@@ -51,19 +51,19 @@ It is for offices whose IT already runs Jira Service Management, as some countie
 of 18 departments moved its service desk to JSM ([partner case study](https://buzzclan.com/atlassian/case-study/county-government-jira-service-management-migration/)),
 and Syracuse and Brown run their help portals on it ([Syracuse](https://support.atlassian.syr.edu/servicedesk/customer/portal/387),
 [Brown](https://www.help.brown.edu/servicedesk/customer/portal/322/article/4446781783)). Today that is IT support,
-not records work; Records Desk brings the records work into the JSM they already pay for.
+not records work; One Search brings the records work into the JSM they already pay for.
 
 ## What it does
 
 [insert user-flow.png]
 
-When a request arrives by email or the portal, Records Desk prepares it in seconds:
+When a request arrives by email or the portal, One Search prepares it in seconds:
 
 - **The legal due date** goes into Jira's Due date field, with each step and its citation: "5 business days after
   receipt → Tue 29 Dec 2026. Skips Fri 25 Dec 2026 (Christmas Day). (5 ILCS 140/3(d))". Ten jurisdictions are
   built in as data, including what a clarification does to the clock (nothing, pause or restart).
 - **The items.** A long letter is split into the items it asks for, each quoted from the letter.
-- **Already published?** Each item is checked against the office's reading room in Confluence. Records Desk says why
+- **Already published?** Each item is checked against the office's reading room in Confluence. One Search says why
   it matches, or what part is missing: "Part of this is already published: Red Light Camera Violations. It covers
   July 1, 2014 to the present, so earlier records are not in it."
 - **Asked before?** Items are matched with other requesters' open requests, with the reason: "Same intersection:
@@ -82,7 +82,7 @@ Then the work moves at the officer's pace:
   requests, and what was answered.
 - **Ask in Rovo:** "What's due this week, and what must go out today?"
 
-Nothing reaches a requester without a person's click. Records Desk gives no legal advice, never labels a request as
+Nothing reaches a requester without a person's click. One Search gives no legal advice, never labels a request as
 "AI-written", and never treats a look-alike request as a reason to refuse.
 
 [insert item-states.png]
@@ -105,7 +105,7 @@ site on 21 Dec 2026. Times, answers and `forge logs` lines are in the repository
 
 [insert architecture.png]
 
-Records Desk is one Forge app (Node.js 24 runtime) on Jira Service Management, Jira and Confluence, with Rovo.
+One Search is one Forge app (Node.js 24 runtime) on Jira Service Management, Jira and Confluence, with Rovo.
 It stores nothing outside Atlassian and makes no outside calls; the production version is eligible for Runs on
 Atlassian.
 
@@ -134,7 +134,7 @@ Atlassian.
 
 ## Bonus: Best Agents
 
-The **Records Desk** agent (`rovo:agent`) works for the records officer in Rovo chat, with a reusable skill
+The **One Search** agent (`rovo:agent`) works for the records officer in Rovo chat, with a reusable skill
 (`rovo:skill` records-triage, an open [SKILL.md](../app/skills/records-triage/SKILL.md)) and six actions that any
 Rovo agent can use:
 
@@ -147,7 +147,7 @@ Rovo agent can use:
 | Get request brief | One request's items, outcomes, linked requests and reply status |
 | Prepare request again | Recompute a request's due date, items and matches |
 
-The **Today** page has an **Ask Records Desk in Rovo** button that opens Rovo chat with the agent and asks "What's due
+The **Today** page has an **Ask Rovo** button that opens Rovo chat with the agent and asks "What's due
 this week, and what must go out today?". On production (21 Dec 2026, 12:21 UTC) the agent called **Get due work** and
 answered from the real requests: "There are 12 requests due within the next 5 business days. One request is currently
 overdue and must be addressed immediately", with that request first under "Must go out today". Asked "Is speed camera
@@ -179,9 +179,9 @@ OAuth) listed the five tools under their production names and called each one:
 The full answers and the matching `forge logs` lines are in `submission/proof/mcp-tools-production-2026-12-21.txt`.
 
 **Judges:** the MCP tools are off by default on each site. An admin enables them in admin.atlassian.com under
-Apps › Sites › your site › Connected apps › Records Desk › View app details › Expose tools to MCP-compatible apps ›
+Apps › Sites › your site › Connected apps › One Search › View app details › Expose tools to MCP-compatible apps ›
 Enable tools › Enable. The endpoint is `https://mcp.atlassian.com/forge/d6488451-8ff1-424f-8813-72b963453509`. A tool may
-answer "Records Desk cannot read Jira as you yet". If it does, ask the Records Desk agent one question in Rovo chat,
+answer "One Search cannot read Jira as you yet". If it does, ask the One Search agent one question in Rovo chat,
 then try again. This is a platform issue we hit too: tools that read Jira as the person fail over MCP until the app
 has been used once in Rovo chat.
 
@@ -229,20 +229,20 @@ Chicago Data Portal.
 
 1. Install with the link on a site that has Jira Service Management, Confluence and Rovo (a Forge demo site has Rovo:
    `forge site provision`).
-2. In a service project: Space settings → Records Desk → **Set up with sample data**, then **Send the six-item
-   letter now**.
-3. Open the new request and read the Records Desk panel; then Queues → Records Desk.
+2. In a service project: Space settings → One Search → **Set up with example data**, then **Send a
+   test request**.
+3. Open the new request and read the One Search panel; then Queues → One Search.
 
 Full steps, with what you should see at each one: `submission/JUDGE-INSTALL.md`.
 
 **Data:** request texts from the City of Chicago FOIA Request Logs and dataset descriptions from the Chicago Data
-Portal (data.cityofchicago.org), under the City's Data Portal Terms of Use; requester names removed. Records Desk is
+Portal (data.cityofchicago.org), under the City's Data Portal Terms of Use; requester names removed. One Search is
 not affiliated with or endorsed by the City of Chicago. Requester labels, summaries and received dates in the sample
 are ours. In the film, the last request is written for the demo and the released file is a stand-in.
 
 ## AI assistance
 
-We built Records Desk with an AI coding agent (Claude Code), directed and reviewed by the
+We built One Search with an AI coding agent (Claude Code), directed and reviewed by the
 entrant: research, code, tests, documents and diagrams. The app uses Forge LLM (Claude Haiku) at run time, as
 described above. Libraries: the Forge SDKs and React; diagrams are written in Mermaid and exported with mermaid-cli.
 No pre-existing project code was used. The commit history shows the build.

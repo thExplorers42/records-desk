@@ -1,5 +1,5 @@
 // Confluence: the reading room is a space. Each page describes one published record set: a dataset on the
-// office's open-data portal, or records released through Records Desk. JSM's knowledge base can use the same
+// office's open-data portal, or records released through One Search. JSM's knowledge base can use the same
 // space, so the portal suggests these pages before a requester files.
 
 import { route } from '@forge/api';
@@ -31,7 +31,7 @@ export async function createSpace(key, name, who = 'user') {
   try {
     await confluence(who, route`/wiki/rest/api/space`, {
       method: 'POST',
-      body: { key, name, description: { plain: { value: 'Records the office has published. Records Desk checks new requests against these pages.', representation: 'plain' } } },
+      body: { key, name, description: { plain: { value: 'Records the office has published. One Search checks new requests against these pages.', representation: 'plain' } } },
       what: 'Create reading-room space',
     });
   } catch (e) {
@@ -105,14 +105,14 @@ export function datasetPageBody(src) {
   if (src.url) parts.push(`<p><strong>Where:</strong> <a href="${esc(src.url)}">${esc(src.url)}</a></p>`);
   const pub = [src.publisher, src.licence ? `Licence: ${src.licence}` : null, src.rowsUpdatedAt ? `Last updated ${String(src.rowsUpdatedAt).slice(0, 10)}` : null].filter(Boolean).join('. ');
   if (pub) parts.push(`<p><strong>Published by:</strong> ${esc(pub)}</p>`);
-  parts.push('<p><strong>About this page:</strong> A dataset the publisher makes available on its open-data portal, listed here so requesters and Records Desk can find it. It is not a record released in response to a request.</p>');
+  parts.push('<p><strong>About this page:</strong> A dataset the publisher makes available on its open-data portal, listed here so requesters and One Search can find it. It is not a record released in response to a request.</p>');
   if (/chicago/i.test(src.publisher || '')) parts.push(`<p><strong>Disclaimer:</strong> ${esc(CHICAGO_DISCLAIMER)}</p>`);
   return parts.join('\n');
 }
 
 const CHICAGO_DISCLAIMER = "This site provides applications using data that has been modified for use from its original source, www.cityofchicago.org, the official website of the City of Chicago. The City of Chicago makes no claims as to the content, accuracy, timeliness, or completeness of any of the data provided at this site. The data provided at this site is subject to change at any time. It is understood that the data provided at this site is being used at one's own risk.";
 
-/** Storage-format body for records released through Records Desk. */
+/** Storage-format body for records released through One Search. */
 export function releasePageBody({ summary, text, requests = [], files = [], released, covers = null, linkFiles = true }) {
   const parts = [];
   parts.push(`<p>${esc(summary)}</p>`);

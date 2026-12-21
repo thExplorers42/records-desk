@@ -1,4 +1,4 @@
-// Per-project settings (Forge KVS). A project is "enabled" when Records Desk prepares its requests.
+// Per-project settings (Forge KVS). A project is "enabled" when One Search prepares its requests.
 
 import { kvs } from '@forge/kvs';
 import { getJurisdiction } from '../core/jurisdictions.js';

@@ -3,7 +3,7 @@
 // `verify: true` marks rules with points a human should confirm (shown in settings). Not legal advice.
 //
 // Where the law is unclear about weekends or holidays, the rule uses the EARLIER date (no roll-forward),
-// so Records Desk never tells a clerk they have more time than they might.
+// so One Search never tells a clerk they have more time than they might.
 //
 // Clarification effects:
 //   none              asking for clarification does not change the deadline

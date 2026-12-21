@@ -1,4 +1,4 @@
-// Jira platform calls used by Records Desk.
+// Jira platform calls used by One Search.
 
 import { route } from '@forge/api';
 import { kvs } from '@forge/kvs';

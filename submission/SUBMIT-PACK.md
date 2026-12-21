@@ -1,17 +1,17 @@
-# Records Desk: submission pack (Codegeist 2026)
+# One Search: submission pack (Codegeist 2026)
 
 Prepared 21 Dec 2026 for the Devpost form, the GitHub repo and the YouTube upload. Nothing here has been published.
 Everything below is ready to paste; items marked **HUMAN** need the user's accounts or decision.
 
 **Status at a glance:** pitch picked · category and bonuses chosen · story, images and diagrams ready ·
-**VIDEO: none yet** · judge install link: **DONE** ([Install Records Desk (production)](https://developer.atlassian.com/console/install/d6488451-8ff1-424f-8813-72b963453509?signature=AYABeAu%2BZRV9BBMeqLsNQjVi6KYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBnE6NFW3OKv%2FMjcMs9lP0EAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOCPavY1rxt3KqbShwIBEIA7YfOFpCfr3jC3AAWsk3vcGISRJppzjFqibp4IeMiS4nNa7YECYrzTCQSFK2P0RGC%2BtpdrewCCNOEeXM4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHLwl2ASsMgrSy%2FBGywKDxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMg25rwSUzSn34ZLHKAgEQgDtI%2BWdJDv5brei4ci8zApQ6ThRD0dMHsbvLsdAy1LAVjhDDCYpbWYDcVV9F5mRX5Zzhd2aLRPxTg9pRwQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAeEansp1eS%2F70EHTZyoCQjgAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy1ab07XG4lPLEg2zUCARCAOx7bE4wpEmdMbKxLEPnSPm4emhbCz9URHFcjYgemxVSiZNbVrug%2BxAD1mZ5sAdxLTFlB42DLyePqBKEwAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOACJNtR1X0uD5YkIWewpTX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIaOqDIfBcKgMj%2FEv7HER2POEYO7BHD9odEzdl6en2x9k%2B%2FclbUgvqtKkX7ltfHQ8UYVBOaPDblxDiHkR1PVIQIkC4%3D&product=jira&product=confluence)) ·
+**VIDEO: none yet** · judge install link: **DONE** ([Install One Search (production)](https://developer.atlassian.com/console/install/d6488451-8ff1-424f-8813-72b963453509?signature=AYABeAu%2BZRV9BBMeqLsNQjVi6KYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBnE6NFW3OKv%2FMjcMs9lP0EAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOCPavY1rxt3KqbShwIBEIA7YfOFpCfr3jC3AAWsk3vcGISRJppzjFqibp4IeMiS4nNa7YECYrzTCQSFK2P0RGC%2BtpdrewCCNOEeXM4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHLwl2ASsMgrSy%2FBGywKDxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMg25rwSUzSn34ZLHKAgEQgDtI%2BWdJDv5brei4ci8zApQ6ThRD0dMHsbvLsdAy1LAVjhDDCYpbWYDcVV9F5mRX5Zzhd2aLRPxTg9pRwQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAeEansp1eS%2F70EHTZyoCQjgAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy1ab07XG4lPLEg2zUCARCAOx7bE4wpEmdMbKxLEPnSPm4emhbCz9URHFcjYgemxVSiZNbVrug%2BxAD1mZ5sAdxLTFlB42DLyePqBKEwAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOACJNtR1X0uD5YkIWewpTX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIaOqDIfBcKgMj%2FEv7HER2POEYO7BHD9odEzdl6en2x9k%2B%2FclbUgvqtKkX7ltfHQ8UYVBOaPDblxDiHkR1PVIQIkC4%3D&product=jira&product=confluence)) ·
 repo `github.com/thexplorers42/records-desk`: **PUSH-READY: yes** (history cleaned, see section 7).
 
 ---
 
 ## 1. Name and elevator pitch
 
-**Name:** Records Desk
+**Name:** One Search
 
 | # | Elevator pitch | Words | Why it might work |
 |---|---|---|---|
@@ -30,7 +30,7 @@ Same footage." / "ONE SEARCH · TWO REPLIES") and gallery image 2. Runner-up if 
 
 ## 2. Category and bonus prizes
 
-**Category: Apps for Business Teams.** A public-records office is a back-office team, and Records Desk runs on the
+**Category: Apps for Business Teams.** A public-records office is a back-office team, and One Search runs on the
 Jira Service Management and Confluence an office already owns (category assigned in BRIEF.md and JUDGING-PLAN.md).
 
 **Bonus prizes to opt into** (an entry can win at most one; the lead goes first):
@@ -43,10 +43,10 @@ Not entered: **Teamwork Graph** (the app has no `graph:connector` and does not c
 
 ### Write-up: Best Agents (lead)
 
-> Records Desk ships a Rovo agent for the records officer (`rovo:agent` "Records Desk"), a reusable skill
+> One Search ships a Rovo agent for the records officer (`rovo:agent` "One Search"), a reusable skill
 > (`rovo:skill` records-triage, with an open SKILL.md in the repo) and six `action` modules that any Rovo agent can
 > call: Get due work, Find published records, Find similar requests, Explain deadline, Get request brief and Prepare
-> request again. The Today page has an **Ask Records Desk in Rovo** button that opens the agent with "What's due this
+> request again. The Today page has an **Ask Rovo** button that opens the agent with "What's due this
 > week, and what must go out today?".
 >
 > On the production install (21 Dec 2026) the agent answered three questions with three actions. Get due work:
@@ -73,9 +73,9 @@ Not entered: **Teamwork Graph** (the app has no `graph:connector` and does not c
 > submission/proof/mcp-tools-production-2026-12-21.txt.
 >
 > **Judges: switch on the MCP tools first.** admin.atlassian.com → Apps → Sites → your site → Connected apps →
-> Records Desk → View app details → "Expose tools to MCP-compatible apps" → Enable tools → Enable. Endpoint:
-> `https://mcp.atlassian.com/forge/d6488451-8ff1-424f-8813-72b963453509`. If a tool answers "Records Desk cannot read
-> Jira as you yet", ask the Records Desk agent one question in Rovo chat, then try again (a platform issue,
+> One Search → View app details → "Expose tools to MCP-compatible apps" → Enable tools → Enable. Endpoint:
+> `https://mcp.atlassian.com/forge/d6488451-8ff1-424f-8813-72b963453509`. If a tool answers "One Search cannot read
+> Jira as you yet", ask the One Search agent one question in Rovo chat, then try again (a platform issue,
 > Atlassian Community thread 104088).
 
 ---
@@ -94,9 +94,9 @@ Each one has a legal clock.
 
 ## What it does
 
-![User flow. A requester writes in by email or the portal. Records Desk sets the due date, splits the items, finds matches and drafts the reply. The records officer checks the items and sends the reply. Items already published go back to the requester as a link. Items that need a search become one search task for all the requests that want the same records; the officer releases the records, each requester gets their own reply, and Records Desk publishes them in the reading room, so the next request for them gets a link.](devpost/diagram-user-flow.png)
+![User flow. A requester writes in by email or the portal. One Search sets the due date, splits the items, finds matches and drafts the reply. The records officer checks the items and sends the reply. Items already published go back to the requester as a link. Items that need a search become one search task for all the requests that want the same records; the officer releases the records, each requester gets their own reply, and One Search publishes them in the reading room, so the next request for them gets a link.](devpost/diagram-user-flow.png)
 
-A public-records request arrives. Seconds later Records Desk has set the **legal due date**, every step cited;
+A public-records request arrives. Seconds later One Search has set the **legal due date**, every step cited;
 split the letter into the **items** it asks for, each quoted; checked each against the Confluence **reading room**,
 naming any gap; matched it to **other people's requests** with the reason ("Same intersection · Same date · Same
 time"; a different time window blocks it); and drafted the **reply**.
@@ -105,19 +105,19 @@ Items several people want become **one search task**; one release answers each r
 records, so the next request gets a link. A **Rovo agent** says what's due today. Nothing goes out until the records
 officer clicks.
 
-![One letter. Six asks. A legal clock. The Records Desk panel on the real six-item letter "Red light and speed camera data": Due Tue 29 Dec 2026, Illinois FOIA, 5 ILCS 140/3(d), 5 business days left, with a How? link. Partial answer ready. Six items quoted from the letter: 1. Red light camera locations, published; 2. Red light violations by camera, partly published; 3 to 6 need a search.](devpost/gallery-1-letter-prepared.png)
+![One letter. Six asks. A legal clock. The One Search panel on the real six-item letter "Red light and speed camera data": Due Tue 29 Dec 2026, Illinois FOIA, 5 ILCS 140/3(d), 5 business days left, with a How it’s counted link. Partial answer ready. Six items quoted from the letter: 1. Red light camera locations, published; 2. Red light violations by camera, partly published; 3 to 6 need a search.](devpost/gallery-1-letter-prepared.png)
 
 ![Two strangers. Same footage. One search. The item dialog for "RLC video footage: Narragansett & Fullerton on Sept 16, 2019 between 4 am - 4:30 am". Outcome: Shared, the same records as PRR-150 item 1, because of the same intersection (Fullerton & Narragansett), the same date (16 Sep 2019) and the same time (4:00–4:30 am). Each requester keeps their own reply and legal clock.](devpost/gallery-2-same-records.png)
 
-![Release once. Everyone gets their own reply. The Release to 2 requests dialog: a preview of each requester's own reply, PRR-147 and PRR-150, each naming its own item and attaching the same file, and the ticked option "Also publish in the reading room, so the next person finds these records without asking". Beside it, the Confluence reading-room page with the file: "Released: Mon 21 Dec 2026 in response to 2 requests." 9.4 s from the click.](devpost/gallery-3-release-to-each.png)
+![Release once. Everyone gets their own reply. The Release to 2 requests dialog: a preview of each requester's own reply, PRR-147 and PRR-150, each naming its own item and attaching the same file, and the ticked option "Publish in the reading room, so the next person finds these records without asking". Beside it, the Confluence reading-room page with the file: "Released: Mon 21 Dec 2026 in response to 2 requests." 9.4 s from the click.](devpost/gallery-3-release-to-each.png)
 
 ![The next request gets a link, not a wait. A new request, raised in the customer portal for the same footage, prepared 6.7 s after it arrived: Answer ready, 1 item already published, matched to the page that was just published. The officer still clicks Send.](devpost/gallery-4-next-request-answered.png)
 
-![What must go out today? Ask Rovo. The Today page under Queues: 12 due within 5 business days, 1 overdue, answers ready to send, shared searches, waiting for requesters. Beside it, the Records Desk agent in Rovo chat: "There are 12 requests due within the next 5 business days. One request is currently overdue and must be addressed immediately", with that request under "Must go out today".](devpost/gallery-5-today-and-rovo.png)
+![What must go out today? Ask Rovo. The Today page under Queues: 12 due within 5 business days, 1 overdue, answers ready to send, shared searches, waiting for requesters. Beside it, the One Search agent in Rovo chat: "There are 12 requests due within the next 5 business days. One request is currently overdue and must be addressed immediately", with that request under "Must go out today".](devpost/gallery-5-today-and-rovo.png)
 
 ## How we built it
 
-![Architecture. People: the requester, the records officer and an MCP client such as Claude. On the Atlassian site: Jira Service Management (requests by email or portal), the Records Desk screens (request panel, Today page, settings), the Confluence reading room, and Rovo (agent and MCP server). In the Forge app, which runs on Atlassian: prepare on arrival (trigger, queue, worker), read-only actions, Forge LLM (Claude Haiku) and Forge KVS. Send reply and Release and publish happen only when a person clicks.](devpost/diagram-architecture.png)
+![Architecture. People: the requester, the records officer and an MCP client such as Claude. On the Atlassian site: Jira Service Management (requests by email or portal), the One Search screens (request panel, Today page, settings), the Confluence reading room, and Rovo (agent and MCP server). In the Forge app, which runs on Atlassian: prepare on arrival (trigger, queue, worker), read-only actions, Forge LLM (Claude Haiku) and Forge KVS. Send reply and Release and publish happen only when a person clicks.](devpost/diagram-architecture.png)
 
 One Forge app (Node.js 24) on Jira Service Management, Jira and Confluence. A trigger and an async worker prepare
 each request. Forge LLM (Claude Haiku) splits letters; every item must quote the letter. Deadlines are cited data.
@@ -151,7 +151,7 @@ officers review every rule.
 
 ## Links
 
-- **Install for judges:** [Install Records Desk (production)](https://developer.atlassian.com/console/install/d6488451-8ff1-424f-8813-72b963453509?signature=AYABeAu%2BZRV9BBMeqLsNQjVi6KYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBnE6NFW3OKv%2FMjcMs9lP0EAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOCPavY1rxt3KqbShwIBEIA7YfOFpCfr3jC3AAWsk3vcGISRJppzjFqibp4IeMiS4nNa7YECYrzTCQSFK2P0RGC%2BtpdrewCCNOEeXM4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHLwl2ASsMgrSy%2FBGywKDxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMg25rwSUzSn34ZLHKAgEQgDtI%2BWdJDv5brei4ci8zApQ6ThRD0dMHsbvLsdAy1LAVjhDDCYpbWYDcVV9F5mRX5Zzhd2aLRPxTg9pRwQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAeEansp1eS%2F70EHTZyoCQjgAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy1ab07XG4lPLEg2zUCARCAOx7bE4wpEmdMbKxLEPnSPm4emhbCz9URHFcjYgemxVSiZNbVrug%2BxAD1mZ5sAdxLTFlB42DLyePqBKEwAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOACJNtR1X0uD5YkIWewpTX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIaOqDIfBcKgMj%2FEv7HER2POEYO7BHD9odEzdl6en2x9k%2B%2FclbUgvqtKkX7ltfHQ8UYVBOaPDblxDiHkR1PVIQIkC4%3D&product=jira&product=confluence)
+- **Install for judges:** [Install One Search (production)](https://developer.atlassian.com/console/install/d6488451-8ff1-424f-8813-72b963453509?signature=AYABeAu%2BZRV9BBMeqLsNQjVi6KYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBnE6NFW3OKv%2FMjcMs9lP0EAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOCPavY1rxt3KqbShwIBEIA7YfOFpCfr3jC3AAWsk3vcGISRJppzjFqibp4IeMiS4nNa7YECYrzTCQSFK2P0RGC%2BtpdrewCCNOEeXM4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHLwl2ASsMgrSy%2FBGywKDxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMg25rwSUzSn34ZLHKAgEQgDtI%2BWdJDv5brei4ci8zApQ6ThRD0dMHsbvLsdAy1LAVjhDDCYpbWYDcVV9F5mRX5Zzhd2aLRPxTg9pRwQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAeEansp1eS%2F70EHTZyoCQjgAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy1ab07XG4lPLEg2zUCARCAOx7bE4wpEmdMbKxLEPnSPm4emhbCz9URHFcjYgemxVSiZNbVrug%2BxAD1mZ5sAdxLTFlB42DLyePqBKEwAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOACJNtR1X0uD5YkIWewpTX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIaOqDIfBcKgMj%2FEv7HER2POEYO7BHD9odEzdl6en2x9k%2B%2FclbUgvqtKkX7ltfHQ8UYVBOaPDblxDiHkR1PVIQIkC4%3D&product=jira&product=confluence)
 - **Judge steps (about 10 minutes):** https://github.com/thexplorers42/records-desk/blob/main/submission/JUDGE-INSTALL.md
 - **Code (MIT):** https://github.com/thexplorers42/records-desk
 - **Proof from production (answers, timings, `forge logs`):** https://github.com/thexplorers42/records-desk/tree/main/submission/proof
@@ -159,7 +159,7 @@ officers review every rule.
 
 ## How it meets the Forge requirement
 
-Records Desk is a Forge app (`app/manifest.yml`, runtime `nodejs24.x`) on Jira Service Management, Jira, Confluence
+One Search is a Forge app (`app/manifest.yml`, runtime `nodejs24.x`) on Jira Service Management, Jira, Confluence
 and Rovo:
 
 - `trigger` (request created, updated, commented) and a `consumer` on a Forge events queue prepare each request on
@@ -179,21 +179,21 @@ Built during the submission period: the first commit is from 20 Dec 2026.
 ## Testing
 
 Testing needs a site with Rovo: Jira Service Management, Confluence and Rovo, as site admin. Cloud developer sites
-have no Rovo; a Forge demo site does (`forge site provision`). Install, then Space settings → Records Desk → **Set up
-with sample data** → **Send the six-item letter now**, and open the new request. The MCP tools stay off until a site
-admin switches them on (Connected apps → Records Desk → View app details → "Expose tools to MCP-compatible apps" →
+have no Rovo; a Forge demo site does (`forge site provision`). Install, then Space settings → One Search → **Set up
+with example data** → **Send a test request**, and open the new request. The MCP tools stay off until a site
+admin switches them on (Connected apps → One Search → View app details → "Expose tools to MCP-compatible apps" →
 Enable tools → Enable).
 
 ## Data
 
 Request texts from the City of Chicago FOIA Request Logs and dataset descriptions from the Chicago Data Portal
-(data.cityofchicago.org), under the City's Data Portal Terms of Use; requester names removed. Records Desk is not
+(data.cityofchicago.org), under the City's Data Portal Terms of Use; requester names removed. One Search is not
 affiliated with or endorsed by the City of Chicago. Requester labels, summaries and received dates in the sample
 are ours.
 
 ## AI assistance
 
-We built Records Desk with an AI coding agent (Claude Code), directed and reviewed by the entrant: research, code,
+We built One Search with an AI coding agent (Claude Code), directed and reviewed by the entrant: research, code,
 tests, documents and diagrams. At run time the app uses Forge LLM (Claude Haiku) to split letters into items, read
 published matches and read a requester's answer to a clarification question; with the model off, rules do the same
 jobs. Libraries: the Forge SDKs and React; diagrams in Mermaid. No pre-existing project code was used; the commit
@@ -204,10 +204,10 @@ history shows the build.
 
 > Needs an Atlassian Cloud site with Jira Service Management, Confluence and Rovo (a Forge demo site: `forge site
 > provision`; Cloud developer sites have no Rovo). 1) Install with the link. 2) In a service project: Space settings →
-> Records Desk → Set up with sample data (about a minute). 3) Send the six-item letter now, open the new request and
-> read the Records Desk panel. 4) Queues → Records Desk (Today). 5) Open the 4:00 am Fullerton & Narragansett footage
-> request → Create search task → attach any file → Release to 2 requests. 6) Rovo: Ask Records Desk in Rovo. MCP:
-> admin.atlassian.com → Apps → Sites → your site → Connected apps → Records Desk → View app details → "Expose tools to
+> One Search → Set up with example data (about a minute). 3) Send a test request, open the new request and
+> read the One Search panel. 4) Queues → One Search (Today). 5) Open the 4:00 am Fullerton & Narragansett footage
+> request → Create search task → attach any file → Release to 2 requests. 6) Rovo: Ask Rovo. MCP:
+> admin.atlassian.com → Apps → Sites → your site → Connected apps → One Search → View app details → "Expose tools to
 > MCP-compatible apps" → Enable tools → Enable. Full steps with what you should see:
 > https://github.com/thexplorers42/records-desk/blob/main/submission/JUDGE-INSTALL.md
 
@@ -227,12 +227,12 @@ UI Kit (`@forge/react`). Optional: `claude-code` (named in the AI disclosure).
 
 ## 5. Judge install
 
-**DONE:** the installation link is [Install Records Desk (production)](https://developer.atlassian.com/console/install/d6488451-8ff1-424f-8813-72b963453509?signature=AYABeAu%2BZRV9BBMeqLsNQjVi6KYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBnE6NFW3OKv%2FMjcMs9lP0EAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOCPavY1rxt3KqbShwIBEIA7YfOFpCfr3jC3AAWsk3vcGISRJppzjFqibp4IeMiS4nNa7YECYrzTCQSFK2P0RGC%2BtpdrewCCNOEeXM4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHLwl2ASsMgrSy%2FBGywKDxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMg25rwSUzSn34ZLHKAgEQgDtI%2BWdJDv5brei4ci8zApQ6ThRD0dMHsbvLsdAy1LAVjhDDCYpbWYDcVV9F5mRX5Zzhd2aLRPxTg9pRwQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAeEansp1eS%2F70EHTZyoCQjgAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy1ab07XG4lPLEg2zUCARCAOx7bE4wpEmdMbKxLEPnSPm4emhbCz9URHFcjYgemxVSiZNbVrug%2BxAD1mZ5sAdxLTFlB42DLyePqBKEwAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOACJNtR1X0uD5YkIWewpTX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIaOqDIfBcKgMj%2FEv7HER2POEYO7BHD9odEzdl6en2x9k%2B%2FclbUgvqtKkX7ltfHQ8UYVBOaPDblxDiHkR1PVIQIkC4%3D&product=jira&product=confluence), pasted into README.md, JUDGE-INSTALL.md and DEVPOST.md. The steps that made it:
+**DONE:** the installation link is [Install One Search (production)](https://developer.atlassian.com/console/install/d6488451-8ff1-424f-8813-72b963453509?signature=AYABeAu%2BZRV9BBMeqLsNQjVi6KYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBnE6NFW3OKv%2FMjcMs9lP0EAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOCPavY1rxt3KqbShwIBEIA7YfOFpCfr3jC3AAWsk3vcGISRJppzjFqibp4IeMiS4nNa7YECYrzTCQSFK2P0RGC%2BtpdrewCCNOEeXM4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHLwl2ASsMgrSy%2FBGywKDxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMg25rwSUzSn34ZLHKAgEQgDtI%2BWdJDv5brei4ci8zApQ6ThRD0dMHsbvLsdAy1LAVjhDDCYpbWYDcVV9F5mRX5Zzhd2aLRPxTg9pRwQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAeEansp1eS%2F70EHTZyoCQjgAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy1ab07XG4lPLEg2zUCARCAOx7bE4wpEmdMbKxLEPnSPm4emhbCz9URHFcjYgemxVSiZNbVrug%2BxAD1mZ5sAdxLTFlB42DLyePqBKEwAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOACJNtR1X0uD5YkIWewpTX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIaOqDIfBcKgMj%2FEv7HER2POEYO7BHD9odEzdl6en2x9k%2B%2FclbUgvqtKkX7ltfHQ8UYVBOaPDblxDiHkR1PVIQIkC4%3D&product=jira&product=confluence), pasted into README.md, JUDGE-INSTALL.md and DEVPOST.md. The steps that made it:
 
 **HUMAN (about 5 minutes, needs the app owner's browser login to the developer console):**
 
 1. Open https://developer.atlassian.com/console/myapps/d6488451-8ff1-424f-8813-72b963453509/manage/distribution.
-2. **Edit** → turn sharing on → answer the privacy and security questions. Answers: Records Desk stores data only in
+2. **Edit** → turn sharing on → answer the privacy and security questions. Answers: One Search stores data only in
    Atlassian (Forge KVS and Jira issue properties); it makes no calls outside Atlassian; production is eligible for
    Runs on Atlassian.
 3. **Save** → choose the **production** environment and **Jira** (Confluence comes with it) → copy the installation
@@ -251,20 +251,20 @@ Production **3.8.0** is the version the link installs, and the one the demo site
 
 **DRAFT** (fill the brackets when the film exists):
 
-**TITLE (DRAFT):** Records Desk · two strangers, the same footage, one search
+**TITLE (DRAFT):** One Search · two strangers, the same footage, one search
 
 **DESCRIPTION (DRAFT):**
 
-> Two strangers ask a city for the same red-light camera footage, in different words. Records Desk prepares every
+> Two strangers ask a city for the same red-light camera footage, in different words. One Search prepares every
 > public-records request the moment it arrives, inside Jira Service Management and Confluence: the legal due date
 > with each step cited, the items it asks for, which are already published, which another requester already asked
 > for, and a draft reply. A person sends every reply. Built on Atlassian Forge for Codegeist 2026, with a Rovo agent
 > and MCP tools.
 >
-> Try it: [Install Records Desk (production)](https://developer.atlassian.com/console/install/d6488451-8ff1-424f-8813-72b963453509?signature=AYABeAu%2BZRV9BBMeqLsNQjVi6KYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBnE6NFW3OKv%2FMjcMs9lP0EAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOCPavY1rxt3KqbShwIBEIA7YfOFpCfr3jC3AAWsk3vcGISRJppzjFqibp4IeMiS4nNa7YECYrzTCQSFK2P0RGC%2BtpdrewCCNOEeXM4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHLwl2ASsMgrSy%2FBGywKDxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMg25rwSUzSn34ZLHKAgEQgDtI%2BWdJDv5brei4ci8zApQ6ThRD0dMHsbvLsdAy1LAVjhDDCYpbWYDcVV9F5mRX5Zzhd2aLRPxTg9pRwQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAeEansp1eS%2F70EHTZyoCQjgAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy1ab07XG4lPLEg2zUCARCAOx7bE4wpEmdMbKxLEPnSPm4emhbCz9URHFcjYgemxVSiZNbVrug%2BxAD1mZ5sAdxLTFlB42DLyePqBKEwAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOACJNtR1X0uD5YkIWewpTX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIaOqDIfBcKgMj%2FEv7HER2POEYO7BHD9odEzdl6en2x9k%2B%2FclbUgvqtKkX7ltfHQ8UYVBOaPDblxDiHkR1PVIQIkC4%3D&product=jira&product=confluence) · Code and judge steps: https://github.com/thexplorers42/records-desk
+> Try it: [Install One Search (production)](https://developer.atlassian.com/console/install/d6488451-8ff1-424f-8813-72b963453509?signature=AYABeAu%2BZRV9BBMeqLsNQjVi6KYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBnE6NFW3OKv%2FMjcMs9lP0EAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOCPavY1rxt3KqbShwIBEIA7YfOFpCfr3jC3AAWsk3vcGISRJppzjFqibp4IeMiS4nNa7YECYrzTCQSFK2P0RGC%2BtpdrewCCNOEeXM4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHLwl2ASsMgrSy%2FBGywKDxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMg25rwSUzSn34ZLHKAgEQgDtI%2BWdJDv5brei4ci8zApQ6ThRD0dMHsbvLsdAy1LAVjhDDCYpbWYDcVV9F5mRX5Zzhd2aLRPxTg9pRwQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAeEansp1eS%2F70EHTZyoCQjgAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy1ab07XG4lPLEg2zUCARCAOx7bE4wpEmdMbKxLEPnSPm4emhbCz9URHFcjYgemxVSiZNbVrug%2BxAD1mZ5sAdxLTFlB42DLyePqBKEwAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOACJNtR1X0uD5YkIWewpTX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIaOqDIfBcKgMj%2FEv7HER2POEYO7BHD9odEzdl6en2x9k%2B%2FclbUgvqtKkX7ltfHQ8UYVBOaPDblxDiHkR1PVIQIkC4%3D&product=jira&product=confluence) · Code and judge steps: https://github.com/thexplorers42/records-desk
 >
 > Data: request texts from the City of Chicago FOIA Request Logs and dataset descriptions from the Chicago Data
-> Portal (data.cityofchicago.org), under the City's Data Portal Terms of Use; requester names removed. Records Desk
+> Portal (data.cityofchicago.org), under the City's Data Portal Terms of Use; requester names removed. One Search
 > is not affiliated with or endorsed by the City of Chicago. Requester labels, summaries and received dates are ours;
 > the last request in the film is written for the demo, and the released file is a stand-in. Quote: Michigan
 > Advance, 21 Feb 2026. Built with an AI coding agent (Claude Code); the app uses Forge LLM (Claude Haiku).
@@ -274,7 +274,7 @@ Production **3.8.0** is the version the link installs, and the one the demo site
 
 > Music: [HUMAN: track, artist and the exact licence line; licensed music only].
 > Voice: [HUMAN: narrator, or the voice tool if synthetic].
-> Screens: the Records Desk production install on a Forge demo site, 21 Dec 2026.
+> Screens: the One Search production install on a Forge demo site, 21 Dec 2026.
 > Diagrams: Mermaid. Data: City of Chicago (see the description).
 
 **Upload settings:** not made for kids; altered content: No (screen recording); thumbnail
@@ -337,7 +337,7 @@ Chrome at SCALE=1, crops with Pillow. Each was checked at about 320 px wide and 
 
 | File | Size | Use | What it shows |
 |---|---|---|---|
-| `devpost-thumbnail-1500x1000.png` | 1500×1000, 458 KB | Devpost thumbnail | "Records Desk", "Public-records requests, prepared the moment they arrive.", stamp "6 ASKS. READY IN 8.9 S.", a tilted crop of the real panel |
+| `devpost-thumbnail-1500x1000.png` | 1500×1000, 458 KB | Devpost thumbnail | "One Search", "Public-records requests, prepared the moment they arrive.", stamp "6 ASKS. READY IN 8.9 S.", a tilted crop of the real panel |
 | `youtube-thumbnail-1280x720.png` | 1280×720, 249 KB | YouTube thumbnail | "Two strangers. / Same footage.", stamp "ONE SEARCH · TWO REPLIES", a crop of the real item dialog |
 | `gallery-1-letter-prepared.png` | 1400×1045 | Gallery 1 | "One letter. Six asks. A legal clock." The panel on the six-item letter |
 | `gallery-2-same-records.png` | 1400×1165 | Gallery 2 | "Two strangers. Same footage. One search." The Shared item and its reasons |

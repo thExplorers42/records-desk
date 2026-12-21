@@ -1,4 +1,4 @@
-// Development harness: a web trigger that runs Records Desk's backend operations as the app user, for end-to-end
+// Development harness: a web trigger that runs One Search's backend operations as the app user, for end-to-end
 // tests without a browser. It answers only when the DEV_TOKEN variable is set (development environment) and the
 // caller sends it. Not used by the product.
 
@@ -48,7 +48,7 @@ const OPS = {
     const p = await project(projectKey);
     const sd = await serviceDeskFor(p.key);
     const type = pickRequestType(await requestTypes(sd.id));
-    const who = await ensureCustomer(sd.id, 'records-desk-demo-followup@example.com', 'Insurance adjuster (demo)', 'user');
+    const who = await ensureCustomer(sd.id, 'records-requester-15@example.com', 'Insurance adjuster', 'user');
     const issue = await createRequest({ serviceDeskId: sd.id, requestTypeId: type.id, summary: 'Red light camera video, Fullerton & Narragansett', description: 'Requesting the red light camera video for Fullerton Ave and Narragansett Ave on September 16, 2019, between 4:00 and 4:30 AM, for an insurance claim.', onBehalfOf: who, who: 'user' });
     await arrive(p, issue.issueKey);
     return { key: issue.issueKey };

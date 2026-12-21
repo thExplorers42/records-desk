@@ -1,4 +1,4 @@
-# DATA: what Records Desk runs on
+# DATA: what One Search runs on
 
 Everything in the demo comes from real public sources. Where we made something up (requester labels, summaries,
 received dates), it is listed under **What is ours** below and labelled in the product.
@@ -29,13 +29,13 @@ Research notes with every URL and quote: `research/data-sources.md`. Licences ar
   - **Near-duplicates.** 11.4% of requests in free-text departments have a near-copy within 30 days.
     - Of the hits, 6,835 come from the same requester and 6,538 from a different one.
     - In 46% of near-copy pairs the numbers differ (an address, a ticket, a year), so they ask for different
-      records. Records Desk uses this: a number or time-window conflict blocks a "same records" verdict.
+      records. One Search uses this: a number or time-window conflict blocks a "same records" verdict.
   - **Already published.** This is a heuristic band, not a measurement: 1.5% (dataset-name match) to 4.8% (topic
     match) of all logged requests; up to about 24% in some departments (`05_chicago_request_to_dataset.py`).
     None of the 47 logs records an "already public" outcome, so there is no ground truth.
   - **Personal data in the text.** Of 357,232 descriptions, 1,595 contain an email address, 2,252 a phone number and
     about 7,485 look like they name a person. This is why requester-side text is never copied into a public page.
-- **Due dates** (`10_chicago_due_date_check.py`). This checks Records Desk's deadline engine against 473,433 logged
+- **Due dates** (`10_chicago_due_date_check.py`). This checks One Search's deadline engine against 473,433 logged
   (received, due) pairs.
   - 74.2% match "5 business days" exactly under the Illinois calendar: federal holidays plus Lincoln's Birthday
     and Casimir Pulaski Day. With weekends only the match is 61.4%; with federal holidays only, 71.8%.
@@ -64,7 +64,7 @@ Research notes with every URL and quote: `research/data-sources.md`. Licences ar
   - the City's required disclaimer.
   These are proactively published datasets, not documents released after a request, and each page says so.
 
-## 3. The sample set (what **Load sample requests** creates)
+## 3. The sample set (what **Load 13 example requests** creates)
 
 `app/src/sample/requests.json`, built by `20_make_sample_set.py`. Provenance per request:
 `data/derived/sample_set_provenance.csv` (source dataset, row, original received and due dates).
@@ -85,9 +85,9 @@ Research notes with every URL and quote: `research/data-sources.md`. Licences ar
     counts);
   - a request too broad to search ("All Red Light Camera and Speed Camera Violation Fines & Records.").
 
-**What is ours (labelled "sample" in the product):**
+**What is ours** (disclosed here and in the README; the product shows these like any customer's records):
 - **Requester labels.** "Newsroom", "Resident", "Research institute" and so on are our generalisation of the log's
-  organisation column. We never read requester names. Contact addresses are `records-desk-sample-NN@example.com`
+  organisation column. We never read requester names. Contact addresses are `records-requester-NN@example.com`
   (reserved domain, never delivered).
 - **Summaries.** The JSM Summary line is written by us, because the logs only hold a description. Look-alike
   requests get deliberately different summaries, so matching has to rely on the text.
@@ -125,7 +125,7 @@ unit tests built from the statute text, not against agency data.
 
 > Request texts and dataset descriptions: City of Chicago FOIA Request Logs and Chicago Data Portal
 > (data.cityofchicago.org), published by the City of Chicago under the Data Portal Terms of Use
-> (https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html). Requester names were removed. Records Desk is an
+> (https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html). Requester names were removed. One Search is an
 > independent hackathon project, not affiliated with or endorsed by the City of Chicago.
 >
 > This site provides applications using data that has been modified for use from its original source,

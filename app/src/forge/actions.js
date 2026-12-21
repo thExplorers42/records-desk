@@ -55,7 +55,7 @@ function fail(message) {
 export async function getDueWork(payload) {
   const days = Math.max(0, Math.min(60, Number(payload?.days) || 5));
   const projects = await projectsFor(payload?.projectKey);
-  if (!projects.length) return fail('Records Desk is not turned on for any project you named. An admin turns it on in Space settings → Records Desk.');
+  if (!projects.length) return fail('One Search is not turned on for any project you named. An admin turns it on in Space settings → One Search.');
   const issues = await openStates(projects);
   const rows = [];
   const answered = [];
@@ -105,7 +105,7 @@ export async function findPublished(payload) {
   const question = String(payload?.question || '').trim();
   if (question.length < 3) return fail('Say which records you are looking for.');
   const projects = await enabledProjects();
-  if (!projects.length) return fail('Records Desk is not turned on for any project.');
+  if (!projects.length) return fail('One Search is not turned on for any project.');
   const seen = new Set();
   const results = [];
   for (const p of projects) {
@@ -145,7 +145,7 @@ export async function findSimilar(payload) {
   if (issueKey) {
     const me = issues.find((i) => i.key === issueKey) || (await issueAsUser(issueKey));
     const st = me?.properties?.[STATE_KEY];
-    if (!st?.asks) return fail(`${issueKey} has not been prepared by Records Desk, or you cannot see it.`);
+    if (!st?.asks) return fail(`${issueKey} has not been prepared by One Search, or you cannot see it.`);
     for (const a of st.asks) queries.push({ label: `${issueKey} item ${a.n}: ${a.label || a.text}`, text: a.text, quote: a.quote });
   } else {
     queries.push({ label: text, text });
@@ -167,7 +167,7 @@ export async function explainDeadline(payload) {
   if (!issueKey) return fail('Which request? Give its key, for example PRR-12.');
   const issue = await issueAsUser(issueKey);
   const st = issue?.properties?.[STATE_KEY];
-  if (!issue || issue.__status || !st?.deadline) return fail(`${issueKey} has not been prepared by Records Desk, or you cannot see it.`);
+  if (!issue || issue.__status || !st?.deadline) return fail(`${issueKey} has not been prepared by One Search, or you cannot see it.`);
   const j = getJurisdiction(st.jurisdiction);
   return {
     ok: true,
@@ -185,7 +185,7 @@ export async function requestBrief(payload) {
   if (!issueKey) return fail('Which request? Give its key, for example PRR-12.');
   const issue = await issueAsUser(issueKey);
   const st = issue?.properties?.[STATE_KEY];
-  if (!issue || issue.__status || !st?.asks) return fail(`${issueKey} has not been prepared by Records Desk, or you cannot see it.`);
+  if (!issue || issue.__status || !st?.asks) return fail(`${issueKey} has not been prepared by One Search, or you cannot see it.`);
   return {
     ok: true,
     request: issueKey,
@@ -215,7 +215,7 @@ export async function prepareAgain(payload) {
   const issue = await issueAsUser(issueKey);
   if (!issue || issue.__status) return fail(`You cannot see ${issueKey}, or it does not exist.`);
   const settings = await getSettings(issue.fields.project.id);
-  if (!settings.enabled) return fail(`Records Desk is not turned on for project ${issue.fields.project.key}.`);
+  if (!settings.enabled) return fail(`One Search is not turned on for project ${issue.fields.project.key}.`);
   await requestPrepare(issueKey, issue.fields.project.id, { force: true });
   return { ok: true, message: `${issueKey} will be prepared again in about a minute. Nothing is sent to the requester.` };
 }

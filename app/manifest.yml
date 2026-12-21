@@ -39,8 +39,8 @@ modules:
       resolver:
         function: resolver
       render: native
-      title: Records Desk
-      label: Records Desk
+      title: One Search
+      label: One Search
       displayConditions:
         entityPropertyExists:
           entity: project
@@ -72,7 +72,7 @@ modules:
       resolver:
         function: resolver
       render: native
-      title: Records Desk
+      title: One Search
       displayConditions:
         entityPropertyExists:
           entity: project
@@ -83,12 +83,12 @@ modules:
       resolver:
         function: resolver
       render: native
-      title: Records Desk
+      title: One Search
 
   # Rovo: an agent for records staff, a skill, and the same read-only tools over MCP.
   rovo:agent:
     - key: records-desk-agent
-      name: Records Desk
+      name: One Search
       description: Helps records officers see what is due, what is already published, and which requests ask for the same records.
       prompt: |
         You help a public-records officer who answers records requests (FOIA and similar laws) in Jira Service Management.
@@ -132,7 +132,7 @@ modules:
           - get-request-brief
   rovo:mcp:
     - key: records-desk-mcp
-      name: Records Desk
+      name: One Search
       tools:
         - get-due-work
         - find-published
@@ -257,6 +257,9 @@ resources:
     path: src/frontend/today.jsx
   - key: settings
     path: src/frontend/settings.jsx
+  # Our own component, drawn in UI Kit's Frame on the Today page: requests that share one search.
+  - key: flow
+    path: static/flow
 
 permissions:
   scopes:

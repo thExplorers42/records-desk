@@ -4,9 +4,9 @@ import * as resolverPkg from '@forge/resolver';
 
 // @forge/resolver is CommonJS; under ESM interop the class may sit on .default or .default.default.
 const Resolver = [resolverPkg.default?.default, resolverPkg.default, resolverPkg].find((x) => typeof x === 'function');
-import { formatDate } from './core/deadlines.js';
-import { jurisdictionOptions, getJurisdiction, ruleFor } from './core/jurisdictions.js';
-import { todayRow, sharedGroups } from './core/view.js';
+import { kvs } from '@forge/kvs';
+import { jurisdictionOptions, ruleFor } from './core/jurisdictions.js';
+import { todayView } from './core/view.js';
 import { searchIssues, SEARCH_KEY, SEARCH_LABEL } from './forge/jira.js';
 import { getSettings, saveSettings, coreSettings, localDate, enabledProjects } from './forge/settings.js';
 import { refreshSources } from './forge/sources.js';
@@ -24,13 +24,13 @@ const SETTINGS = 'records-desk-settings';
 
 function issueKeyOf(context) {
   const key = context?.extension?.issue?.key;
-  if (!key) throw new UserError('Open a request to use Records Desk.');
+  if (!key) throw new UserError('Open a request to use One Search.');
   return key;
 }
 
 function projectOf(context) {
   const p = context?.extension?.project;
-  if (!p?.id || !p?.key) throw new UserError('Open a project to use Records Desk.');
+  if (!p?.id || !p?.key) throw new UserError('Open a project to use One Search.');
   return { id: String(p.id), key: p.key };
 }
 
@@ -47,70 +47,51 @@ function define(resolver, name, fn) {
       if (e instanceof UserError) return { error: e.message };
       console.error(`records-desk: ${name} failed`, String(e?.stack || e).slice(0, 1500));
       const status = e?.status ? ` (${e.status})` : '';
-      return { error: `Something went wrong${status}. Try again, or check the app logs.` };
+      return { error: `That didn’t work${status}. Try again.` };
     }
   });
+}
+
+/** Whether this person has yet to see a screen's tour. Kept per account, once per screen. */
+async function tourDue(accountId, moduleKey) {
+  if (!accountId) return false;
+  const seen = (await kvs.get(`tour:${accountId}`)) || {};
+  return !seen[moduleKey];
+}
+
+async function tourSeen(accountId, moduleKey) {
+  if (!accountId) return { ok: false };
+  const seen = (await kvs.get(`tour:${accountId}`)) || {};
+  if (!seen[moduleKey]) await kvs.set(`tour:${accountId}`, { ...seen, [moduleKey]: new Date().toISOString().slice(0, 10) });
+  return { ok: true };
+}
+
+/** A screen's data plus whether to open its tour; a tour lookup that fails never costs the screen. */
+async function withTour(context, load) {
+  const [data, tour] = await Promise.all([load, tourDue(context?.accountId, context?.moduleKey).catch(() => false)]);
+  return { ...data, tour };
 }
 
 export async function loadToday(project) {
   const settings = await getSettings(project.id);
   if (!settings.enabled) return { enabled: false };
-  const today = localDate(null, settings.timezone);
-  const core = coreSettings(settings);
-  const requests = await openRequests([project]);
-  const rows = requests.filter((r) => r.state?.asks && !r.state.stopped).map((r) => ({ ...todayRow({ issue: { key: r.issueKey, summary: r.summary }, state: r.state, settings: core, today }), created: r.created }));
-  const byDue = (a, b) => String(a.due || '9999').localeCompare(String(b.due || '9999'));
-  // Once every item has its answer the clock no longer matters: answered requests leave "Due soon" and "Overdue".
-  const live = rows.filter((r) => r.stage !== 'answered');
-  const dueSoon = live.filter((r) => r.due && r.daysLeft !== null && r.daysLeft <= 5).sort(byDue);
-  const answered = rows.filter((r) => r.stage === 'answered').sort(byDue);
-  const ready = rows.filter((r) => r.stage === 'ready').sort(byDue);
-  const waiting = rows.filter((r) => r.stage === 'waiting').sort(byDue);
-  const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString();
-  const lookalikes = rows.filter((r) => r.links.length && String(r.created) >= weekAgo).sort(byDue);
-  const tasks = await searchIssues(`project = "${project.key}" AND labels = "${SEARCH_LABEL}" AND statusCategory != Done ORDER BY duedate ASC`, { fields: ['summary', 'duedate', 'status'], properties: [SEARCH_KEY], limit: 50 });
-  const started = tasks.map((t) => {
-    const p = t.properties?.[SEARCH_KEY] || {};
-    const open = (p.waiting || []).filter((w) => !p.released?.[w.issueKey]);
-    return { key: t.key, summary: t.fields.summary, due: t.fields.duedate, dueLabel: t.fields.duedate ? formatDate(t.fields.duedate) : '', waiting: open.map((w) => w.issueKey), status: t.fields.status?.name };
+  const [requests, tasks] = await Promise.all([
+    openRequests([project]),
+    searchIssues(`project = "${project.key}" AND labels = "${SEARCH_LABEL}" AND statusCategory != Done ORDER BY duedate ASC`, { fields: ['summary', 'duedate', 'status'], properties: [SEARCH_KEY], limit: 50 }),
+  ]);
+  return todayView({
+    requests,
+    tasks: tasks.map((t) => ({ key: t.key, summary: t.fields.summary, duedate: t.fields.duedate, status: t.fields.status?.name, waiting: t.properties?.[SEARCH_KEY]?.waiting, released: t.properties?.[SEARCH_KEY]?.released })),
+    settings: coreSettings(settings),
+    today: localDate(null, settings.timezone),
   });
-  // Requests that share an item before anyone has created its search task: the search is waiting to start.
-  const notStarted = sharedGroups(requests).filter((g) => !g.task).map((g) => ({
-    key: null, summary: g.label, due: g.due, dueLabel: g.dueLabel, waiting: g.waiting, items: g.items, status: null,
-  }));
-  const searches = [...started, ...notStarted].sort(byDue);
-  return {
-    enabled: true,
-    today: formatDate(today),
-    office: settings.office,
-    law: getJurisdiction(settings.jurisdiction).shortName,
-    counts: {
-      open: rows.length,
-      dueSoon: dueSoon.length,
-      overdue: live.filter((r) => r.daysLeft !== null && r.daysLeft < 0).length,
-      // Only replies that answer every item; partial answers and acknowledgements are in "To send" but not counted here.
-      answers: ready.filter((r) => r.replyKind === 'answer').length,
-      actToday: live.filter((r) => r.actToday).length,
-      ready: ready.length,
-      waiting: waiting.length,
-      searches: searches.length,
-      answered: answered.length,
-    },
-    extendable: Boolean(getJurisdiction(settings.jurisdiction).extension),
-    dueSoon,
-    ready,
-    waiting,
-    searches,
-    lookalikes,
-    answered,
-  };
 }
 
 export function buildResolver() {
   const resolver = new Resolver();
 
   // ---- Issue panel ----
-  define(resolver, 'panel.load', (_, c) => loadPanel(issueKeyOf(c)));
+  define(resolver, 'panel.load', (_, c) => withTour(c, loadPanel(issueKeyOf(c))));
   define(resolver, 'panel.setOutcome', (p, c) => { only(c, PANEL); return setOutcome(issueKeyOf(c), p.askId, p.outcome, c.accountId); });
   define(resolver, 'panel.editItem', (p, c) => { only(c, PANEL); return editItem(issueKeyOf(c), p.askId, { text: p.text, question: p.question, label: p.label }); });
   define(resolver, 'panel.saveReply', (p, c) => { only(c, PANEL); return saveReply(issueKeyOf(c), p.text); });
@@ -131,7 +112,10 @@ export function buildResolver() {
   define(resolver, 'panel.release', (p, c) => { only(c, PANEL); return release(issueKeyOf(c), { publish: Boolean(p.publish), title: p.title }, c.accountId); });
 
   // ---- Today (queue page) ----
-  define(resolver, 'today.load', (_, c) => { only(c, TODAY); return loadToday(projectOf(c)); });
+  define(resolver, 'today.load', (_, c) => { only(c, TODAY); return withTour(c, loadToday(projectOf(c))); });
+
+  // ---- First-run tour (all three screens) ----
+  define(resolver, 'tour.seen', (_, c) => { only(c, PANEL, TODAY, SETTINGS); return tourSeen(c.accountId, c.moduleKey); });
 
   // ---- Project settings ----
   define(resolver, 'settings.load', async (_, c) => {
@@ -139,7 +123,7 @@ export function buildResolver() {
     const project = projectOf(c);
     const info = await settingsInfo(project.id, project.key);
     const others = (await enabledProjects()).filter((p) => p.id !== project.id).map((p) => p.key);
-    return { project, ...info, jurisdictions: jurisdictionOptions().map((j) => ({ ...j, ...describeLaw(j.id) })), otherProjects: others };
+    return withTour(c, Promise.resolve({ project, ...info, jurisdictions: jurisdictionOptions().map((j) => ({ ...j, ...describeLaw(j.id) })), otherProjects: others }));
   });
   define(resolver, 'settings.save', async (p, c) => {
     only(c, SETTINGS);
@@ -193,7 +177,7 @@ function describeLaw(id) {
   const unit = d?.dayType === 'calendar' ? 'calendar days' : d?.dayType === 'working' ? 'working days' : 'business days';
   const clar = { none: 'Asking for clarification does not stop the clock.', pause: 'Asking for clarification pauses the clock until the requester answers.', restart: 'Asking for clarification restarts the clock when the requester answers.', start_on_receipt: 'The clock starts when the clarification arrives.' }[j.clarification?.effect || 'none'];
   return {
-    rule: d?.days ? `Respond within ${d.days} ${unit} (${d.citation}).` : `No fixed number of days (${d?.citation || j.citation}); Records Desk uses your office target.`,
+    rule: d?.days ? `Respond within ${d.days} ${unit} (${d.citation}).` : `No fixed number of days (${d?.citation || j.citation}); One Search uses your office target.`,
     clarification: clar,
     extension: j.extension ? (j.extension.days ? `One extension of ${j.extension.days} ${j.extension.dayType === 'calendar' ? 'calendar days' : j.extension.dayType === 'working' ? 'working days' : 'business days'} (${j.extension.citation}).` : `Extension to a date the office sets (${j.extension.citation}).`) : 'No extension.',
     referral: j.referral?.allowed ? `Published records can be answered with a link (${j.referral.citation}).` : 'The law does not mention answering with a link to published records.',

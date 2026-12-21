@@ -1,4 +1,4 @@
-// Records Desk: Forge entry points.
+// One Search: Forge entry points.
 
 import { kvs } from '@forge/kvs';
 import { buildResolver } from './resolvers.js';
@@ -93,12 +93,12 @@ function action(name, fn) {
       return out;
     } catch (e) {
       console.error('records-desk: action failed', name, JSON.stringify(caller), String(e?.stack || e).slice(0, 1000));
-      // Over MCP, a tool that reads Jira as the person fails until the person has used Records Desk in Rovo once
+      // Over MCP, a tool that reads Jira as the person fails until the person has used One Search in Rovo once
       // (an Atlassian platform issue for apps with Jira and Confluence scopes). Say what to do, not "try again".
       if (/NEEDS_AUTHENTICATION_ERR|Authentication Required/i.test(String(e?.message || e))) {
-        return { ok: false, message: 'Records Desk cannot read Jira as you yet. Ask the Records Desk agent one question in Rovo chat, then try again.' };
+        return { ok: false, message: 'One Search cannot read Jira as you yet. Ask the One Search agent one question in Rovo chat, then try again.' };
       }
-      return { ok: false, message: 'Records Desk could not answer that just now. Try again in a moment.' };
+      return { ok: false, message: 'One Search could not answer that just now. Try again in a moment.' };
     }
   };
 }

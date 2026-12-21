@@ -1,4 +1,4 @@
-"""Build the Records Desk sample set from real City of Chicago data.
+"""Build the One Search sample set from real City of Chicago data.
 
 Run:  python3 -I data/scripts/20_make_sample_set.py   (from the records-requests folder)
 
@@ -154,8 +154,8 @@ def main():
             "description": text,
             "requester": {
                 "label": label,
-                "displayName": f"{label} (sample {i:02d})",
-                "email": f"records-desk-sample-{i:02d}@example.com",
+                "displayName": "Member of the public" if label == "Requester" else label,
+                "email": f"records-requester-{i:02d}@example.com",
             },
             "receivedBusinessDaysAgo": offset,
             "group": group,

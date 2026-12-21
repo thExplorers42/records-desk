@@ -67,7 +67,7 @@ export function computeDeadline(rule, receivedIso, events = [], opts = {}) {
 
   if (!d || !d.days) {
     steps.push({
-      text: d?.note || 'This law sets no fixed number of days. Records Desk uses the target your office configured.',
+      text: d?.note || 'This law sets no fixed number of days. One Search uses the target your office configured.',
       citation: d?.citation || rule.citation,
     });
     const target = opts.targetDays || 10;

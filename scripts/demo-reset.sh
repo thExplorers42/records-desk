@@ -4,12 +4,12 @@
 # Puts the demo project back to the film's starting state on the PRODUCTION install, the way a person would:
 #   1. deletes every issue in the project: requests and search tasks (irreversible; only for the demo project);
 #   2. moves released-records pages in its reading room (<KEY>ROOM) to the trash; the 25 dataset pages stay;
-#   3. in the shared signed-in Safari window (apps/tools), opens Project settings → Records Desk, clicks
-#      "Check for new pages" and then "Load 13 sample requests" (received dates 0-6 business days before today, so the
-#      clocks are live on the day of recording), and waits until Records Desk has prepared every one (read over REST).
+#   3. in the shared signed-in Safari window (apps/tools), opens Project settings → One Search, clicks
+#      "Check for new pages" (Reading room tab) and then "Load 13 example requests" (Example data tab; received dates 0-6 business days before today, so the
+#      clocks are live on the day of recording), and waits until One Search has prepared every one (read over REST).
 # With --no-browser it stops after step 2 and names the two buttons to click.
-# The six-item letter is not sent: the film sends it live (Project settings → Records Desk → "Send the six-item
-# letter now"). Needs the context-pack credentials (read by scripts/atl.sh). Prints no credentials.
+# The six-item letter is not sent: the film sends it live (Project settings → One Search → "Send a test
+# request"). Needs the context-pack credentials (read by scripts/atl.sh). Prints no credentials.
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
 KEY="${1:-PRR}"
@@ -45,22 +45,25 @@ fi
 
 SETTINGS="/jira/servicedesk/projects/$KEY/settings/apps/$APP/$ENV_ID"
 if [ "$BROWSER" = 0 ]; then
-  echo "3/3 In Project settings → Records Desk ($SETTINGS): click \"Check for new pages\", then \"Load 13 sample requests\"."
+  echo "3/3 In Project settings → One Search ($SETTINGS): click \"Check for new pages\" on the Reading room tab, then \"Load 13 example requests\" on the Example data tab."
   exit 0
 fi
 
-echo "3/3 Loading the sample requests from Project settings → Records Desk…"
+echo "3/3 Loading the example requests from Project settings → One Search…"
 FLOW="$(mktemp)"
 cat > "$FLOW" <<EOF
 #!/usr/bin/env bash
 set -e
 "$T/look" "$SETTINGS" /dev/null 14 >/dev/null
-click() { "$T/js" "var b=Array.from(document.querySelectorAll('button')).find(x=>\$1.test(x.textContent.trim())); if(b && !b.disabled){b.click(); 'clicked '+b.textContent.trim()} else (b ? 'disabled' : 'missing')"; }
+click() { "$T/js" "var b=Array.from(document.querySelectorAll('button,[role=tab]')).find(x=>\$1.test(x.textContent.trim())); if(b && !b.disabled){b.click(); 'clicked '+b.textContent.trim()} else (b ? 'disabled' : 'missing')"; }
+click '/^Skip\$/'; sleep 1   # the first-run tour, if this person has not seen it
+click '/^Reading room\$/'; sleep 2
 click '/^Check for new pages\$/'; sleep 15
-click '/^Load (\\d+ sample requests|the remaining \\d+ sample requests)\$/'
+click '/^Example data\$/'; sleep 2
+click '/^Load (\\d+ example requests|the remaining \\d+ example requests)\$/'
 for i in \$(seq 1 30); do
   sleep 6
-  t=\$("$T/js" "var m=document.body.innerText.match(/(\\\\d+) of (\\\\d+) sample requests loaded/); m ? m[1]+' '+m[2] : (/Loading/.test(document.body.innerText) ? 'loading' : 'none')")
+  t=\$("$T/js" "var m=document.body.innerText.match(/(\\\\d+) of (\\\\d+) loaded/); m ? m[1]+' '+m[2] : (/Loading/.test(document.body.innerText) ? 'loading' : 'none')")
   echo "   page: \$t"
   set -- \$t; if [ "\${2:-}" != "" ] && [ "\$1" = "\$2" ]; then break; fi
 done
@@ -80,4 +83,4 @@ done
 # A later look-alike sends the earlier request back to the queue (D24); give those a minute to finish.
 echo "   waiting a minute for look-alike requests to be prepared again…"
 sleep 60
-echo "Done. Send the six-item letter during the recording (Project settings → Records Desk)."
+echo "Done. Send the six-item letter during the recording (Project settings → One Search)."

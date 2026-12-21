@@ -32,7 +32,7 @@ def wait_prepared(key, limit=150):
 def reasons(src):
     return '; '.join(r['text'] for r in (src or {}).get('reasons') or [])
 
-say('# Records Desk golden journey on the demo site, measured', dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC'))
+say('# One Search golden journey on the demo site, measured', dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC'))
 say('# Development environment (dev harness), project PRR, Illinois FOIA rule. Produced by a script; no credentials.')
 say()
 today = dev('today', {'projectKey': 'PRR'})['result']

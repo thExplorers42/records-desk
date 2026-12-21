@@ -1,5 +1,5 @@
 // Thin REST helpers for Jira, Jira Service Management and Confluence.
-// `who` is 'app' (the Records Desk app user: automatic, reversible work) or 'user' (the clerk: anything a
+// `who` is 'app' (the One Search app user: automatic, reversible work) or 'user' (the clerk: anything a
 // requester will see, so it carries the clerk's name and permissions).
 
 import { asApp, asUser } from '@forge/api';

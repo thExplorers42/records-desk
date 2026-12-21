@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Records Desk: public-records request handling on Jira Service Management",
+  "description": "One Search: public-records request handling on Jira Service Management",
   "scripts": {
     "test": "node --test test/*.test.js"
   },

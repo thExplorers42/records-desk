@@ -12,8 +12,8 @@
    "description": "RLC video footage: Narragansett & Fullerton on Sept 16, 2019 between 3 am - 3:30 am",
    "requester": {
     "label": "Requester",
-    "displayName": "Requester (sample 01)",
-    "email": "records-desk-sample-01@example.com"
+    "displayName": "Member of the public",
+    "email": "records-requester-01@example.com"
    },
    "receivedBusinessDaysAgo": 6,
    "group": "rlc-video",
@@ -33,8 +33,8 @@
    "description": "1. A list of all red light camera locations 2. Number of violations by camera per month since camera's installation 3. Amount of fines paid by camera per month since camera's installation 4. Amount of fines levied but not paid by camera per month since camera's installation 5. A list of all red light camera tickets issued since the beginning of the program, including. - Name or auto description of cited party - Date and time of citation - Location of citation - Fine levied - Has fine been paid? Y/N 6. The same data requested above, except for speed camera tickets. Please feel free to let me know what data you have available before denying the request.",
    "requester": {
     "label": "Data website",
-    "displayName": "Data website (sample 02)",
-    "email": "records-desk-sample-02@example.com"
+    "displayName": "Data website",
+    "email": "records-requester-02@example.com"
    },
    "receivedBusinessDaysAgo": 5,
    "group": null,
@@ -55,8 +55,8 @@
    "description": "RLC video footage: Narragansett & Fullerton on Sept 16, 2019 between 4 am - 4:30 am",
    "requester": {
     "label": "Requester",
-    "displayName": "Requester (sample 03)",
-    "email": "records-desk-sample-03@example.com"
+    "displayName": "Member of the public",
+    "email": "records-requester-03@example.com"
    },
    "receivedBusinessDaysAgo": 4,
    "group": "rlc-video",
@@ -76,8 +76,8 @@
    "description": "Under the Illinois Freedom of Information Act (5 ILCS 140), I request records showing the distribution of payment methods used for parking, red-light, and speed camera ticket payments from 2020 through 2025. For each year, please include: • Number and dollar amount of payments made via mail, online, in person, and collections • Total number of tickets paid A machine-readable (CSV/Excel) export is preferred.",
    "requester": {
     "label": "Website operator",
-    "displayName": "Website operator (sample 04)",
-    "email": "records-desk-sample-04@example.com"
+    "displayName": "Website operator",
+    "email": "records-requester-04@example.com"
    },
    "receivedBusinessDaysAgo": 4,
    "group": "payment-methods",
@@ -97,8 +97,8 @@
    "description": "This is a request for information under the Illinois Freedom of Information Act (5 ILCS 140). I am requesting excel files listing (if available) all tickets and notifications issued by Chicago speed cameras in 2024. Specifically, I am requesting an electronic spreadsheet with the following data: • Number of speed camera tickets issued by unique camera ID each day between January 1, 2024 and December 31, 2024, for driving 6-10 mph over the limit • Number of speed camera tickets issued by unique camera ID each day between January 1, 2024 and December 31, 2024, for driving 11+ mph over the limit • Number of speed camera warnings issued by unique camera ID each day between January 1, 2024 and December 31, 2024 • Total number of 6-10 mph tickets issued between January 1, 2024 and December 31, 2024, that have already incurred a late fee • Total number of 11+ mph tickets issued between January 1, 2024 and December 31, 2024, that have already incurred a late fee.",
    "requester": {
     "label": "Research institute",
-    "displayName": "Research institute (sample 05)",
-    "email": "records-desk-sample-05@example.com"
+    "displayName": "Research institute",
+    "email": "records-requester-05@example.com"
    },
    "receivedBusinessDaysAgo": 3,
    "group": null,
@@ -118,8 +118,8 @@
    "description": "RLC video footage: Fullerton & Narragansett on Sept 16, 2019 between 4 am - 4:30 am",
    "requester": {
     "label": "Requester",
-    "displayName": "Requester (sample 06)",
-    "email": "records-desk-sample-06@example.com"
+    "displayName": "Member of the public",
+    "email": "records-requester-06@example.com"
    },
    "receivedBusinessDaysAgo": 3,
    "group": "rlc-video",
@@ -139,8 +139,8 @@
    "description": "1.) A copy of the operation manuals for the City of Chicago's AUTOMATED RED-LIGHT CAMERA ENFORCEMENT PROGRAM equipment (including radar) and for the City of Chicago's AUTOMATED SPEED CAMERA ENFORCEMENT PROGRAM equipment (including radar). 2.) In addition to #2 above, a copy of the functional specs associated with the City of Chicago's AUTOMATED RED-LIGHT CAMERA ENFORCEMENT PROGRAM equipment (including radar) and for the City of Chicago's AUTOMATED SPEED CAMERA ENFORCEMENT PROGRAM equipment (including radar). NOTE: This may be included in the operations manuals.",
    "requester": {
     "label": "Resident",
-    "displayName": "Resident (sample 07)",
-    "email": "records-desk-sample-07@example.com"
+    "displayName": "Resident",
+    "email": "records-requester-07@example.com"
    },
    "receivedBusinessDaysAgo": 3,
    "group": null,
@@ -160,8 +160,8 @@
    "description": "I am requesting public records information on how much the City of Chicago generated from Red-Light and Speed Cameras throughout the city from 01/01/2025-07/01/2025.",
    "requester": {
     "label": "Resident",
-    "displayName": "Resident (sample 08)",
-    "email": "records-desk-sample-08@example.com"
+    "displayName": "Resident",
+    "email": "records-requester-08@example.com"
    },
    "receivedBusinessDaysAgo": 2,
    "group": "revenue",
@@ -181,8 +181,8 @@
    "description": "Under the Illinois Freedom of Information Act (5 ILCS 140), I request records showing the distribution of payment methods used for parking, red-light, and speed camera ticket payments from 2020 through 2025. For each year, please include: • Number and dollar amount of payments made via mail, online, in person, and collections • Total number of tickets paid. A machine-readable (CSV/Excel) export is preferred.",
    "requester": {
     "label": "Resident",
-    "displayName": "Resident (sample 09)",
-    "email": "records-desk-sample-09@example.com"
+    "displayName": "Resident",
+    "email": "records-requester-09@example.com"
    },
    "receivedBusinessDaysAgo": 2,
    "group": "payment-methods",
@@ -202,8 +202,8 @@
    "description": "data sharing agreements and data retention policies related to the City of Chicago's speed camera program",
    "requester": {
     "label": "Requester",
-    "displayName": "Requester (sample 10)",
-    "email": "records-desk-sample-10@example.com"
+    "displayName": "Member of the public",
+    "email": "records-requester-10@example.com"
    },
    "receivedBusinessDaysAgo": 2,
    "group": null,
@@ -223,8 +223,8 @@
    "description": "Under the Illinois Freedom of Information Act, I request access to and/or a copy of revenue obtained from speed camera ticket records. For this request, please provide available records including but not limited to: • The date the speed camera ticket was recorded, and time if available. • The speed camera from which the ticket was issued. • The clocked speed of the vehicle, if available. • Dollar amount of ticket. For this request, please provide records from January 1, 2023 until the most current day available upon production. Please consider waving fees associated with this request as I am a journalist working in the public interest. These records will not be used for commercial purposes. If you believe any portions of these records are not subject to FOIA, please redact the materials to facilitate production and cite specific exemptions you believe justify redaction of the materials. Please provide the records electronically and on a rolling basis as they become available for release.",
    "requester": {
     "label": "Newsroom",
-    "displayName": "Newsroom (sample 11)",
-    "email": "records-desk-sample-11@example.com"
+    "displayName": "Newsroom",
+    "email": "records-requester-11@example.com"
    },
    "receivedBusinessDaysAgo": 1,
    "group": "revenue",
@@ -244,8 +244,8 @@
    "description": "All Red Light Camera and Speed Camera Violation Fines & Records.",
    "requester": {
     "label": "Investigator",
-    "displayName": "Investigator (sample 12)",
-    "email": "records-desk-sample-12@example.com"
+    "displayName": "Investigator",
+    "email": "records-requester-12@example.com"
    },
    "receivedBusinessDaysAgo": 1,
    "group": null,
@@ -265,8 +265,8 @@
    "description": "Requesting copies of records stating the locations speed cameras.",
    "requester": {
     "label": "Resident",
-    "displayName": "Resident (sample 13)",
-    "email": "records-desk-sample-13@example.com"
+    "displayName": "Resident",
+    "email": "records-requester-13@example.com"
    },
    "receivedBusinessDaysAgo": 0,
    "group": null,
@@ -286,8 +286,8 @@
    "description": "average daily traffic counts for the years: 2016 - 2020",
    "requester": {
     "label": "Requester",
-    "displayName": "Requester (sample 14)",
-    "email": "records-desk-sample-14@example.com"
+    "displayName": "Member of the public",
+    "email": "records-requester-14@example.com"
    },
    "receivedBusinessDaysAgo": 0,
    "group": null,

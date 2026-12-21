@@ -1,4 +1,4 @@
-# Records Desk: architecture
+# One Search: architecture
 
 One Forge app on Jira Service Management, Jira and Confluence, with Rovo. It stores nothing outside Atlassian and
 makes no outside calls. The production version is eligible for Runs on Atlassian (`forge eligibility -e production`).
@@ -16,7 +16,7 @@ flowchart LR
     subgraph SITE["Atlassian site"]
         ROVO["`**Rovo**
         agent and MCP server`"]
-        UI["`**Records Desk screens**
+        UI["`**One Search screens**
         request panel, Today page, settings`"]
         ROOM["`**Confluence**
         reading room`"]
@@ -97,7 +97,7 @@ sequenceDiagram
 sequenceDiagram
     autonumber
     actor O as Records officer
-    participant P as Records Desk panel
+    participant P as One Search panel
     participant J as Jira
     participant C as Confluence reading room
     actor A as Requester A
@@ -105,7 +105,7 @@ sequenceDiagram
     O->>P: Create search task on a shared item
     P->>J: One task, due on the earliest legal date, linked to every waiting request
     O->>J: Attaches the records to the task
-    O->>P: Release to 2 requests, with Also publish
+    O->>P: Release to 2 requests, with Publish
     P->>J: Request A gets its own reply with the files
     J-->>A: Email with the files
     P->>J: Request B gets its own reply with the files
@@ -121,7 +121,7 @@ sequenceDiagram
 | A request's state: received date, deadline steps, items, outcomes, sources and reasons, reply draft, what was sent | Jira issue property `records-desk` on the request |
 | JQL fields: `recordsStage`, `recordsOutcome`, `recordsDue`, `recordsItems`, `recordsSharesWith` | `jira:entityProperty` index of that property |
 | A search task's waiting requests and release record | Issue property on the task |
-| "Records Desk is on for this project" | Project property `records-desk-project` (also the panel's display condition) |
+| "One Search is on for this project" | Project property `records-desk-project` (also the panel's display condition) |
 | Settings per project (jurisdiction, time zone, closures, reading room, AI on/off) | Forge KVS |
 | The reading room index (published records, in chunks), model split and check caches, the link type id | Forge KVS |
 | Published datasets and released records | Confluence pages in the reading-room space |
@@ -133,11 +133,11 @@ sequenceDiagram
 |---|---|---|
 | `trigger` | `request-events` | Issue created, updated, commented (`ignoreSelf`) → queue |
 | `consumer` | `prepare-consumer` | Queue `records-desk-prepare` → `prepareWorker` (300 s timeout) |
-| `jira:issueContext` | `records-desk-panel` | The Records Desk panel on each request and search task |
-| `jiraServiceManagement:queuePage` | `records-desk-today` | Today: overdue, to answer or extend today, answers ready, due soon, shared searches, waiting; shown only in projects where Records Desk is on (display condition on the project property) |
+| `jira:issueContext` | `records-desk-panel` | The One Search panel on each request and search task |
+| `jiraServiceManagement:queuePage` | `records-desk-today` | Today: overdue, to answer or extend today, answers ready, due soon, shared searches, waiting; shown only in projects where One Search is on (display condition on the project property) |
 | `jira:projectSettingsPage` | `records-desk-settings` | One-click setup with sample data; jurisdiction, time zone, closures, reading room, AI |
 | `jira:entityProperty` | `records-desk-index` | JQL aliases over the request state |
-| `rovo:agent` | `records-desk-agent` | The Records Desk agent |
+| `rovo:agent` | `records-desk-agent` | The One Search agent |
 | `rovo:skill` | `records-triage` | Reusable triage skill (`app/skills/records-triage/SKILL.md`) |
 | `action` | six keys | `get-due-work`, `find-published`, `find-similar-requests`, `explain-deadline`, `get-request-brief`, `prepare-request` |
 | `rovo:mcp` | `records-desk-mcp` | The five read-only actions as MCP tools |
@@ -150,7 +150,7 @@ sequenceDiagram
 | `read:jira-work`, `write:jira-work` | Read requests; set Due date; comments, links, issue properties; create search tasks |
 | `read:jira-user` | Show who a request is from |
 | `manage:jira-configuration` | Create the "Shares records" issue link type once |
-| `manage:jira-project` | The project property that turns Records Desk on for a project |
+| `manage:jira-project` | The project property that turns One Search on for a project |
 | `read:servicedesk-request`, `write:servicedesk-request` | Request types; public replies with attachments; the sample requests |
 | `manage:servicedesk-customer` | Sample requesters (reserved `example.com` addresses, never delivered) |
 | `storage:app` | Forge KVS |

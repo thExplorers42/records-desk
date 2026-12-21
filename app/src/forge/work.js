@@ -177,7 +177,7 @@ export function setStopped(issueKey, stopped) {
 /** Send the reply to the requester as the clerk. Clarification questions in it pause or restart the clock. */
 export async function sendReply(issueKey, { text } = {}, accountId) {
   return mutate(issueKey, async ({ issue, settings, state }) => {
-    if (state.stopped) throw new UserError('Turn Records Desk back on for this request first.');
+    if (state.stopped) throw new UserError('Turn One Search back on for this request first.');
     const request = { key: issue.key, summary: issue.fields.summary };
     const blocks = replyFor(state, request, coreSettings(settings));
     const generated = toText(blocks);
@@ -272,7 +272,7 @@ export async function createSearchTask(issueKey, askId) {
     { type: 'p', text: `Records to gather: ${ask.text}` },
     { type: 'p', text: `${group.length} request${group.length === 1 ? ' is' : 's are'} waiting for these records. Each keeps its own due date and gets its own reply when you release them.` },
     ...group.map((g) => ({ type: 'p', text: `${g.issueKey} item ${g.n}${g.due ? `, due ${formatDate(g.due)}` : ''}: "${String(g.quote || g.text).slice(0, 300)}"` })),
-    { type: 'p', text: 'Attach the records to this task, then open Records Desk on this task and choose Release.' },
+    { type: 'p', text: 'Attach the records to this task, then open One Search on this task and choose Release.' },
   ];
   const waiting = group.map((g) => ({ issueKey: g.issueKey, askId: g.askId, n: g.n, due: g.due }));
   const fields = { project: { id: project.id }, issuetype: { id: type.id }, summary, description: blocksToAdf(desc), labels: [SEARCH_LABEL] };
@@ -363,7 +363,7 @@ function coversLabel(text, day) {
 /** Release the records on a search task: each waiting requester gets their own reply and the files. */
 export async function release(taskKey, { publish = false, title } = {}, accountId) {
   const { issue, settings, search } = await load(taskKey);
-  if (!search) throw new UserError('This is not a Records Desk search task.');
+  if (!search) throw new UserError('This is not a search task.');
   const sv = await searchView(issue, settings);
   const targets = sv.waiting.filter((w) => !w.released && !w.closed && w.exists);
   if (!targets.length) throw new UserError('Every waiting request has already had these records.');
@@ -374,7 +374,7 @@ export async function release(taskKey, { publish = false, title } = {}, accountI
 
   let page = search.page || null;
   if (publish && !page) {
-    if (!settings.readingRoom?.spaceId) throw new UserError('Set up the reading room in Space settings → Records Desk first.');
+    if (!settings.readingRoom?.spaceId) throw new UserError('Set up the reading room in Space settings → One Search first.');
     const pageTitle = (title || search.label || issue.fields.summary).slice(0, 200);
     const pageBody = (linkFiles) => releasePageBody({ summary: search.text || pageTitle, requests: targets, files: files.map((f) => f.filename), released: formatDate(today(settings)), covers: coversLabel(search.text, today(settings)), linkFiles });
     const p = await createPage({ spaceId: settings.readingRoom.spaceId, title: pageTitle, storage: pageBody(true), who: 'user' });

@@ -21,7 +21,7 @@ export function coverageOf(title = '', description = '') {
   m = /\s-\s((?:19|20)\d{2})(?:\s|$)/.exec(t);
   if (m) return { from: Number(m[1]), to: Number(m[1]), label: `${m[1]} only` };
   const d = String(description);
-  // Pages written by Records Desk state it plainly: "Covers: 2020 to 2025", "Covers: 2024", "Covers: 2014 to present".
+  // Pages written by One Search state it plainly: "Covers: 2020 to 2025", "Covers: 2024", "Covers: 2014 to present".
   m = /\bCovers:\s*((?:19|20)\d{2})(?:\s*(?:to|through|–|-)\s*((?:19|20)\d{2}|(?:the\s+)?present))?\b/i.exec(d);
   if (m) {
     const from = Number(m[1]);

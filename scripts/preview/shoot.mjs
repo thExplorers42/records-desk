@@ -1,4 +1,4 @@
-// Screenshots of Records Desk's screens drawn with Atlaskit components (host.jsx), from the component trees that
+// Screenshots of One Search's screens drawn with Atlaskit components (host.jsx), from the component trees that
 // scripts/render-ui.mjs saved in .dev/ui/. Uses the installed Google Chrome, headless.
 //
 //   npm --prefix scripts/preview install        (once)
@@ -21,9 +21,9 @@ fs.mkdirSync(SHOTS, { recursive: true });
 const WIDTH = { panel: 400, today: 1100, settings: 900 };
 // What the host draws around each screen, roughly, so a shot reads as it would on the site.
 const FRAME = {
-  panel: (w) => `<div style="width:${w}px;border:1px solid var(--ds-border);border-radius:6px;background:var(--ds-surface)"><div style="padding:10px 12px;font:var(--ds-font-heading-xsmall);border-bottom:1px solid var(--ds-border)">Records Desk</div><div id="root" style="padding:12px"></div></div>`,
-  today: (w) => `<div style="width:${w}px"><div style="font:var(--ds-font-heading-large);margin:0 0 16px">Records Desk</div><div id="root"></div></div>`,
-  settings: (w) => `<div style="width:${w}px"><div style="font:var(--ds-font-heading-large);margin:0 0 16px">Records Desk</div><div id="root"></div></div>`,
+  panel: (w) => `<div style="width:${w}px;border:1px solid var(--ds-border);border-radius:6px;background:var(--ds-surface)"><div style="padding:10px 12px;font:var(--ds-font-heading-xsmall);border-bottom:1px solid var(--ds-border)">One Search</div><div id="root" style="padding:12px"></div></div>`,
+  today: (w) => `<div style="width:${w}px"><div style="font:var(--ds-font-heading-large);margin:0 0 16px">One Search</div><div id="root"></div></div>`,
+  settings: (w) => `<div style="width:${w}px"><div style="font:var(--ds-font-heading-large);margin:0 0 16px">One Search</div><div id="root"></div></div>`,
 };
 
 const bundle = path.join(HERE, '.bundle.js');

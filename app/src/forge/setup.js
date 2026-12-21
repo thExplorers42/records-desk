@@ -1,4 +1,4 @@
-// Project setup from Project settings → Records Desk: turn it on, create the reading room, load sample requests.
+// Project setup from Project settings → One Search: turn it on, create the reading room, load sample requests.
 // Runs as the admin who clicks (asUser), so it needs no extra rights for the app user.
 
 import { kvs } from '@forge/kvs';
@@ -36,7 +36,7 @@ export async function enableProject(projectId, projectKey, enabled) {
 
 /** Create (or adopt) a Confluence space as the reading room. */
 export async function setupReadingRoom(projectId, projectKey, { spaceKey, create = true } = {}) {
-  if (!(await confluenceAvailable())) throw new UserError('Confluence is not available on this site. Records Desk will keep published records in its own storage instead.');
+  if (!(await confluenceAvailable())) throw new UserError('Confluence is not available on this site. One Search will keep published records in its own storage instead.');
   const key = String(spaceKey || `${projectKey}ROOM`).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
   if (!key) throw new UserError('Enter a space key.');
   let space = await getSpaceByKey(key);
@@ -80,7 +80,7 @@ function receivedDate(settings, businessDaysAgo) {
 
 async function sampleContext(projectKey) {
   const sd = await serviceDeskFor(projectKey);
-  if (!sd) throw new UserError(`${projectKey} is not a service project. Records Desk works on Jira Service Management projects.`);
+  if (!sd) throw new UserError(`${projectKey} is not a service project. One Search works on Jira Service Management projects.`);
   const type = pickRequestType(await requestTypes(sd.id));
   if (!type) throw new UserError('This service project has no request types.');
   return { sd, type };
@@ -110,7 +110,7 @@ async function loadedSamples(projectId, { probe = false } = {}) {
 
 export async function loadSampleRequests(projectId, projectKey, { limit = 4 } = {}) {
   const settings = await getSettings(projectId);
-  if (!settings.enabled) throw new UserError('Turn Records Desk on for this project first.');
+  if (!settings.enabled) throw new UserError('Turn One Search on for this project first.');
   // At the start of a run, sample requests someone has since deleted are forgotten, so they can be loaded again.
   const done = (await kvs.get(`loading:${projectId}`))
     ? (await kvs.get(`sample:${projectId}`)) || {}
@@ -120,7 +120,7 @@ export async function loadSampleRequests(projectId, projectKey, { limit = 4 } = 
     .filter((r) => !done[r.key])
     .sort((a, b) => (b.receivedBusinessDaysAgo || 0) - (a.receivedBusinessDaysAgo || 0))
     .slice(0, limit); // a few per call, so a call from the settings page stays well inside the 25-second limit
-  if (!todo.length) return { created: 0, remaining: 0, total: Object.keys(done).length, message: 'The sample requests are already loaded.' };
+  if (!todo.length) return { created: 0, remaining: 0, total: Object.keys(done).length, message: 'The example requests are already loaded.' };
   const { sd, type } = await sampleContext(projectKey);
   // The trigger leaves these requests alone while the loader prepares them itself, in arrival order.
   await kvs.set(`loading:${projectId}`, Date.now(), { ttl: { value: 5, unit: 'MINUTES' } });
@@ -143,7 +143,7 @@ export async function loadSampleRequests(projectId, projectKey, { limit = 4 } = 
     const total = Object.keys(done).length;
     const remaining = all.length - total;
     finished = remaining === 0;
-    return { created: created.length, remaining, total, keys: created, message: finished ? `${total} sample requests created. Records Desk is preparing them now.` : null };
+    return { created: created.length, remaining, total, keys: created, message: finished ? `${total} example requests added. One Search is preparing them now.` : null };
   } catch (e) {
     finished = true;
     throw e;
@@ -155,7 +155,7 @@ export async function loadSampleRequests(projectId, projectKey, { limit = 4 } = 
 /** The six-item letter, sent now: it arrives like a real request and is prepared the way a new request is. */
 export async function sendSampleLetter(projectId, projectKey) {
   const settings = await getSettings(projectId);
-  if (!settings.enabled) throw new UserError('Turn Records Desk on for this project first.');
+  if (!settings.enabled) throw new UserError('Turn One Search on for this project first.');
   const r = sampleRequests.requests.find((x) => x.key === LIVE_SAMPLE);
   const { sd, type } = await sampleContext(projectKey);
   const customer = await ensureCustomer(sd.id, r.requester.email, r.requester.displayName, 'user');
@@ -163,7 +163,7 @@ export async function sendSampleLetter(projectId, projectKey) {
   // The app created this request, so Jira's event for it is self-generated and the trigger's ignoreSelf filter drops
   // it. Queue the same job the trigger queues for a request that a person or an email sends.
   await enqueue({ type: 'prepare', issueKey: issue.issueKey, force: false }, { projectId });
-  return { key: issue.issueKey, message: `${issue.issueKey} arrived. Open it in a minute: Records Desk prepares it on arrival.` };
+  return { key: issue.issueKey, message: `${issue.issueKey} arrived. It is prepared within a minute.` };
 }
 
 export async function settingsInfo(projectId, projectKey) {

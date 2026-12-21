@@ -327,8 +327,8 @@ export async function handleComment(issueKey, commentId) {
     const still = state.asks.filter((a) => a.outcome === 'clarify');
     for (const a of updated) note += ` Item ${a.n} now reads: "${a.text}" (${OUTCOME_LABEL[a.outcome] || a.outcome}).`;
     note += updated.length
-      ? ` Check the updated item${updated.length === 1 ? '' : 's'} and the draft reply in the Records Desk panel.`
-      : ` Review their answer in the Records Desk panel and update the item${still.length === 1 ? '' : 's'} it clarifies.`;
+      ? ` Check the updated item${updated.length === 1 ? '' : 's'} and the draft reply in the One Search panel.`
+      : ` Review their answer in the One Search panel and update the item${still.length === 1 ? '' : 's'} it clarifies.`;
   }
   await saveState(issueKey, state);
   await addComment(issueKey, blocksToAdf([{ type: 'p', text: note }]), { internal: true }).catch(() => {});

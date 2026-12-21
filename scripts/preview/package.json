@@ -3,6 +3,7 @@
   "private": true,
   "description": "Draws UI Kit component trees (from scripts/render-ui.mjs) with the Atlaskit components UI Kit is built on, for local screenshots.",
   "dependencies": {
+    "@atlaskit/badge": "^22.0.1",
     "@atlaskit/button": "*",
     "@atlaskit/checkbox": "*",
     "@atlaskit/code": "*",
@@ -16,6 +17,8 @@
     "@atlaskit/lozenge": "*",
     "@atlaskit/modal-dialog": "*",
     "@atlaskit/primitives": "*",
+    "@atlaskit/progress-bar": "^5.3.7",
+    "@atlaskit/progress-tracker": "^11.4.5",
     "@atlaskit/section-message": "*",
     "@atlaskit/select": "*",
     "@atlaskit/spinner": "*",
