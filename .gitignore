@@ -4,3 +4,8 @@ node_modules/
 .DS_Store
 data/raw/
 __pycache__/
+# Bulk request text (regenerate with data/scripts; holds unfiltered personal data)
+data/derived/chicago_foia_requests_normalized.csv
+data/derived/chicago_already_public_matches.csv
+data/derived/chicago_near_dup_pairs.csv
+data/derived/chicago_example_candidates.txt

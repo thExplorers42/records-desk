@@ -1,0 +1,15 @@
+sample,key,dataset_id,dataset_name,row_in_file,department,original_date_received,original_date_due,requester_label,summary_written_by_us,received_business_days_before_load,group
+01,rlc-3am,u9qt-tv7d,FOIA Request Log - Transportation,7218,Transportation,2019-10-10,2019-10-18,Requester,"Red light camera video, Narragansett & Fullerton, 16 Sep 2019 (3:00 am)",6,rlc-video
+02,letter-6,7avf-ek45,FOIA Request Log - Finance,8962,Finance,2022-05-31,2022-06-07,Data website,Red light and speed camera data,5,
+03,rlc-4am-a,u9qt-tv7d,FOIA Request Log - Transportation,7189,Transportation,2019-10-15,2019-10-22,Requester,"Red light camera video, Narragansett & Fullerton, 16 Sep 2019 (4:00 am)",4,rlc-video
+04,pay-a,7avf-ek45,FOIA Request Log - Finance,2604,Finance,2025-10-27,2025-11-03,Website operator,"Camera and parking ticket payments by payment method, 2020-2025",4,payment-methods
+05,speed-2024,7avf-ek45,FOIA Request Log - Finance,3762,Finance,2025-03-07,2025-03-14,Research institute,"Speed camera tickets by camera and day, 2024",3,
+06,rlc-4am-b,u9qt-tv7d,FOIA Request Log - Transportation,7142,Transportation,2019-10-17,2019-10-24,Requester,Video footage request: Fullerton & Narragansett,3,rlc-video
+07,manuals,7avf-ek45,FOIA Request Log - Finance,3888,Finance,2025-02-14,2025-02-24,Resident,Operation manuals for red light and speed camera equipment,3,
+08,revenue-2025,7avf-ek45,FOIA Request Log - Finance,2949,Finance,2025-08-20,2025-08-27,Resident,"Red light and speed camera revenue, January to July 2025",2,revenue
+09,pay-b,7avf-ek45,FOIA Request Log - Finance,2521,Finance,2025-11-05,2025-11-13,Resident,FOIA request: ticket payment methods,2,payment-methods
+10,data-sharing,u9qt-tv7d,FOIA Request Log - Transportation,2681,Transportation,2022-11-01,2022-11-16,Requester,Speed camera program data sharing agreements,2,
+11,revenue-tickets,7avf-ek45,FOIA Request Log - Finance,591,Finance,2026-09-14,2026-09-21,Newsroom,Speed camera ticket revenue records,1,revenue
+12,all-fines,7avf-ek45,FOIA Request Log - Finance,15615,Finance,2016-09-15,2016-09-22,Investigator,Red light and speed camera records,1,
+13,speed-locations,7avf-ek45,FOIA Request Log - Finance,14213,Finance,2018-09-26,2018-10-03,Resident,Speed camera locations,0,
+14,traffic-counts,u9qt-tv7d,FOIA Request Log - Transportation,4768,Transportation,2021-06-23,2021-06-30,Requester,Traffic counts 2016-2020,0,
