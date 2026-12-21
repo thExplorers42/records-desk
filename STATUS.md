@@ -1,55 +1,69 @@
 # STATUS: records-requests ("Records Desk")
 
-**Phase:** 5 (build) is done on the backend: the golden journey runs end to end on the demo site. Next is phase 6
-(tests and a fresh install), then phase 7 (UI pass), which needs a browser login (BLOCKERS.md #1).
+**Phase:** 6 (test hard) is nearly done and 7 (UI pass) is under way, using local renders of the real screens (see
+"UI review" below) until a browser can sign in to the demo site (BLOCKERS.md #1). Phase 8 (submission kit) is next.
+Deadline: 2026-12-22 20:00 UTC.
 
 ## Where things are
 - **Demo site:** [demo site]
-  - JSM project **PRR** "City Records Office" (id 10215, service desk 25), enabled in Records Desk.
+  - JSM project **PRR** "City Records Office" (id 10215, service desk 25), on in Records Desk.
   - Reading room: Confluence space **PRRROOM** (25 real City of Chicago dataset pages, with the City's disclaimer).
-  - Requests PRR-1…13 are the real sample requests; PRR-15 is the six-item letter (sent live, prepared on arrival);
-    PRR-14 is a released shared search; PRR-16 is a test request for the clarification loop (title starts "TEST").
-  - PRR2 is the older sandbox; not used by the app.
-- **App:** Forge app "Records Desk", development environment, installed on the site (Jira + Confluence).
-- **Harness:** `scripts/dev.sh <op> '<json>'` calls the token-guarded dev web trigger (ops in `app/src/dev.js`);
-  `scripts/atl.sh` calls REST as the developer; `scripts/forge.sh` runs forge with the context-pack credentials.
+  - PRR-1…13: the real sample requests. PRR-15: the six-item letter (prepared on arrival). PRR-14: a released shared
+    search (PRR-2 + PRR-5). PRR-12: answered with a link. Test requests PRR-16 and PRR-17 were deleted.
+  - **PRR2**: the fresh-install sandbox (PRR2ROOM). Turned **off** in Records Desk (D25) so it does not match PRR.
+- **App:** Forge app "Records Desk".
+  - development: installed on the demo site (Jira + Confluence), carries the dev harness (D14, D20).
+  - production: 2.0.0, no web trigger, **eligible for Runs on Atlassian** (`forge eligibility`, D20). Not installed
+    anywhere yet; judges install it from the distribution link (BLOCKERS.md #5).
+- **Scripts:**
+  - `scripts/deploy.sh development|production`: deploy (development adds the harness for that deploy only).
+  - `scripts/dev.sh <op> '<json>'`: the token-guarded harness (ops in `app/src/dev.js`, including `resolve`).
+  - `scripts/atl.sh`: REST as the developer. `scripts/forge.sh`: forge with the context-pack credentials.
+  - `scripts/render-ui.mjs`: renders every screen from real resolver responses (capture, then render).
+  - `scripts/preview/shoot.mjs`, `sheet.mjs`: draw renders with Atlaskit in headless Chrome (`npm --prefix scripts/preview install` once).
 
 ## What works (verified on the demo site, with `forge logs`)
-- **Arrival:** a request created by a person fires the trigger → queue → preparation (model split ~1.3 s, check of
-  published matches ~1–2 s): items, due date (Jira Due date field set), matches, outcomes, draft reply, internal note,
-  links between look-alike requests.
-- **Outcomes on the real samples:** published (speed camera locations, traffic counts), shared (two payment-method
-  requests; two red-light-video requests, despite the model rewording the intersection), clarify ("All … Fines &
-  Records"), search, partly published with the gap explained (six-item letter: "It does not include a split by speed
-  band"; "It covers July 1, 2014 to the present, so earlier records are not in it").
-- **Clerk actions:** send reply (public comment as the clerk, published items marked done); clarification (question
-  sent, requester's answer recorded, the model rewrites the item from the answer and it is checked again); extension
-  (notice with citation, Due date moved, only once); shared search task (one Task linked to every waiting request,
-  due on the earliest date); release (files attached to each request with its own message, task closed).
-- **JQL:** `recordsStage`, `recordsOutcome`, `recordsDue`, `recordsItems`, `recordsSharesWith` all return the
-  expected requests.
-- **Rovo / MCP actions:** get-due-work, find-published, find-similar-requests, explain-deadline,
-  get-request-brief and prepare-request all answer through the harness.
-- **Tests:** `cd app && npm test` → 45/45. `forge lint` clean.
+- **Arrival:** trigger → queue → preparation (model split ~1.3 s, model check of published matches ~1–2 s): items,
+  due date (Jira Due date set), matches, outcomes, draft reply, internal note, links between look-alike requests.
+  A later look-alike prepares the earlier request again so both show the shared search (D24).
+- **Outcomes on the samples:** published (speed camera locations, traffic counts); shared (two payment-method
+  requests); clarify ("All … Fines & Records"); search; partly published with the gap explained.
+- **Clerk actions:** send reply; clarification (question sent, requester's answer read into the item by the model,
+  item checked again, and the rewrite survives later preparations, D27); extension (citation, Due date moved,
+  once); shared search task (linked to every waiting request, due on the earliest date); release (files to each
+  request with its own message; optional reading-room page with a "Covers" line).
+- **Fresh install** (PRR2, earlier today): enable → reading room → 25 pages → 13 samples → letter → reply → shared
+  search → release with publish. Setup is now one click on the settings page, in short calls (D28).
+- **JQL:** `recordsStage`, `recordsOutcome` (incl. `shared`), `recordsDue <= 5d`, `recordsItems`, `recordsSharesWith`.
+- **Rovo / MCP actions:** get-due-work, find-published, find-similar-requests, explain-deadline, get-request-brief,
+  prepare-request answer through the harness. Agent chat and MCP client proof need BLOCKERS #1 and #2.
+- **Tests:** `cd app && npm test` → 62/62. `forge lint` clean.
+
+## UI review (local renders of the real screens)
+Done: settings first run (one-click setup, progress, next step), Today (Answered tab, shared searches not yet
+started), panel states (letter, shared, clarify, clarified, published, answered, released, extended, overdue,
+search task, preparing, off, error). Fixed: centred row text, squeezed lozenges, duplicate "also asked" line,
+"1 hours ago", countdown on answered requests, Extend on answered requests, gap lists without "or", the placeholder
+date in the closure picker. Next: the modals (reply, item, extension, release, "How?").
 
 ## Next
-1. Phase 6: tests for `state.js`, `view.js`, `pageToSource`, `textToAdf`; a fresh install on a new JSM project
-   (enable → reading room → samples → golden journey); remove the dev harness before the production deploy.
-2. Phase 7: UI pass on the panel, Today page and settings (needs BLOCKERS #1).
-3. Phase 8: README with judge install steps (including MCP), Devpost text, 3-minute story-first demo script,
-   architecture diagram. Then DONE.md.
-4. Buddy check on SDL (WATCH.md): SDL waits for shi's reset at 04:40 UTC; resume it then if nobody has.
+1. Finish the UI pass on the modals; capture renders for the README.
+2. Phase 8: README (judge install steps incl. MCP, attribution), Devpost text, story-first 3-minute demo script,
+   architecture diagram, DEMO-NUMBERS.md from the actual run. Then a demo reset plan for the film.
+3. DONE.md with proof and the human steps left.
+4. Buddy check on SDL (WATCH.md) every ~45 minutes.
 
 ## Blockers
-See BLOCKERS.md: browser login for the UI pass (#1), MCP admin switch (#2), knowledge-base link (#3), token expiry
-around 2026-12-25 (#4).
+See BLOCKERS.md: browser login for real screenshots and the film (#1), MCP admin switch (#2), knowledge-base link
+(#3), token expiry around 2026-12-25 (#4), submission accounts and the distribution link (#5).
 
 ## Log
 - 2026-12-21: briefs read; competition check; LLM spike; PRR2 sandbox; Chicago data pipeline and matcher.
 - 2026-12-21 (yog): research A/B/C done (`research/`); deadline engine, calendars, splitter; USER, DATA,
   JUDGING-PLAN, SPEC; decisions D1–D9.
-- 2026-12-21 00:00–01:15 UTC: Forge app built (manifest, pipeline, panel, Today, settings, Rovo agent, MCP,
-  reading room, sample loader, harness); deployed; PRR created and loaded. yog hit its limit at 01:15.
-- 2026-12-21 03:20–04:30 UTC: model check of published matches; look-alike matching on the requester's words;
-  breadth rule kept against the model; clarification answers read into items; release/automation fix; extension
-  wording; decisions D10–D19; BLOCKERS.md.
+- 2026-12-21 00:00–01:15 UTC: Forge app built and deployed; PRR created and loaded. yog hit its limit at 01:15.
+- 2026-12-21 03:20–04:10 UTC: model check of published matches; look-alike matching on the requester's words;
+  clarification answers read into items; release/automation fix; fresh install on PRR2; D10–D19.
+- 2026-12-21 04:10–05:00 UTC: Today "Answered" tab; production deploy (Runs on Atlassian eligible); look-alike
+  refresh; local screen renders; one-click setup; clarified items survive preparation; D20–D29. SDL buddy resumed
+  automatically at 04:40 on shi.

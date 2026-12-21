@@ -37,4 +37,10 @@ end to end on the demo site through the development harness (see STATUS.md).
   stop working after that until it is replaced.
 
 ## 5. Submission (when the kit is ready)
-- Devpost submission, the YouTube upload of the demo film, and the app's distribution link need the user's accounts.
+- **Installation link for judges (5 minutes, developer console, needs a browser login):** open
+  https://developer.atlassian.com/console/myapps/d6488451-8ff1-424f-8813-72b963453509/manage/distribution →
+  Edit → turn sharing on and answer the privacy and security questions (Records Desk stores data only in Atlassian:
+  Forge storage and Jira issue properties; no external calls; production is eligible for Runs on Atlassian) →
+  Save → choose the **production** environment and Jira (Confluence is added with it) → copy the installation link
+  into README.md and the Devpost form. Production 2.0.0 is already deployed for this.
+- Devpost submission and the YouTube upload of the demo film need the user's accounts.
