@@ -41,3 +41,34 @@ export function adfToText(node) {
   const inner = (node.content || []).map(adfToText).join(node.type === 'doc' || node.type === 'bulletList' || node.type === 'orderedList' ? '\n' : '');
   return node.type === 'paragraph' || node.type === 'listItem' || node.type === 'heading' ? `${inner}\n` : inner;
 }
+
+const URL_RE = /https?:\/\/[^\s<>()"]+[^\s<>()".,;:!?]/g;
+
+function linkified(line) {
+  const out = [];
+  let last = 0;
+  for (const m of line.matchAll(URL_RE)) {
+    if (m.index > last) out.push({ type: 'text', text: line.slice(last, m.index) });
+    out.push({ type: 'text', text: m[0], marks: [{ type: 'link', attrs: { href: m[0] } }] });
+    last = m.index + m[0].length;
+  }
+  if (last < line.length) out.push({ type: 'text', text: line.slice(last) });
+  return out;
+}
+
+/** Plain text a clerk edited → ADF: blank lines separate paragraphs, line breaks are kept, URLs become links. */
+export function textToAdf(text) {
+  const paras = String(text || '').replace(/\r\n/g, '\n').split(/\n\s*\n/);
+  const content = [];
+  for (const para of paras) {
+    const lines = para.split('\n').map((l) => l.replace(/\s+$/, ''));
+    if (!lines.some((l) => l.trim())) continue;
+    const inner = [];
+    lines.forEach((l, i) => {
+      if (i > 0) inner.push({ type: 'hardBreak' });
+      inner.push(...linkified(l.replace(/^ {1,3}(?=\S)/, '')));
+    });
+    content.push({ type: 'paragraph', content: inner });
+  }
+  return { version: 1, type: 'doc', content };
+}

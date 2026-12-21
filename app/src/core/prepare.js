@@ -49,6 +49,32 @@ export function verifiedModelAsks(text, modelSplit) {
   return out;
 }
 
+function words(s) {
+  return String(s || '').toLowerCase().match(/[a-z0-9']+/g) || [];
+}
+
+/** Share of `a`'s words that also appear in `b`. */
+function overlap(a, b) {
+  const wa = words(a);
+  if (!wa.length) return 0;
+  const wb = new Set(words(b));
+  return wa.filter((w) => wb.has(w)).length / wa.length;
+}
+
+/**
+ * Whether to use the model's asks. For a numbered letter the rules already find the items, so the model must
+ * cover every item (it may restate them, not drop or merge them away).
+ */
+export function chooseAsks(det, modelAsks) {
+  if (!modelAsks.length) return { useModel: false, reason: 'no model asks' };
+  if (det.method === 'list' && det.asks.length >= 2) {
+    if (modelAsks.length < det.asks.length - 1 || modelAsks.length > det.asks.length + 3) return { useModel: false, reason: 'item count differs' };
+    const missed = det.asks.filter((d) => !modelAsks.some((m) => overlap(d.quote, m.quote) >= 0.5 || overlap(m.quote, d.quote) >= 0.8));
+    if (missed.length) return { useModel: false, reason: `item ${missed[0].n} not covered` };
+  }
+  return { useModel: true };
+}
+
 const REASON_ORDER = { conflict: 0, address: 1, reference: 1, date: 2, time: 2, columns: 3, coverage: 3, check: 3, wording: 4 };
 
 function topReasons(reasons = [], n = 3) {
@@ -85,6 +111,56 @@ function compactShared(s) {
 }
 
 /**
+ * One ask with its matches and outcome. A clerk's outcome (edited) and a closed item (done) are kept.
+ * Used when preparing a request and when re-checking one item after the requester clarifies it.
+ */
+export function buildAsk(raw, { id, prev = null, matchText, sources = [], others = [], openAsks = [], todayYear }) {
+  const text = matchText || raw.text;
+  const published = matchPublished(text, sources, { todayYear });
+  const shared = matchAsks({ text }, others);
+  const keep = prev?.outcome === 'done' || prev?.edited;
+  const base = { ...raw, edited: Boolean(keep), outcome: prev?.outcome };
+  const decision = decideOutcome(base, published, shared, { todayYear });
+  const ask = {
+    id,
+    n: raw.n,
+    text: prev?.edited && prev.text ? prev.text : raw.text,
+    quote: raw.quote,
+    label: prev?.label || raw.label || null,
+    outcome: decision.outcome,
+    why: prev?.outcome === 'done' ? (prev.why || 'Answered.') : decision.why,
+    edited: Boolean(prev?.edited),
+    searchTask: prev?.searchTask || (decision.with?.searchTask ?? null),
+  };
+  if (prev?.doneNote) ask.doneNote = prev.doneNote;
+  const keepRef = (k) => (keep && prev?.[k] ? prev[k] : null);
+  const src = decision.source ? compactSource(decision.source) : keepRef('source');
+  const partial = decision.partial ? compactSource(decision.partial) : keepRef('partial');
+  const helpful = decision.helpful ? compactSource(decision.helpful) : keepRef('helpful');
+  if (src) ask.source = src;
+  if (partial) ask.partial = partial;
+  if (helpful) ask.helpful = helpful;
+  if (decision.with) {
+    ask.shared = compactShared(decision.with);
+    const other = openAsks.find((o) => o.issueKey === decision.with.issueKey && o.n === decision.with.n);
+    if (other?.searchTask && !ask.searchTask) ask.searchTask = other.searchTask;
+  } else if (keep && prev?.shared) {
+    ask.shared = prev.shared;
+  }
+  if (decision.outcome === 'clarify') {
+    ask.missing = decision.missing || prev?.missing || null;
+    ask.question = prev?.question || raw.question || clarificationQuestion(ask, ask.missing || []);
+  }
+  const related = [];
+  for (const m of published) if (m.verdict === 'related' && related.length < 1 && m.source.id !== ask.source?.id) related.push({ kind: 'source', ...compactSource(m) });
+  for (const sh of shared) if (sh.verdict === 'related' && related.length < 3) related.push({ kind: 'request', ...compactShared(sh) });
+  // A clerk can choose "published" for an item only when there is something published to point to.
+  if (!ask.source && !ask.partial && !ask.helpful && published[0]) ask.candidate = compactSource(published[0]);
+  if (related.length) ask.related = related;
+  return ask;
+}
+
+/**
  * @param input.request   { key, summary, description, received }
  * @param input.settings  { jurisdiction, closures, targetDays, office, track }
  * @param input.modelSplit optional output of the model split (llm.js)
@@ -107,7 +183,8 @@ export function prepareRequest(input) {
   const text = `${request.description || ''}`.trim() || `${request.summary || ''}`;
   const det = splitRequest(text);
   const modelAsks = verifiedModelAsks(text, modelSplit);
-  const useModel = modelAsks.length > 0;
+  const choice = chooseAsks(det, modelAsks);
+  const useModel = choice.useModel;
   const rawAsks = useModel ? modelAsks : det.asks.map((a) => ({ ...a, label: null }));
   const context = (useModel ? modelSplit.context : det.context) || '';
   const prevById = new Map((previous?.asks || []).map((a) => [a.id, a]));
@@ -119,38 +196,8 @@ export function prepareRequest(input) {
     const id = askId(raw.n, raw.quote);
     const prev = prevById.get(id);
     const matchText = [raw.text, raw.refersToPrevious && i > 0 ? periodCues(rawAsks[i - 1].text) : '', context].filter(Boolean).join(' ');
-    const published = matchPublished(matchText, sources, { todayYear });
-    const shared = matchAsks({ text: matchText }, others);
-    const base = { ...raw, edited: prev?.edited || false, outcome: prev?.outcome };
-    const decision = decideOutcome(base, published, shared, { todayYear });
-    const ask = {
-      id,
-      n: raw.n,
-      text: prev?.edited && prev.text ? prev.text : raw.text,
-      quote: raw.quote,
-      label: prev?.label || raw.label || null,
-      outcome: decision.outcome,
-      why: decision.why,
-      edited: Boolean(prev?.edited),
-      searchTask: prev?.searchTask || (decision.with?.searchTask ?? null),
-    };
-    if (decision.source) ask.source = compactSource(decision.source);
-    if (decision.partial) ask.partial = compactSource(decision.partial);
-    if (decision.helpful) ask.helpful = compactSource(decision.helpful);
-    if (decision.with) {
-      ask.shared = compactShared(decision.with);
-      linkKeys.add(decision.with.issueKey);
-      const other = openAsks.find((o) => o.issueKey === decision.with.issueKey && o.n === decision.with.n);
-      if (other?.searchTask && !ask.searchTask) ask.searchTask = other.searchTask;
-    }
-    if (decision.outcome === 'clarify') {
-      ask.missing = decision.missing;
-      ask.question = prev?.question || raw.question || clarificationQuestion(ask, decision.missing);
-    }
-    const related = [];
-    for (const m of published) if (m.verdict === 'related' && related.length < 1 && m.source.id !== ask.source?.id) related.push({ kind: 'source', ...compactSource(m) });
-    for (const s of shared) if (s.verdict === 'related' && related.length < 3) related.push({ kind: 'request', ...compactShared(s) });
-    if (related.length) ask.related = related;
+    const ask = buildAsk(raw, { id, prev, matchText, sources, others, openAsks, todayYear });
+    if (ask.shared?.issueKey) linkKeys.add(ask.shared.issueKey);
     asks.push(ask);
   });
 
@@ -181,6 +228,7 @@ export function prepareRequest(input) {
         target: Boolean(deadline.target),
       },
       method: useModel ? 'model' : det.method,
+      modelNote: modelSplit && !useModel ? choice.reason : null,
       context: context || null,
       instructions: (useModel ? modelSplit.instructions : det.instructions)?.slice(0, 5) || [],
       asks,

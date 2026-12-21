@@ -2,17 +2,274 @@ app:
   id: ari:cloud:ecosystem::app/d6488451-8ff1-424f-8813-72b963453509
   runtime:
     name: nodejs24.x
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  rovo:
+    tag: records
+    description: Public-records requests with legal deadlines, published-record matches and shared searches
+    keywords:
+      - foia
+      - public-records
+      - deadlines
+
 modules:
+  # Arrival: every new or changed request in an enabled project is queued and prepared.
+  trigger:
+    - key: request-events
+      function: onIssueEvent
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+        - avi:jira:commented:issue
+      filter:
+        ignoreSelf: true
+        onError: RECEIVE_AND_LOG
+  consumer:
+    - key: prepare-consumer
+      queue: records-desk-prepare
+      function: prepareWorker
+
+  # Where the clerk works.
+  jira:issueContext:
+    - key: records-desk-panel
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: Records Desk
+      label: Records Desk
+      displayConditions:
+        entityPropertyExists:
+          entity: project
+          propertyKey: records-desk-project
+  # Index part of the request state so JQL, filters and queues can use it (e.g. recordsStage = ready).
+  jira:entityProperty:
+    - key: records-desk-index
+      entityType: issue
+      propertyKey: records-desk
+      values:
+        - path: index.stage
+          type: string
+          searchAlias: recordsStage
+        - path: index.outcomes
+          type: string
+          searchAlias: recordsOutcome
+        - path: index.due
+          type: date
+          searchAlias: recordsDue
+        - path: index.items
+          type: number
+          searchAlias: recordsItems
+        - path: index.shares
+          type: string
+          searchAlias: recordsSharesWith
+  jiraServiceManagement:queuePage:
+    - key: records-desk-today
+      resource: today
+      resolver:
+        function: resolver
+      render: native
+      title: Records Desk
+  jira:projectSettingsPage:
+    - key: records-desk-settings
+      resource: settings
+      resolver:
+        function: resolver
+      render: native
+      title: Records Desk
+
+  # Rovo: an agent for records staff, a skill, and the same read-only tools over MCP.
+  rovo:agent:
+    - key: records-desk-agent
+      name: Records Desk
+      description: Helps records officers see what is due, what is already published, and which requests ask for the same records.
+      prompt: |
+        You help a public-records officer who answers records requests (FOIA and similar laws) in Jira Service Management.
+        Use your actions to answer from the office's own requests and its reading room. Never guess.
+        - "What's due" questions: call get-due-work. List each request with its key, due date, days left and what is ready to send.
+        - "Is X already public / published?": call find-published with the user's words. Give the title, the link and why it matches.
+          If it only partly covers the question, say which part.
+        - "Has anyone else asked for this?": call find-similar-requests. Say whether the match is the same records or only related, with the reason.
+        - "Why is PRR-12 due on that date?": call explain-deadline and quote each step with its citation.
+        - "Summarise PRR-12": call get-request-brief.
+        - "Prepare PRR-12 again": call prepare-request.
+        Rules: you do not give legal advice; you report what the configured rule says and cite it. You never send anything to a
+        requester; replies are reviewed and sent by a person in Jira. Never describe a requester's motives or say a request was
+        written by AI. Keep answers short and use the request keys so the user can click through.
+      conversationStarters:
+        - What's due this week, and what can I send today?
+        - Is speed camera violation data already published?
+        - Has anyone else asked for red light camera video at Fullerton and Narragansett?
+      actions:
+        - get-due-work
+        - find-published
+        - find-similar-requests
+        - explain-deadline
+        - get-request-brief
+        - prepare-request
+      skills:
+        - records-triage
+  rovo:skill:
+    - key: records-triage
+      source:
+        dir: skills/records-triage
+      dependencies:
+        tools:
+          - get-due-work
+          - find-published
+          - find-similar-requests
+          - explain-deadline
+          - get-request-brief
+  rovo:mcp:
+    - key: records-desk-mcp
+      name: Records Desk
+      tools:
+        - get-due-work
+        - find-published
+        - find-similar-requests
+        - explain-deadline
+        - get-request-brief
+  action:
+    - key: get-due-work
+      name: Get due work
+      function: actionDueWork
+      actionVerb: GET
+      description: |
+        List open public-records requests that are due soon, with due dates, days left, items and what is ready to send.
+      inputs:
+        days:
+          title: Business days ahead
+          type: number
+          required: false
+          description: How many business days ahead to look. Default 5.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Limit to one Jira project, for example PRR.
+    - key: find-published
+      name: Find published records
+      function: actionFindPublished
+      actionVerb: GET
+      description: |
+        Check whether records are already published in the office's reading room or open data, and explain the match.
+      inputs:
+        question:
+          title: What records
+          type: string
+          required: true
+          description: The records the user is asking about, in plain words.
+    - key: find-similar-requests
+      name: Find similar requests
+      function: actionFindSimilar
+      actionVerb: GET
+      description: |
+        Find open requests that ask for the same or related records, with the reasons (place, date, wording).
+      inputs:
+        text:
+          title: Request text
+          type: string
+          required: false
+          description: Words describing the records. Give this or an issue key.
+        issueKey:
+          title: Request key
+          type: string
+          required: false
+          description: A request to compare with the others, for example PRR-12.
+    - key: explain-deadline
+      name: Explain deadline
+      function: actionExplainDeadline
+      actionVerb: GET
+      description: |
+        Explain how a request's legal due date was calculated, step by step, with the citation for each step.
+      inputs:
+        issueKey:
+          title: Request key
+          type: string
+          required: true
+          description: The request, for example PRR-12.
+    - key: get-request-brief
+      name: Get request brief
+      function: actionRequestBrief
+      actionVerb: GET
+      description: |
+        Summarise a request: its items, the outcome of each (published, shared, search, clarify), linked requests and the reply status.
+      inputs:
+        issueKey:
+          title: Request key
+          type: string
+          required: true
+          description: The request, for example PRR-12.
+    - key: prepare-request
+      name: Prepare request again
+      function: actionPrepare
+      actionVerb: TRIGGER
+      description: |
+        Prepare a request again: recompute the due date, split it into items and check for published records and look-alike requests.
+      inputs:
+        issueKey:
+          title: Request key
+          type: string
+          required: true
+          description: The request, for example PRR-12.
+
+  # Development harness (see src/dev.js): answers only when DEV_TOKEN is set. Removed before the production deploy.
   webtrigger:
-    - key: spike-llm
-      function: spikeLlm
+    - key: records-desk-dev
+      function: devHarness
   llm:
     - key: records-llm
       model:
         - claude
+
   function:
-    - key: spikeLlm
-      handler: spike.run
+    - key: resolver
+      handler: index.resolver
+    - key: onIssueEvent
+      handler: index.onIssueEvent
+    - key: prepareWorker
+      handler: index.prepareWorker
+      timeoutSeconds: 300
+    - key: actionDueWork
+      handler: index.actionDueWork
+    - key: actionFindPublished
+      handler: index.actionFindPublished
+    - key: actionFindSimilar
+      handler: index.actionFindSimilar
+    - key: actionExplainDeadline
+      handler: index.actionExplainDeadline
+    - key: actionRequestBrief
+      handler: index.actionRequestBrief
+    - key: actionPrepare
+      handler: index.actionPrepare
+    - key: devHarness
+      handler: dev.devHarness
+
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: today
+    path: src/frontend/today.jsx
+  - key: settings
+    path: src/frontend/settings.jsx
+
 permissions:
   scopes:
     - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - manage:jira-configuration
+    - manage:jira-project
+    - read:servicedesk-request
+    - write:servicedesk-request
+    - manage:servicedesk-customer
+    - storage:app
+    - read:page:confluence
+    - write:page:confluence
+    - read:space:confluence
+    - write:confluence-space
+    - search:confluence
+    - read:confluence-content.summary

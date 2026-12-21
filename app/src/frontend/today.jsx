@@ -1,0 +1,155 @@
+import React, { useEffect, useState } from 'react';
+import ForgeReconciler, {
+  Box, Stack, Inline, Text, Heading, Lozenge, Button, Link, DynamicTable, Tabs, Tab, TabList, TabPanel, Spinner,
+  SectionMessage, EmptyState, xcss,
+} from '@forge/react';
+import { invoke, rovo } from '@forge/bridge';
+
+const statStyle = xcss({
+  padding: 'space.150',
+  borderRadius: 'border.radius.200',
+  borderWidth: 'border.width',
+  borderStyle: 'solid',
+  borderColor: 'color.border',
+  minWidth: '140px',
+});
+const pad = xcss({ paddingBlock: 'space.200' });
+
+function Stat({ n, label, tone }) {
+  return (
+    <Box xcss={statStyle}>
+      <Stack space="space.050">
+        <Heading size="large" as="div">{String(n)}</Heading>
+        <Text size="small" color={tone || 'color.text.subtle'}>{label}</Text>
+      </Stack>
+    </Box>
+  );
+}
+
+const keyCell = (key) => <Link href={`/browse/${key}`}>{key}</Link>;
+
+function requestRows(rows) {
+  return rows.map((r) => ({
+    key: r.key,
+    cells: [
+      { key: 'key', content: keyCell(r.key) },
+      { key: 'summary', content: <Text maxLines={2}>{r.summary}</Text> },
+      { key: 'due', content: <Stack space="space.0"><Text>{r.dueLabel}</Text></Stack> },
+      { key: 'left', content: <Lozenge appearance={r.tone}>{r.daysLabel}</Lozenge> },
+      { key: 'items', content: <Text size="small" color="color.text.subtle">{r.items}</Text> },
+      { key: 'stage', content: <Text size="small">{r.stageLabel}</Text> },
+    ],
+  }));
+}
+
+const REQUEST_HEAD = {
+  cells: [
+    { key: 'key', content: 'Request', width: 8 },
+    { key: 'summary', content: 'Summary', width: 30 },
+    { key: 'due', content: 'Due', width: 13 },
+    { key: 'left', content: 'Time left', width: 14 },
+    { key: 'items', content: 'Items', width: 25 },
+    { key: 'stage', content: 'Next', width: 10 },
+  ],
+};
+
+function Requests({ rows, empty }) {
+  if (!rows.length) return <Box xcss={pad}><Text color="color.text.subtle">{empty}</Text></Box>;
+  return <DynamicTable head={REQUEST_HEAD} rows={requestRows(rows)} rowsPerPage={20} />;
+}
+
+function Searches({ rows }) {
+  if (!rows.length) return <Box xcss={pad}><Text color="color.text.subtle">No shared searches are open. Create one from an item marked Search or Shared.</Text></Box>;
+  return (
+    <DynamicTable
+      head={{ cells: [{ key: 'key', content: 'Task', width: 10 }, { key: 'summary', content: 'Records', width: 45 }, { key: 'due', content: 'Due', width: 15 }, { key: 'waiting', content: 'Waiting requests', width: 30 }] }}
+      rows={rows.map((s) => ({
+        key: s.key,
+        cells: [
+          { key: 'key', content: keyCell(s.key) },
+          { key: 'summary', content: <Text maxLines={2}>{s.summary}</Text> },
+          { key: 'due', content: <Text>{s.dueLabel}</Text> },
+          { key: 'waiting', content: <Inline space="space.075" shouldWrap>{s.waiting.map((k) => <Box key={k}>{keyCell(k)}</Box>)}</Inline> },
+        ],
+      }))}
+    />
+  );
+}
+
+function Lookalikes({ rows }) {
+  if (!rows.length) return <Box xcss={pad}><Text color="color.text.subtle">No new requests this week ask for records another open request is already waiting for.</Text></Box>;
+  return (
+    <DynamicTable
+      head={{ cells: [{ key: 'key', content: 'Request', width: 10 }, { key: 'summary', content: 'Summary', width: 45 }, { key: 'links', content: 'Same records as', width: 25 }, { key: 'due', content: 'Due', width: 20 }] }}
+      rows={rows.map((r) => ({
+        key: r.key,
+        cells: [
+          { key: 'key', content: keyCell(r.key) },
+          { key: 'summary', content: <Text maxLines={2}>{r.summary}</Text> },
+          { key: 'links', content: <Inline space="space.075" shouldWrap>{r.links.map((k) => <Box key={k}>{keyCell(k)}</Box>)}</Inline> },
+          { key: 'due', content: <Text>{r.dueLabel}</Text> },
+        ],
+      }))}
+    />
+  );
+}
+
+function App() {
+  const [data, setData] = useState(null);
+  const load = async () => setData(await invoke('today.load'));
+  useEffect(() => { load(); }, []);
+  if (!data) return <Spinner label="Loading" />;
+  if (data.error) return <SectionMessage appearance="error"><Text>{data.error}</Text></SectionMessage>;
+  if (!data.enabled) {
+    return <EmptyState header="Records Desk is off for this project" description="A project admin can turn it on in Project settings → Records Desk." />;
+  }
+  const c = data.counts;
+  const askRovo = async () => {
+    try {
+      await rovo.open({ type: 'forge', agentKey: 'records-desk-agent', agentName: 'Records Desk', prompt: "What's due this week, and what can I send today?" });
+    } catch (e) {
+      // Rovo is not available on this site
+    }
+  };
+  return (
+    <Stack space="space.300">
+      <Inline spread="space-between" alignBlock="center">
+        <Stack space="space.050">
+          <Heading size="medium">Today</Heading>
+          <Text color="color.text.subtle">{`${data.today} · ${data.office} · ${data.law}`}</Text>
+        </Stack>
+        <Inline space="space.100">
+          <Button onClick={askRovo}>Ask Records Desk in Rovo</Button>
+          <Button appearance="subtle" onClick={load}>Refresh</Button>
+        </Inline>
+      </Inline>
+      <Inline space="space.150" shouldWrap>
+        <Stat n={c.dueSoon} label="due within 5 business days" tone={c.dueSoon ? 'color.text.warning' : undefined} />
+        <Stat n={c.overdue} label="overdue" tone={c.overdue ? 'color.text.danger' : undefined} />
+        <Stat n={c.ready} label="replies ready to send" />
+        <Stat n={c.waiting} label="waiting for requesters" />
+        <Stat n={c.searches} label="shared searches" />
+      </Inline>
+      <Tabs id="rd-today">
+        <TabList>
+          <Tab>{`Due soon (${data.dueSoon.length})`}</Tab>
+          <Tab>{`Ready to send (${data.ready.length})`}</Tab>
+          <Tab>{`Waiting (${data.waiting.length})`}</Tab>
+          <Tab>{`Shared searches (${data.searches.length})`}</Tab>
+          <Tab>{`Asked again (${data.lookalikes.length})`}</Tab>
+        </TabList>
+        <TabPanel><Box xcss={pad}><Requests rows={data.dueSoon} empty="Nothing is due in the next 5 business days." /></Box></TabPanel>
+        <TabPanel><Box xcss={pad}><Requests rows={data.ready} empty="No replies are waiting to be sent." /></Box></TabPanel>
+        <TabPanel><Box xcss={pad}><Requests rows={data.waiting} empty="No requests are waiting for a requester's answer." /></Box></TabPanel>
+        <TabPanel><Box xcss={pad}><Searches rows={data.searches} /></Box></TabPanel>
+        <TabPanel><Box xcss={pad}><Lookalikes rows={data.lookalikes} /></Box></TabPanel>
+      </Tabs>
+    </Stack>
+  );
+}
+
+ForgeReconciler.render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+);

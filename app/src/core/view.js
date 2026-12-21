@@ -1,0 +1,205 @@
+// What the clerk sees: view models for the issue panel and the Today page, built from the stored state.
+// Pure, so the wording is tested and the UI stays thin.
+
+import { formatDate, daysLeft } from './deadlines.js';
+import { getJurisdiction, ruleFor } from './jurisdictions.js';
+import { OUTCOME_LABEL } from './outcomes.js';
+import { replyFor } from './prepare.js';
+import { toText } from './letters.js';
+import { stageOf, awaitingClarification } from './state.js';
+
+const DAY_WORD = { business: 'business day', working: 'working day', calendar: 'day' };
+
+export function daysPhrase(n, dayType = 'business') {
+  const w = DAY_WORD[dayType] || 'business day';
+  if (n === null || n === undefined) return '';
+  if (n === 0) return 'Due today';
+  if (n < 0) return `${-n} ${w}${n === -1 ? '' : 's'} overdue`;
+  return `${n} ${w}${n === 1 ? '' : 's'} left`;
+}
+
+export function toneFor(n) {
+  if (n === null || n === undefined) return 'default';
+  if (n <= 0) return 'removed';
+  if (n <= 2) return 'moved';
+  return 'default';
+}
+
+const OUTCOME_TONE = { published: 'success', shared: 'new', search: 'inprogress', clarify: 'moved', done: 'default' };
+
+export const STAGE_LABEL = {
+  new: 'Not prepared',
+  ready: 'Reply ready',
+  waiting: 'Waiting for requester',
+  searching: 'Searching',
+  answered: 'Answered',
+  stopped: 'Stopped',
+};
+
+export function summaryLine(asks) {
+  const counts = {};
+  for (const a of asks) counts[a.outcome] = (counts[a.outcome] || 0) + 1;
+  const order = [['published', 'already published', 'already published'], ['shared', 'shared with another request', 'shared with other requests'], ['search', 'needs a search', 'need a search'], ['clarify', 'needs clarification', 'need clarification'], ['done', 'answered', 'answered']];
+  const parts = order.filter(([k]) => counts[k]).map(([k, one, many]) => `${counts[k]} ${counts[k] === 1 ? one : many}`);
+  return `${asks.length} item${asks.length === 1 ? '' : 's'}${parts.length ? `: ${parts.join(', ')}` : ''}`;
+}
+
+function nextStep(stage, state, counts) {
+  if (stage === 'stopped') return 'Records Desk is not preparing this request. Turn it back on to see the items and a draft reply.';
+  if (stage === 'ready') return state.sent?.length ? 'Some items can be answered now. Review the reply and send it.' : 'Review the reply and send it.';
+  if (stage === 'waiting') return 'Waiting for the requester to answer the clarification question.';
+  if (stage === 'searching') {
+    const n = (counts.search || 0) + (counts.shared || 0);
+    return `Gather the records for ${n} item${n === 1 ? '' : 's'}. Create a search task to share the work with other requests.`;
+  }
+  if (stage === 'answered') return 'Every item has an answer. You can resolve the request.';
+  return '';
+}
+
+function compactRef(x) {
+  if (!x) return null;
+  return { title: x.title, url: x.url, kind: x.kind, verdict: x.verdict, reasons: (x.reasons || []).map((r) => r.text) };
+}
+
+/**
+ * @param issue    { key, summary, duedate, status, created }
+ * @param state    stored records-desk state (may be null)
+ * @param settings project settings (office, closures as ISO strings)
+ * @param today    ISO date in the office's timezone
+ * @param sharedBy [{ forAskId, issueKey, n }] other requests waiting on the same records as one of ours
+ */
+export function panelView({ issue, state, settings = {}, today, sharedBy = [] }) {
+  if (!state) return { kind: 'request', key: issue.key, prepared: false };
+  const j = getJurisdiction(state.jurisdiction);
+  const rule = ruleFor(state.jurisdiction, state.received, state.track);
+  const dayType = rule.deadline?.dayType || 'business';
+  const d = state.deadline || {};
+  const left = d.due ? daysLeft(rule, today, d.due, settings.closures || []) : null;
+  const stage = stageOf(state);
+  const counts = {};
+  for (const a of state.asks || []) counts[a.outcome] = (counts[a.outcome] || 0) + 1;
+
+  let dueLabel = d.due ? `Due ${formatDate(d.due)}` : '';
+  let dueNote = d.due ? daysPhrase(left, dayType) : '';
+  if (!d.due && d.state === 'paused') {
+    dueLabel = 'Clock paused';
+    dueNote = 'Waiting for the requester';
+  } else if (!d.due && d.state === 'awaiting_clarification') {
+    dueLabel = 'Clock starts again on reply';
+    dueNote = `${rule.deadline?.days || ''} ${DAY_WORD[dayType] || 'business day'}s from the requester's answer`.trim();
+  }
+
+  const byAsk = new Map();
+  for (const s of sharedBy) {
+    if (!byAsk.has(s.forAskId)) byAsk.set(s.forAskId, []);
+    byAsk.get(s.forAskId).push({ issueKey: s.issueKey, n: s.n });
+  }
+
+  const request = { key: issue.key, summary: issue.summary, received: state.received };
+  const blocks = replyFor(state, request, settings);
+  const replyText = state.replyEdited || toText(blocks);
+  const lastReply = (state.replies || [])[state.replies?.length - 1] || null;
+
+  return {
+    kind: 'request',
+    key: issue.key,
+    prepared: true,
+    stopped: Boolean(state.stopped),
+    stage,
+    stageLabel: STAGE_LABEL[stage],
+    nextStep: nextStep(stage, state, counts),
+    due: {
+      date: d.due,
+      label: dueLabel,
+      note: dueNote,
+      tone: d.due ? toneFor(left) : 'default',
+      daysLeft: left,
+      state: d.state,
+      target: Boolean(d.target),
+      extended: Boolean(d.extended),
+      originalLabel: d.originalDue && d.originalDue !== d.due ? `Originally ${formatDate(d.originalDue)}` : null,
+      acknowledgment: d.acknowledgmentDue ? `Acknowledge by ${formatDate(d.acknowledgmentDue)}` : null,
+      closeBy: d.closeBy ? `If there is no reply by ${formatDate(d.closeBy)}, the request can be treated as withdrawn.` : null,
+      fieldValue: issue.duedate || null,
+      fieldDiffers: Boolean(d.due && issue.duedate && issue.duedate !== d.due),
+      fieldError: state.effects?.dueError || null,
+    },
+    steps: (d.steps || []).map((s) => ({ text: s.text, citation: s.citation || null })),
+    law: {
+      id: j.id,
+      name: j.shortName,
+      citation: rule.deadline?.citation || j.citation,
+      verify: Boolean(j.verify),
+      verifyNote: j.verifyNotes || null,
+      track: state.track || null,
+      trackLabel: rule.trackLabel || null,
+      tracks: (j.tracks || []).map((t) => ({ id: t.id, label: t.label })),
+      sourceUrl: j.sourceUrl || null,
+      clarification: rule.clarification?.effect || 'none',
+      clarificationNote: rule.clarification?.note || null,
+      extension: rule.extension ? { days: rule.extension.days || null, dayType: rule.extension.dayType || dayType, citation: rule.extension.citation, notice: rule.extension.notice || null } : null,
+    },
+    received: { date: state.received, label: formatDate(state.received), source: state.receivedSource || 'created' },
+    method: state.method,
+    modelNote: state.modelNote || null,
+    summaryLine: summaryLine(state.asks || []),
+    items: (state.asks || []).map((a) => ({
+      id: a.id,
+      n: a.n,
+      title: a.label || a.text,
+      text: a.text,
+      quote: a.quote,
+      outcome: a.outcome,
+      outcomeLabel: OUTCOME_LABEL[a.outcome] || a.outcome,
+      tone: OUTCOME_TONE[a.outcome] || 'default',
+      why: a.why,
+      edited: Boolean(a.edited),
+      source: compactRef(a.source),
+      partial: compactRef(a.partial),
+      helpful: compactRef(a.helpful),
+      shared: a.shared ? { issueKey: a.shared.issueKey, n: a.shared.n, verdict: a.shared.verdict, reasons: (a.shared.reasons || []).map((r) => r.text) } : null,
+      sharedBy: byAsk.get(a.id) || [],
+      related: (a.related || []).map((r) => (r.kind === 'request' ? { kind: 'request', issueKey: r.issueKey, n: r.n, reasons: (r.reasons || []).map((x) => x.text) } : { kind: 'source', title: r.title, url: r.url, reasons: (r.reasons || []).map((x) => x.text) })),
+      question: a.question || null,
+      missing: a.missing || null,
+      searchTask: a.searchTask || null,
+      doneNote: a.doneNote || null,
+    })),
+    counts,
+    links: state.links || [],
+    instructions: state.instructions || [],
+    reply: {
+      text: replyText,
+      edited: Boolean(state.replyEdited),
+      hasClarification: (state.asks || []).some((a) => a.outcome === 'clarify'),
+      sendable: stage === 'ready' || stage === 'searching',
+    },
+    sent: (state.sent || []).map((s) => ({ at: s.at, label: formatDate(String(s.at).slice(0, 10)), kind: s.kind, items: s.items || [] })),
+    awaitingClarification: awaitingClarification(state),
+    lastReply: lastReply ? { at: lastReply.at, label: formatDate(String(lastReply.at).slice(0, 10)), text: lastReply.text } : null,
+    preparedAt: state.preparedAt,
+    canExtend: Boolean(rule.extension && !d.extended && d.state === 'running'),
+  };
+}
+
+/** One row of the Today page. */
+export function todayRow({ issue, state, settings = {}, today }) {
+  const rule = ruleFor(state.jurisdiction, state.received, state.track);
+  const due = state.deadline?.due || null;
+  const left = due ? daysLeft(rule, today, due, settings.closures || []) : null;
+  const stage = stageOf(state);
+  return {
+    key: issue.key,
+    summary: issue.summary,
+    due,
+    dueLabel: due ? formatDate(due) : (state.deadline?.state === 'paused' ? 'Paused' : 'On reply'),
+    daysLeft: left,
+    daysLabel: due ? daysPhrase(left, rule.deadline?.dayType) : 'Waiting for requester',
+    tone: due ? toneFor(left) : 'default',
+    stage,
+    stageLabel: STAGE_LABEL[stage],
+    items: summaryLine(state.asks || []),
+    links: state.links || [],
+    received: state.received,
+  };
+}
