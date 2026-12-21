@@ -186,7 +186,7 @@ The city looks once.", `github.com/thexplorers42/records-desk`.
 - **Screen:** OBS or QuickTime, 1080p, 30 fps or more. Move the mouse slowly, and hold 2 s after every click.
 - **Props:** phone in landscape for the desk shot, window light from the side, two takes.
 - **Voice:** record it after the picture, in a small soft room, a hand's width from the mic, peaks around −12 dB. Read slowly:
-  the script is about 330 words, so 2:50 leaves room to breathe.
+  the script is about 260 words, so 2:50 leaves room for pauses.
 - **Cut:** page loads, "Preparing this request…", the Rovo and MCP thinking time, typing. **Never cut** the Release click.
 - **Music:** soft piano, no drums, licensed (YouTube Audio Library). Drop it for one beat at "It isn't." in shot 6.
 - If a take goes wrong after a release, run the reset again: replies and releases can't be undone.
