@@ -28,13 +28,17 @@ function Stat({ n, label, tone }) {
 
 const keyCell = (key) => <Link href={`/browse/${key}`}>{key}</Link>;
 
+// The page header carries the year; a date in this year is shown without it ("Thu 17 Dec"), so columns stay narrow.
+let thisYear = '';
+const day = (label) => (label && thisYear && label.endsWith(` ${thisYear}`) ? label.slice(0, -5) : label);
+
 function requestRows(rows) {
   return rows.map((r) => ({
     key: r.key,
     cells: [
       { key: 'key', content: keyCell(r.key) },
       { key: 'summary', content: <Text maxLines={2}>{r.summary}</Text> },
-      { key: 'due', content: <Stack space="space.0"><Text>{r.dueLabel}</Text></Stack> },
+      { key: 'due', content: <Text>{day(r.dueLabel)}</Text> },
       { key: 'left', content: <Lozenge appearance={r.tone}>{r.daysLabel}</Lozenge> },
       { key: 'items', content: <Text size="small" color="color.text.subtle">{r.items}</Text> },
       { key: 'stage', content: <Text size="small">{r.stageLabel}</Text> },
@@ -44,11 +48,11 @@ function requestRows(rows) {
 
 const REQUEST_HEAD = {
   cells: [
-    { key: 'key', content: 'Request', width: 8 },
-    { key: 'summary', content: 'Summary', width: 30 },
-    { key: 'due', content: 'Due', width: 13 },
-    { key: 'left', content: 'Time left', width: 14 },
-    { key: 'items', content: 'Items', width: 25 },
+    { key: 'key', content: 'Request', width: 10 },
+    { key: 'summary', content: 'Summary', width: 29 },
+    { key: 'due', content: 'Due', width: 11 },
+    { key: 'left', content: 'Time left', width: 17 },
+    { key: 'items', content: 'Items', width: 23 },
     { key: 'stage', content: 'Next', width: 10 },
   ],
 };
@@ -72,7 +76,7 @@ function Searches({ rows }) {
           cells: [
             { key: 'key', content: s.key ? <Stack space="space.0">{keyCell(s.key)}{s.status ? <Text size="small" color="color.text.subtle">{s.status}</Text> : null}</Stack> : <Lozenge>Not started</Lozenge> },
             { key: 'summary', content: <Text maxLines={2}>{s.summary}</Text> },
-            { key: 'due', content: <Text>{s.dueLabel}</Text> },
+            { key: 'due', content: <Text>{day(s.dueLabel)}</Text> },
             { key: 'waiting', content: <Inline space="space.075" shouldWrap>{s.waiting.map((k) => <Box key={k}>{keyCell(k)}</Box>)}</Inline> },
           ],
         }))}
@@ -92,7 +96,7 @@ function Lookalikes({ rows }) {
           { key: 'key', content: keyCell(r.key) },
           { key: 'summary', content: <Text maxLines={2}>{r.summary}</Text> },
           { key: 'links', content: <Inline space="space.075" shouldWrap>{r.links.map((k) => <Box key={k}>{keyCell(k)}</Box>)}</Inline> },
-          { key: 'due', content: <Text>{r.dueLabel}</Text> },
+          { key: 'due', content: r.stage === 'answered' ? <Lozenge appearance={r.tone}>{r.daysLabel}</Lozenge> : <Text>{day(r.dueLabel)}</Text> },
         ],
       }))}
     />
@@ -109,6 +113,7 @@ function App() {
     return <EmptyState header="Records Desk is off for this project" description="A project admin can turn it on in Project settings → Records Desk." />;
   }
   const c = data.counts;
+  thisYear = String(data.today || '').slice(-4);
   const askRovo = async () => {
     try {
       await rovo.open({ type: 'forge', agentKey: 'records-desk-agent', agentName: 'Records Desk', prompt: "What's due this week, and what can I send today?" });
@@ -118,7 +123,8 @@ function App() {
   };
   return (
     <Stack space="space.300">
-      <Inline spread="space-between" alignBlock="center">
+      {/* Short tab labels and a wrapping header keep the page whole beside the Rovo panel (about 600 px wide). */}
+      <Inline spread="space-between" alignBlock="center" shouldWrap space="space.100">
         <Stack space="space.050">
           <Heading size="medium">Today</Heading>
           <Text color="color.text.subtle">{`${data.today} · ${data.office} · ${data.law}`}</Text>
@@ -138,9 +144,9 @@ function App() {
       <Tabs id="rd-today">
         <TabList>
           <Tab>{`Due soon (${data.dueSoon.length})`}</Tab>
-          <Tab>{`Ready to send (${data.ready.length})`}</Tab>
+          <Tab>{`To send (${data.ready.length})`}</Tab>
           <Tab>{`Waiting (${data.waiting.length})`}</Tab>
-          <Tab>{`Shared searches (${data.searches.length})`}</Tab>
+          <Tab>{`Shared (${data.searches.length})`}</Tab>
           <Tab>{`Asked again (${data.lookalikes.length})`}</Tab>
           <Tab>{`Answered (${(data.answered || []).length})`}</Tab>
         </TabList>

@@ -27,6 +27,9 @@ export function gapSentence(missing) {
 function itemTitle(ask) {
   const t = String(ask.label || ask.text || '').replace(/\s+/g, ' ').trim();
   if (t.length <= 120) return t;
+  // A long ask that lists its details ("including. - Name … - Date …") is titled by its lead-in.
+  const list = t.search(/\s[-•*]\s/);
+  if (list >= 40 && list <= 117) return `${t.slice(0, list).replace(/[\s,;:.-]+$/, '')}…`;
   const cut = t.slice(0, 117);
   return `${cut.slice(0, cut.lastIndexOf(' ') > 60 ? cut.lastIndexOf(' ') : 117).replace(/[\s,;:.-]+$/, '')}…`;
 }
@@ -52,17 +55,14 @@ export function draftReply({ request, deadline, rule, asks, office = 'Records of
   let anyPending = false;
   for (const ask of asks) {
     const lines = [];
-    const links = [];
     if (ask.outcome === 'published' && ask.source) {
       anyPublished = true;
-      lines.push(`This is already published: ${ask.source.title}.`);
-      links.push({ title: ask.source.title, url: ask.source.url });
+      lines.push(named(`This is already published: ${ask.source.title}.`, ask.source));
     } else if (ask.outcome === 'clarify') {
       anyPending = true;
       lines.push(ask.question || `To search for item ${ask.n}, could you tell us a little more about the records you need?`);
       if (ask.helpful) {
-        lines.push(`Some related information is already published: ${ask.helpful.title}.`);
-        links.push({ title: ask.helpful.title, url: ask.helpful.url });
+        lines.push(named(`Some related information is already published: ${ask.helpful.title}.`, ask.helpful));
       }
     } else if (ask.outcome === 'done') {
       lines.push(ask.doneNote || 'We have responded to this item.');
@@ -71,14 +71,13 @@ export function draftReply({ request, deadline, rule, asks, office = 'Records of
       if (ask.partial) {
         anyPublished = true;
         const gap = ask.partial.reasons?.find((r) => r.kind === 'conflict');
-        lines.push(`Part of this is already published: ${ask.partial.title}.${gap ? ` ${gap.text}` : ''}`);
-        links.push({ title: ask.partial.title, url: ask.partial.url });
+        lines.push(named(`Part of this is already published: ${ask.partial.title}.${gap ? ` ${gap.text}` : ''}`, ask.partial));
         lines.push('We are gathering the rest.');
       } else {
         lines.push('We are gathering these records.');
       }
     }
-    blocks.push({ type: 'item', n: ask.n, title: itemTitle(ask), lines, links });
+    blocks.push({ type: 'item', n: ask.n, title: itemTitle(ask), lines });
   }
 
   const ref = anyPublished ? referralLine(rule) : null;
@@ -97,6 +96,14 @@ export function draftReply({ request, deadline, rule, asks, office = 'Records of
 }
 
 // Sentence openers that are never proper nouns, so they can be lower-cased after "because".
+/**
+ * A sentence that names a published source, with the link kept beside it. Plain text puts the address on the next
+ * line; the Jira comment links the title inside the sentence, so the title is written once.
+ */
+function named(text, source) {
+  return source?.url ? { text, link: { title: source.title, url: source.url } } : text;
+}
+
 const OPENERS = new Set(['the', 'a', 'an', 'our', 'we', 'this', 'these', 'those', 'it', 'its', 'there', 'they', 'their', 'some', 'many', 'most', 'all', 'each', 'several', 'staff', 'records', 'your', 'you', 'more', 'other']);
 
 /**
@@ -124,7 +131,7 @@ export function extensionNotice({ rule, deadline, reason, office = 'Records offi
 export function releaseNotice({ ask, files = [], page = null, office = 'Records office' }) {
   const blocks = [p('Hello,')];
   blocks.push(p(`The records for item ${ask.n} of your request (${itemTitle(ask)}) are ready.${files.length ? ` They are attached: ${files.join(', ')}.` : ''}`));
-  if (page) blocks.push({ type: 'item', n: ask.n, title: 'Also published', lines: ['These records are now published for everyone:'], links: [{ title: page.title, url: page.url }] });
+  if (page) blocks.push({ type: 'item', n: ask.n, title: 'Also published', lines: [named(`These records are now published for everyone: ${page.title}.`, page)] });
   blocks.push(p(`Kind regards,\n${office}`));
   return blocks;
 }
@@ -154,7 +161,7 @@ export function toText(blocks) {
     if (b.type === 'p') out.push(b.text);
     else if (b.type === 'item') {
       out.push(`${b.n}. ${b.title}`);
-      for (const l of b.lines) out.push(`   ${l}`);
+      for (const l of b.lines) out.push(typeof l === 'string' ? `   ${l}` : `   ${l.text}${l.link?.url ? `\n   ${l.link.url}` : ''}`);
       for (const k of b.links || []) out.push(`   ${k.title}: ${k.url}`);
     }
   }

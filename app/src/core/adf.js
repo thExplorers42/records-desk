@@ -10,6 +10,19 @@ function textNodes(text, marks) {
   return out;
 }
 
+/** A line that names a source: its title becomes the link, in place. */
+function linkedLine({ text, link }) {
+  const href = link?.url;
+  const at = href && link.title ? text.lastIndexOf(link.title) : -1;
+  if (!href) return textNodes(text);
+  if (at < 0) return [...textNodes(`${text} `), { type: 'text', text: href, marks: [{ type: 'link', attrs: { href } }] }];
+  const out = [];
+  if (at > 0) out.push({ type: 'text', text: text.slice(0, at) });
+  out.push({ type: 'text', text: link.title, marks: [{ type: 'link', attrs: { href } }] });
+  if (at + link.title.length < text.length) out.push({ type: 'text', text: text.slice(at + link.title.length) });
+  return out;
+}
+
 function paragraph(content) {
   return { type: 'paragraph', content: content.length ? content : [] };
 }
@@ -22,7 +35,7 @@ export function blocksToAdf(blocks) {
     } else if (b.type === 'item') {
       content.push(paragraph([{ type: 'text', text: `${b.n}. ${b.title}`, marks: [{ type: 'strong' }] }]));
       const inner = [];
-      for (const line of b.lines) inner.push({ type: 'listItem', content: [paragraph(textNodes(line))] });
+      for (const line of b.lines) inner.push({ type: 'listItem', content: [paragraph(typeof line === 'string' ? textNodes(line) : linkedLine(line))] });
       for (const link of b.links || []) {
         inner.push({ type: 'listItem', content: [paragraph([{ type: 'text', text: link.title, marks: [{ type: 'link', attrs: { href: link.url } }] }])] });
       }

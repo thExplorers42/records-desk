@@ -6,9 +6,11 @@ import ForgeReconciler, {
 } from '@forge/react';
 import { invoke, view, showFlag } from '@forge/bridge';
 
+// Pressable is filled grey by default in Jira; a list row is clear until hovered.
 const rowStyle = xcss({
   padding: 'space.100',
   borderRadius: 'border.radius',
+  backgroundColor: 'color.background.neutral.subtle',
   ':hover': { backgroundColor: 'color.background.neutral.subtle.hovered' },
 });
 const quoteStyle = xcss({
@@ -417,22 +419,23 @@ function SearchTask({ data, reload }) {
 // ---- Request view ----------------------------------------------------------------------------------------------------
 
 // A Pressable is a <button>, which centres its text unless told otherwise: every Text here aligns to the start.
+// Text is a <p> by default and Jira gives every <p> a top margin; a <button> should hold spans anyway.
 function ItemRow({ item, onOpen }) {
   const ref = item.source || item.partial;
   return (
     <Pressable onClick={onOpen} xcss={rowStyle}>
       <Stack space="space.050">
         <Inline spread="space-between" alignBlock="start" space="space.100">
-          <Text weight="medium" maxLines={2} align="start">{`${item.n}. ${item.title}`}</Text>
+          <Text as="span" weight="medium" maxLines={2} align="start">{`${item.n}. ${item.title}`}</Text>
           <Box><Lozenge appearance={item.tone}>{item.outcomeLabel}</Lozenge></Box>
         </Inline>
-        {item.outcome === 'published' && ref ? <Text size="small" color="color.text.subtle" align="start" maxLines={1}>{ref.title}</Text> : null}
-        {(item.outcome === 'search' || item.outcome === 'shared') && item.partial ? <Text size="small" color="color.text.subtle" align="start" maxLines={2}>{`Part published: ${item.partial.title}`}</Text> : null}
-        {item.outcome === 'shared' && item.shared ? <Text size="small" color="color.text.subtle" align="start">{`Same records as ${item.shared.issueKey} item ${item.shared.n}`}</Text> : null}
-        {item.sharedBy?.length ? <Text size="small" color="color.text.subtle" align="start">{`Also asked in ${item.sharedBy.map((s) => s.issueKey).join(', ')}`}</Text> : null}
-        {item.outcome === 'clarify' ? <Text size="small" color="color.text.subtle" align="start" maxLines={2}>{item.question}</Text> : null}
-        {item.outcome === 'done' && item.doneNote ? <Text size="small" color="color.text.subtle" align="start" maxLines={2}>{item.doneNote}</Text> : null}
-        {item.searchTask ? <Text size="small" color="color.text.subtle" align="start">{`Search task ${item.searchTask}`}</Text> : null}
+        {item.outcome === 'published' && ref ? <Text as="span" size="small" color="color.text.subtle" align="start" maxLines={1}>{ref.title}</Text> : null}
+        {(item.outcome === 'search' || item.outcome === 'shared') && item.partial ? <Text as="span" size="small" color="color.text.subtle" align="start" maxLines={2}>{`Part published: ${item.partial.title}`}</Text> : null}
+        {item.outcome === 'shared' && item.shared ? <Text as="span" size="small" color="color.text.subtle" align="start">{`Same records as ${item.shared.issueKey} item ${item.shared.n}`}</Text> : null}
+        {item.sharedBy?.length ? <Text as="span" size="small" color="color.text.subtle" align="start">{`Also asked in ${item.sharedBy.map((s) => s.issueKey).join(', ')}`}</Text> : null}
+        {item.outcome === 'clarify' ? <Text as="span" size="small" color="color.text.subtle" align="start" maxLines={2}>{item.question}</Text> : null}
+        {item.outcome === 'done' && item.doneNote ? <Text as="span" size="small" color="color.text.subtle" align="start" maxLines={2}>{item.doneNote}</Text> : null}
+        {item.searchTask ? <Text as="span" size="small" color="color.text.subtle" align="start">{`Search task ${item.searchTask}`}</Text> : null}
       </Stack>
     </Pressable>
   );

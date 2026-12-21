@@ -168,12 +168,20 @@ export function workingDaysBefore(calendar, iso, n) {
 /** Number of working days strictly after `from` up to and including `to`. Negative if `to` is earlier. */
 export function workingDaysBetween(calendar, from, to) {
   if (to === from) return 0;
-  const sign = to > from ? 1 : -1;
   let n = 0;
   let d = from;
+  if (to > from) {
+    // Working days still to come: after `from`, up to and including `to`.
+    while (d !== to) {
+      d = addDays(d, 1);
+      if (isWorkingDay(calendar, d)) n += 1;
+    }
+    return n;
+  }
+  // Working days already past `to`: after it, up to and including `from`. A weekend adds none.
   while (d !== to) {
-    d = addDays(d, sign);
-    if (isWorkingDay(calendar, d)) n += sign;
+    if (isWorkingDay(calendar, d)) n -= 1;
+    d = addDays(d, -1);
   }
   return n;
 }

@@ -9,14 +9,15 @@ import { gapSentence } from '../core/letters.js';
 
 export const MODEL = 'claude-haiku-5-5';
 // Bump when the split prompt changes, so cached splits are made again.
-const SPLIT_VERSION = 'v4';
+const SPLIT_VERSION = 'v6';
 
 const SYSTEM = `You read public-records requests (FOIA and similar laws) for a records office and list what is being asked for.
 A request can bundle several asks. Follow these rules:
 - One ask per distinct set of records. Sub-points that only list the fields wanted for one record set belong to that ask.
 - An opening sentence that describes the whole request in general terms, followed by the specific items that spell it out ("Specifically, ...", "including:"), is not a separate ask: list the specific items only.
 - quote: copy the words of the request that make the ask exactly as written (same spelling and punctuation), 4 to 60 words. Never paraphrase in quote.
-- ask: restate the ask so it can be understood alone, in plain words, at most 25 words. If it refers back ("the same data for speed cameras"), carry over what it refers to. Describe only what is asked for; do not remark on what is missing or unclear (that goes in missing).
+- An item that refers back to earlier items ("the same records for the Parks Department") is one ask. Do not split it into the parts it refers to.
+- ask: restate the ask so it can be understood alone, in plain words, at most 25 words. For an item that refers back, write out what it asks for in its own terms ("Overtime and payroll records for the Parks Department"), naming only its own subject, never the subject of the items it refers to. Describe only what is asked for; do not remark on what is missing or unclear (that goes in missing).
 - label: a short title, at most 8 words, sentence case.
 - scope: "broad" only when the ask cannot be searched as written: it has no time period AND no specific kind of record, or it asks for all messages without saying whose or about what. Otherwise "specific".
 - For broad asks only: missing lists what is missing, and question is one short, polite, specific question that would make the ask searchable. Address the requester as "you".
@@ -77,9 +78,9 @@ function contentText(content) {
 }
 
 /** The model's split of a request, or null. Cached by request hash. */
-export async function modelSplit({ hash, summary, text, timeoutMs = 45000 }) {
+export async function modelSplit({ hash, summary, text, timeoutMs = 45000, cache = true }) {
   const cacheKey = `split:${SPLIT_VERSION}:${hash}`;
-  const cached = await kvs.get(cacheKey).catch(() => null);
+  const cached = cache ? await kvs.get(cacheKey).catch(() => null) : null;
   if (cached) return cached;
   const started = Date.now();
   const res = await withTimeout(chat({
@@ -113,7 +114,7 @@ export async function modelSplit({ hash, summary, text, timeoutMs = 45000 }) {
     usage: res?.usage || null,
   };
   console.log('records-desk: model split', JSON.stringify({ asks: result.asks.length, ms: result.ms, usage: result.usage }));
-  await kvs.set(cacheKey, result, { ttl: { value: 30, unit: 'DAYS' } }).catch(() => {});
+  if (cache) await kvs.set(cacheKey, result, { ttl: { value: 30, unit: 'DAYS' } }).catch(() => {});
   return result;
 }
 
@@ -126,7 +127,7 @@ const CHECK_SYSTEM = `A records office points requesters to records it has alrea
 You get the sources, the items, and the pairs to check. For each pair, compare what the item asks for with what the source contains, judging only from the source's description and fields:
 - answers: the source has these records at the detail asked for. A finer breakdown answers a coarser one (daily counts per camera can be added up by month). A different file format does not matter.
 - partly: the source has some of it but lacks something the item asks for: a breakdown (for example by speed band or by payment method), a field, or one of several programs or kinds of record the item names.
-- no: the source does not have these records.
+- no: the source does not have these records. A source about a different program, place or kind of record than the one the item is about does not answer it, even when its fields look alike (a parking ticket dataset for an item about speeding tickets).
 Ignore the time period: the office checks dates separately.
 missing: for partly or no, a short noun phrase of at most 10 words naming what the source lacks, for example "fine amounts or payment status" or "a split by speed band". Empty for answers.
 Judge each pair on its own. Do not assume fields or details that the description does not state.`;
@@ -175,7 +176,7 @@ function sourceText(src) {
 export async function modelCheck({ pairs, context = '', timeoutMs = 45000 }) {
   if (!pairs?.length) return {};
   const out = {};
-  const cacheKeyOf = (p) => `check:v2:${hashText(`${p.text}\n${p.quote || ''}`)}:${hashText(p.source.id)}:${hashText(sourceText(p.source))}`;
+  const cacheKeyOf = (p) => `check:v3:${hashText(`${p.text}\n${p.quote || ''}`)}:${hashText(p.source.id)}:${hashText(sourceText(p.source))}`;
   const todo = [];
   for (const p of pairs.slice(0, 14)) {
     const hit = await kvs.get(cacheKeyOf(p)).catch(() => null);

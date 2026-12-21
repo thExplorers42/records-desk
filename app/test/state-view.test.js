@@ -104,7 +104,8 @@ test('the panel view carries the due date, steps, items and reply', () => {
   assert.deepEqual(v.items[0].source.reasons, ['Has the fields asked for: LOCATION']);
   assert.equal(v.items[1].clarified.from, 'All emails');
   assert.equal(v.sent[0].label, 'Tue 15 Dec 2026'); // sent at 9 pm in Chicago
-  assert.match(v.reply.text, /This is already published: Speed Camera Locations/);
+  assert.match(v.reply.text, /This is already published: Speed Camera Locations\.\n   https:\/\/data\.cityofchicago\.org\/d\/4i42-qv3h/);
+  assert.equal(v.reply.text.split('Speed Camera Locations').length - 1, 1, 'the source title is written once');
   assert.match(v.reply.text, /City Records Office/);
   assert.equal(v.stage, 'ready');
   const row = todayRow({ issue: { key: 'PRR-1', summary: 'Speed cameras' }, state, settings: { closures: [] }, today: '2026-12-17' });
@@ -124,6 +125,12 @@ test('plain text becomes Atlassian Document Format and back', () => {
   assert.match(back, /hhkd-xvj4/);
   const items = blocksToAdf([{ type: 'item', n: 1, title: 'Locations', lines: ['Published.'], links: [{ title: 'Speed Camera Locations', url: 'https://x.test/a' }] }]);
   assert.ok(JSON.stringify(items).includes('"href":"https://x.test/a"'));
+  // A sentence that names a source links the title in place, so the comment does not repeat it.
+  const named = blocksToAdf([{ type: 'item', n: 1, title: 'Locations', lines: [{ text: 'This is already published: Speed Camera Locations.', link: { title: 'Speed Camera Locations', url: 'https://x.test/a' } }] }]);
+  const bullet = named.content[1].content[0].content[0].content;
+  assert.deepEqual(bullet.map((n) => n.text), ['This is already published: ', 'Speed Camera Locations', '.']);
+  assert.equal(bullet[1].marks[0].attrs.href, 'https://x.test/a');
+  assert.equal(JSON.stringify(named).split('Speed Camera Locations').length - 1, 1);
 });
 
 test('a model\'s phrase about what a source lacks becomes one plain sentence', () => {
@@ -201,6 +208,10 @@ test('an answered request shows whether it was answered on time, and cannot be e
   assert.equal(v.canExtend, false);
   const late = panelView({ issue: { key: 'PRR-12' }, state: { ...state, sent: [{ at: '2026-12-23T15:00:00Z', kind: 'reply' }] }, settings: { timezone: 'America/Chicago' }, today: '2026-12-24' });
   assert.equal(late.due.note, 'Answered late');
+  // The Today list says the same instead of counting down a clock that no longer runs.
+  const row = todayRow({ issue: { key: 'PRR-12', summary: 'Speed camera locations' }, state, settings: { timezone: 'America/Chicago' }, today: '2026-12-21' });
+  assert.equal(row.daysLabel, 'Answered on time');
+  assert.equal(row.tone, 'success');
 });
 
 test('an extension reason reads as part of the sentence, as typed or not', () => {

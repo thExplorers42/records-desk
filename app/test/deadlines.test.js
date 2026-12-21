@@ -87,5 +87,10 @@ test('working-day helpers agree with each other', () => {
   const due = addWorkingDays(cal, '2027-02-10', 5);
   assert.equal(workingDaysBetween(cal, '2027-02-10', due), 5);
   assert.equal(workingDaysBetween(cal, due, '2027-02-10'), -5);
+  // Overdue counts the working days since the due date: a weekend adds none.
+  assert.equal(workingDaysBetween(cal, '2026-12-18', '2026-12-17'), -1); // Friday, due Thursday
+  assert.equal(workingDaysBetween(cal, '2026-12-20', '2026-12-17'), -1); // Sunday
+  assert.equal(workingDaysBetween(cal, '2026-12-21', '2026-12-17'), -2); // Monday
+  assert.equal(workingDaysBetween(cal, '2026-12-20', '2026-12-22'), 2); // Sunday, due Tuesday
   assert.equal(formatDate('2027-01-22'), 'Fri 22 Jan 2027');
 });

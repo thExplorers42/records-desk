@@ -58,6 +58,7 @@ export async function getDueWork(payload) {
   if (!projects.length) return fail('Records Desk is not turned on for any project you named. An admin turns it on in Project settings → Records Desk.');
   const issues = await openStates(projects);
   const rows = [];
+  const answered = [];
   for (const i of issues) {
     const st = i.properties[STATE_KEY];
     const settings = await getSettings(i.fields.project.id);
@@ -66,6 +67,11 @@ export async function getDueWork(payload) {
     const due = st.deadline?.due || null;
     const left = due ? daysLeft(rule, today, due, coreSettings(settings).closures) : null;
     const stage = stageOf(st);
+    // Every item has its answer: no clock to meet, only a request to resolve (as on the Today page).
+    if (stage === 'answered') {
+      answered.push({ key: i.key, summary: i.fields.summary });
+      continue;
+    }
     if (due && left > days) continue;
     rows.push({
       key: i.key,
@@ -81,10 +87,12 @@ export async function getDueWork(payload) {
   }
   rows.sort((a, b) => (a.daysLeft ?? 999) - (b.daysLeft ?? 999));
   const ready = rows.filter((r) => r.readyToSend).length;
+  const resolve = answered.length ? ` ${answered.length} answered request${answered.length === 1 ? ' is' : 's are'} not counted: every item has its answer, so ${answered.length === 1 ? 'it' : 'they'} can be resolved in Jira.` : '';
   return {
     ok: true,
-    summary: `${rows.length} request${rows.length === 1 ? '' : 's'} due within ${days} business days; ${ready} ha${ready === 1 ? 's' : 've'} a reply ready to review and send.`,
+    summary: `${rows.length} request${rows.length === 1 ? '' : 's'} due within ${days} business days; ${ready} ha${ready === 1 ? 's' : 've'} a reply ready to review and send.${resolve}`,
     requests: rows,
+    answered,
   };
 }
 

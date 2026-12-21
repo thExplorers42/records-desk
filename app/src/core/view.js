@@ -114,15 +114,11 @@ export function panelView({ issue, state, settings = {}, today, sharedBy = [] })
     byAsk.get(s.forAskId).push({ issueKey: s.issueKey, n: s.n });
   }
 
-  // Once every item has its answer the clock is history: say whether the office answered within it.
   let tone = d.due ? toneFor(left) : 'default';
-  if (stage === 'answered' && d.due) {
-    const last = [...(state.sent || [])].reverse().find((x) => x.kind !== 'extension');
-    const day = last ? localDay(last.at, settings.timezone) : null;
-    if (day) {
-      dueNote = day <= d.due ? 'Answered on time' : 'Answered late';
-      tone = day <= d.due ? 'success' : 'moved';
-    }
+  const answered = stage === 'answered' ? answeredWithin(state, settings, d.due) : null;
+  if (answered) {
+    dueNote = answered.label;
+    tone = answered.tone;
   }
 
   const request = { key: issue.key, summary: issue.summary, received: state.received };
@@ -260,19 +256,28 @@ export function sharedGroups(requests) {
     .sort((a, b) => String(a.due || '9999').localeCompare(String(b.due || '9999')));
 }
 
+/** Once every item has its answer the clock is history: whether the office answered within it. */
+function answeredWithin(state, settings, due) {
+  const last = [...(state.sent || [])].reverse().find((x) => x.kind !== 'extension');
+  const day = last ? localDay(last.at, settings.timezone) : null;
+  if (!day || !due) return null;
+  return day <= due ? { label: 'Answered on time', tone: 'success' } : { label: 'Answered late', tone: 'moved' };
+}
+
 export function todayRow({ issue, state, settings = {}, today }) {
   const rule = ruleFor(state.jurisdiction, state.received, state.track);
   const due = state.deadline?.due || null;
   const left = due ? daysLeft(rule, today, due, settings.closures || []) : null;
   const stage = stageOf(state);
+  const answered = stage === 'answered' ? answeredWithin(state, settings, due) : null;
   return {
     key: issue.key,
     summary: issue.summary,
     due,
     dueLabel: due ? formatDate(due) : (state.deadline?.state === 'paused' ? 'Paused' : 'On reply'),
     daysLeft: left,
-    daysLabel: due ? daysPhrase(left, rule.deadline?.dayType) : 'Waiting for requester',
-    tone: due ? toneFor(left) : 'default',
+    daysLabel: answered?.label || (due ? daysPhrase(left, rule.deadline?.dayType) : 'Waiting for requester'),
+    tone: answered?.tone || (due ? toneFor(left) : 'default'),
     stage,
     stageLabel: STAGE_LABEL[stage],
     items: summaryLine(state.asks || []),

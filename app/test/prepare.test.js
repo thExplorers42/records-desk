@@ -45,7 +45,8 @@ test('the six-part letter splits into six asks with the right outcomes', () => {
   assert.equal(a6.outcome, 'search'); // "the same data requested above" inherits "since the beginning of the program"
   assert.equal(a6.partial?.title, 'Speed Camera Violations');
   assert.match(reply, /5 ILCS 140\/8\.5/);
-  assert.match(reply, /Red Light Camera Locations: https:\/\/data\.cityofchicago\.org\/d\/thvf-6diy/);
+  assert.match(reply, /\n5\. A list of all red light camera tickets issued since the beginning of the program, including…\n/);
+  assert.match(reply, /This is already published: Red Light Camera Locations\.\n   https:\/\/data\.cityofchicago\.org\/d\/thvf-6diy/);
   assert.ok(state.instructions.some((i) => /before denying/.test(i)));
 });
 

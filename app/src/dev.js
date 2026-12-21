@@ -11,6 +11,7 @@ import { serviceDeskFor, requestTypes, pickRequestType, ensureCustomer, createRe
 import { loadPanel, setOutcome, editItem, sendReply, previewExtension, sendExtension, createSearchTask, release, setReceived } from './forge/work.js';
 import { getDueWork, findPublished, findSimilar, explainDeadline, requestBrief, prepareAgain } from './forge/actions.js';
 import { refreshSources } from './forge/sources.js';
+import { modelSplit } from './forge/llm.js';
 import { loadToday, buildResolver } from './resolvers.js';
 
 const ACTIONS = { getDueWork, findPublished, findSimilar, explainDeadline, requestBrief, prepareAgain };
@@ -45,6 +46,8 @@ const OPS = {
     const issue = await createRequest({ serviceDeskId: sd.id, requestTypeId: type.id, summary: 'Red light camera video, Fullerton & Narragansett', description: 'Requesting the red light camera video for Fullerton Ave and Narragansett Ave on September 16, 2019, between 4:00 and 4:30 AM, for an insurance claim.', onBehalfOf: who, who: 'user' });
     return { key: issue.issueKey };
   },
+  // Try the split prompt on any text without reading or writing the cache.
+  split: async ({ summary = '', text }) => modelSplit({ hash: 'dev', summary, text, cache: false }),
   prepare: async ({ key, force = true }) => { const r = await prepareIssue(key, { force }); return { prepared: r.prepared, skipped: r.skipped, refreshed: r.refreshed, state: r.state }; },
   prepareOpen: async ({ projectKey }) => {
     const p = await project(projectKey);
