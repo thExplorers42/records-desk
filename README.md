@@ -72,8 +72,8 @@ doing this job alongside other work. More in [USER.md](USER.md).
 | Records must be gathered | **Create search task**: one task for every request waiting for the same records, due on the earliest legal date | Gathers the records and attaches them |
 | The records are ready | **Release**: each waiting requester gets their own reply with the files. Optionally, a **reading-room page** is published | Clicks Release |
 | The next request for them | Matches it to the published page, so the reply is a link | Sends it |
-| Every morning | **Queues → Records Desk**: due soon, to send, waiting, shared, asked again, answered | Works down the list |
-| Any time | **Rovo**: the Records Desk agent answers "What's due this week, and what can I send today?" from the office's own requests. The same read-only tools work in any **MCP** client | Asks |
+| Every morning | **Queues → Records Desk**: what is overdue, what must be answered or extended today, which replies are full answers and which only acknowledge; tabs due soon, to send, waiting, shared, asked again, answered | Works down the list |
+| Any time | **Rovo**: the Records Desk agent answers "What's due this week, and what must go out today?" from the office's own requests. The same read-only tools work in any **MCP** client | Asks |
 
 Nothing reaches a requester until a person clicks. There are no "AI-written" labels and no judgments of motive:
 look-alike requests are shown as information, never as a reason to refuse.
@@ -137,7 +137,7 @@ Everything runs on Atlassian. The app makes no outside calls, and the production
      an internal note, links look-alike requests with a "Shares records" link, and stores its state in an issue
      property that JQL can search (`recordsStage`, `recordsOutcome`, `recordsDue`, `recordsItems`, `recordsSharesWith`).
 2. **The screens** are UI Kit: the Records Desk panel on each request, the Today page under Queues, and the settings
-   page under Project settings.
+   page under Space settings (Project settings on sites that still say "project").
 3. **Rovo and MCP.** A Rovo agent with a skill ([`records-triage`](app/skills/records-triage/SKILL.md)) and six
    actions. Five read-only actions are also MCP tools through `rovo:mcp`: `get-due-work`, `find-published`,
    `find-similar-requests`, `explain-deadline` and `get-request-brief`.
@@ -188,7 +188,7 @@ stateDiagram-v2
 developer sites do not have Rovo; a Forge demo site does (`forge site provision`).
 
 1. **Install** from the installation link and choose your site.
-2. In a Jira Service Management project, open **Project settings → Records Desk** and click **Set up with sample
+2. In a Jira Service Management project, open **Space settings → Records Desk** and click **Set up with sample
    data**. In about a minute it turns Records Desk on for the project, creates the reading room (a Confluence space
    called `<project key>ROOM`), adds 25 datasets the City of Chicago publishes, and loads 13 real requests from the
    City's FOIA logs. Records Desk prepares each one as it arrives.
@@ -202,7 +202,7 @@ developer sites do not have Rovo; a Forge demo site does (`forge site provision`
    Tick "Also publish in the reading room" and click **Release**. Each requester gets their own reply, and the
    footage request for 3:00 am stays open: it asks for different records.
 6. **Rovo:** on the Today page, click **Ask Records Desk in Rovo**, or open Rovo chat, choose the Records Desk agent
-   and ask "What's due this week, and what can I send today?".
+   and ask "What's due this week, and what must go out today?".
 7. **MCP (optional):** a site admin turns the tools on in Atlassian Administration: **Apps → Sites → your site →
    Connected apps → Records Desk → Details → Tools → Expose tools to MCP-compatible apps → Enable tools**. Then add
    the server to an MCP client, for example Claude Code:
@@ -213,25 +213,27 @@ developer sites do not have Rovo; a Forge demo site does (`forge site provision`
    Records Desk agent one question in Rovo chat first (step 6), then try again (a platform issue, Atlassian Community
    thread 104088). If the tool list fails with "not allowed to expose its tools", turn Enable tools off and on.
 
-Your own requests work the same way: send one by email or the portal and open it a minute later. Project settings →
+Your own requests work the same way: send one by email or the portal and open it a minute later. Space settings →
 Records Desk also sets the jurisdiction, the office's time zone and closure days, and turns the model's help off.
 
-## Measured on the demo site
+## Measured on production
 
-A scripted run of the golden journey on 21 Dec 2026, straight after `scripts/demo-reset.sh PRR`. The transcript and
-the `forge logs` are in [submission/proof/](submission/proof/); [DEMO-NUMBERS.md](DEMO-NUMBERS.md) lists every
-number with its source.
+The judge steps, walked by hand in a signed-in browser on the demo site on 21 Dec 2026, on the production install
+that judges get (3.2.0 to 3.7.0). The walkthrough and every `forge logs` line are in
+[submission/proof/production-walkthrough-2026-12-21.txt](submission/proof/production-walkthrough-2026-12-21.txt);
+[DEMO-NUMBERS.md](DEMO-NUMBERS.md) lists every number with its source.
 
 | Step | Result |
 |---|---|
-| A one-item request created through the JSM API, nothing cached | Ready 4.4 s after it was created |
-| The six-item letter | Ready 1.8 s after it was created (its model answers were cached; the model's split alone takes 2.5–2.8 s uncached). 6 items: 1 already published, 3 partly published, 2 to search. Due Tue 29 Dec 2026, Christmas Day skipped |
-| Two requesters, the same footage | One search task for both |
-| Release and publish | Each requester got their own reply with the file, and the reading-room page was published with the file attached: 7.9 s |
-| The 3:00 am request for the same intersection | Kept apart: "Different times: 3:00–3:30 am / 4:00–4:30 am" |
-| The next request for that footage | Ready 2.5 s after it was created, answered with the page |
-| Forge LLM calls (12 hours of logs) | Split: median 1.3 s (82 calls). Check: median 1.0 s (47 calls) |
-| Unit tests, `forge lint`, production 3.1.0 | 68 of 68 pass; no issues; eligible for Runs on Atlassian |
+| One-click setup | 13 real requests loaded; each prepared 10 to 65 s after it arrived, in arrival order; all 13 ready 87 s after the click |
+| The six-item letter, nothing cached | Ready 8.9 s after it arrived. 6 items: 1 already published, 1 partly published, 4 to search. Due Tue 29 Dec 2026, Christmas Day skipped |
+| Two requesters, the same footage | One search task for both, due on the earlier of their two legal dates |
+| Release and publish | Each requester got their own reply with the file, and the reading-room page was published with the file attached: 9.4 s |
+| The 3:00 am request for the same intersection | Kept apart: "Different times: 4:00–4:30 am / 3:00–3:30 am" |
+| The next request for that footage, raised in the customer portal | Ready 6.7 s after it arrived, answered with the page |
+| Rovo agent and MCP | The agent answered three questions with three actions; an MCP client called all five tools under their production names |
+| Forge LLM for one judge run | 23 calls, about $0.03 (split median 1.3 s, check median 1.1 s); Rovo and MCP make none |
+| Unit tests, `forge lint`, production 3.7.0 | 72 of 72 pass; no issues; eligible for Runs on Atlassian |
 
 ## Run it yourself
 
@@ -265,7 +267,7 @@ The scripts in `scripts/` help during development. They read credentials from an
 ## What is real and what is ours
 
 - **Real:** the 14 request texts (13 samples and the six-item letter) are verbatim from the City of Chicago's FOIA
-  logs; the 25 reading-room datasets are the City's own metadata; the statutes and citations are from primary sources.
+  logs (one stray leading "f" removed from the letter, see DATA.md); the 25 reading-room datasets are the City's own metadata; the statutes and citations are from primary sources.
 - **Ours, and labelled "sample" in the product:** the requester labels ("Newsroom", "Resident"), the JSM summary lines,
   the contact addresses (`records-desk-sample-NN@example.com`, never delivered), and the received dates, which are
   set 0 to 6 business days before loading so the clocks are live.
@@ -301,8 +303,11 @@ Requester names are dropped when the logs are read. Bulk request text stays out 
   requester identity checks, bot blocking, and anything that sends to a requester without a click.
 - **Portal deflection** (requesters seeing a published page before they submit) needs a project admin to link the
   reading-room space as the project's knowledge base. There is no API for it.
-- **Model help varies a little.** Two runs can split one letter into a different number of items. Records Desk keeps
-  a request's split once made, every item quotes the letter, and the officer can edit any item.
+- **Model help varies a little.** Two runs can split one letter into a different number of items, and the check of a
+  borderline match can differ: on the development install the six-item letter once had three items "partly
+  published" where production found one. The check can only make a match more careful, so a difference there keeps
+  a match back; it never invents one. Records Desk reuses a request's results while its text is unchanged (cached for
+  30 days), every item quotes the letter, and the officer can edit any item.
 - **Government Cloud:** as of September 2025, only Atlassian support could install apps on Atlassian Government
   Cloud, so Records Desk is for commercial cloud sites today.
 

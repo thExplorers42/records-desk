@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { stageOf, awaitingClarification, indexState, fitState, sameRecordsGroup, earliestDue } from '../src/core/state.js';
-import { panelView, daysPhrase, toneFor, localDay, todayRow } from '../src/core/view.js';
+import { stageOf, awaitingClarification, indexState, fitState, sameRecordsGroup, earliestDue, replyKind } from '../src/core/state.js';
+import { panelView, daysPhrase, toneFor, localDay, todayRow, stageLabel, dueWorkSummary } from '../src/core/view.js';
+import { summaryLine, outcomeLabelOf } from '../src/core/outcomes.js';
+import { preparedNote } from '../src/core/letters.js';
 import { textToAdf, adfToText, blocksToAdf } from '../src/core/adf.js';
 import { gapSentence, reasonClause, extensionNotice, toText } from '../src/core/letters.js';
 import { pageToSource, datasetPageBody } from '../src/forge/confluence.js';
@@ -110,7 +112,7 @@ test('the panel view carries the due date, steps, items and reply', () => {
   assert.equal(v.stage, 'ready');
   const row = todayRow({ issue: { key: 'PRR-1', summary: 'Speed cameras' }, state, settings: { closures: [] }, today: '2026-12-17' });
   assert.equal(row.daysLabel, '2 business days left');
-  assert.equal(row.stageLabel, 'Reply ready');
+  assert.equal(row.stageLabel, 'Partial answer ready'); // item 1 is answered with a link; item 2 still needs a search
 });
 
 test('plain text becomes Atlassian Document Format and back', () => {
@@ -223,4 +225,61 @@ test('an extension reason reads as part of the sentence, as typed or not', () =>
   const text = toText(extensionNotice({ rule, deadline: { due: '2026-12-30' }, reason: 'The records are stored at another location.', office: 'City Records Office' }));
   assert.match(text, /because the records are stored at another location\. We will respond by Wed 30 Dec 2026 \(5 ILCS 140\/3\(e\)-\(f\)\)\./);
   assert.doesNotMatch(text, /\.\./);
+});
+
+
+test('a reply is only called an answer when it answers every item', () => {
+  const part = { title: 'Red Light Camera Violations', url: 'https://data.cityofchicago.org/d/spqx-js37', reasons: [] };
+  assert.equal(replyKind(base([ask(1, 'published'), ask(2, 'done')])), 'answer');
+  assert.equal(replyKind(base([ask(1, 'published'), ask(2, 'search')])), 'partial');
+  assert.equal(replyKind(base([ask(1, 'search', { partial: part })])), 'partial');
+  assert.equal(replyKind(base([ask(1, 'shared', { partial: part })])), 'partial');
+  assert.equal(replyKind(base([ask(1, 'search'), ask(2, 'shared')])), 'acknowledgement');
+  assert.equal(replyKind(base([ask(1, 'search'), ask(2, 'clarify')])), 'acknowledgement');
+  assert.equal(replyKind(base([ask(1, 'clarify')])), 'question');
+  assert.equal(replyKind(base([ask(1, 'done')])), null);
+  assert.equal(stageLabel(base([ask(1, 'published')])), 'Answer ready');
+  assert.equal(stageLabel(base([ask(1, 'search')])), 'Acknowledgement ready');
+  assert.equal(stageLabel(base([ask(1, 'clarify')])), 'Question ready');
+  assert.equal(stageLabel(base([ask(1, 'search')], { sent: [{ at: '2026-12-15T15:00:00Z', kind: 'reply', items: [1] }] })), 'Searching');
+});
+
+test('the six-item letter is summarised as on production: 1 published, 1 partly published, 4 to search', () => {
+  const part = (title) => ({ partial: { title, url: 'https://x.test', reasons: [] } });
+  const asks = [ask(1, 'published'), ask(2, 'search', part('Red Light Camera Violations')), ask(3, 'search'), ask(4, 'search'), ask(5, 'search'), ask(6, 'search')];
+  assert.equal(summaryLine(asks), '6 items: 1 already published, 1 partly published, 4 need a search');
+  assert.equal(outcomeLabelOf(asks[1]), 'Partly published');
+  assert.equal(outcomeLabelOf(asks[2]), 'Search');
+  const note = toText(preparedNote({ deadline: { due: '2026-12-29', steps: [] }, rule: { shortName: 'Illinois FOIA' }, asks }));
+  assert.match(note, /6 items: 1 already published, 1 partly published, 4 need a search\./);
+  const v = panelView({ issue: { key: 'PRR-9', summary: 'Red light and speed camera data' }, state: base(asks, { received: '2026-12-21', deadline: { due: '2026-12-29', state: 'running', steps: [] } }), settings: { closures: [] }, today: '2026-12-21' });
+  assert.equal(v.stageLabel, 'Partial answer ready');
+  assert.equal(v.summaryLine, '6 items: 1 already published, 1 partly published, 4 need a search');
+  assert.equal(v.items[1].outcomeLabel, 'Partly published');
+  assert.match(v.nextStep, /^The reply links what is already published\. 5 items still need a search by the due date, or an extension notice\.$/);
+});
+
+test('due today with records to find: answer or extend today; overdue: no extension offered', () => {
+  const s = base([ask(1, 'search')], { received: '2026-12-14', deadline: { due: '2026-12-21', state: 'running', steps: [] } });
+  const today = todayRow({ issue: { key: 'PRR-2', summary: 'x' }, state: s, settings: { closures: [] }, today: '2026-12-21' });
+  assert.equal(today.actToday, true);
+  assert.equal(today.canExtend, true);
+  assert.equal(today.stageLabel, 'Acknowledgement ready');
+  const v = panelView({ issue: { key: 'PRR-2', summary: 'x' }, state: s, settings: { closures: [] }, today: '2026-12-21' });
+  assert.match(v.nextStep, /^Due today\. Nothing in this request is published yet: the reply acknowledges it and says when you will respond\. 1 item still needs a search by the due date, or an extension notice\.$/);
+  const late = panelView({ issue: { key: 'PRR-2', summary: 'x' }, state: s, settings: { closures: [] }, today: '2026-12-22' });
+  assert.equal(late.nextStep, 'This request is overdue. Nothing in this request is published yet: the reply acknowledges it and says when you will respond. 1 item still needs a search.');
+  assert.doesNotMatch(late.nextStep, /extension|by the due date/);
+  assert.equal(v.canExtend, true);
+  assert.equal(late.canExtend, false, 'Illinois: no extension notice once the original due date has passed');
+  const answer = todayRow({ issue: { key: 'PRR-3', summary: 'x' }, state: base([ask(1, 'published')], { deadline: { due: '2026-12-21', state: 'running', steps: [] } }), settings: { closures: [] }, today: '2026-12-21' });
+  assert.equal(answer.actToday, false);
+  assert.equal(answer.replyKind, 'answer');
+});
+
+test('the Rovo and MCP summary never counts an acknowledgement as an answer', () => {
+  const rows = [{ kind: 'answer', daysLeft: 3 }, { kind: 'partial', daysLeft: 0, actToday: true }, { kind: 'acknowledgement', daysLeft: -1 }, { kind: null, daysLeft: 2 }];
+  const text = dueWorkSummary(rows, 5, 1);
+  assert.equal(text, '4 requests are due within 5 business days. 1 is overdue. 1 is due today with records still to find: answer it or send the extension notice today. 1 can be answered in full now with published records. 1 has only a partial answer or an acknowledgement ready: its searches still have to be done by the due date. 1 answered request is not counted: every item has its answer, so it can be resolved in Jira.');
+  assert.equal(dueWorkSummary([{ kind: 'acknowledgement', daysLeft: 4 }], 5), '1 request is due within 5 business days. None can be answered in full yet. 1 has only a partial answer or an acknowledgement ready: its searches still have to be done by the due date.');
 });

@@ -1,0 +1,204 @@
+# Records Desk on PRODUCTION, walked by hand in a browser: 21 Dec 2026 (all times UTC)
+#
+# Why this file exists: the earlier proof files were made on the development install with its test harness. Judges
+# install production, so production now runs on the demo site and the judge steps (submission/JUDGE-INSTALL.md) were
+# walked on it as a person: clicks in a signed-in browser (Safari), read back afterwards with REST and
+# `forge logs -e production`. Production has no web trigger and no development harness (scripts/deploy.sh refuses one).
+#
+# Site: the demo site (Jira Service Management, Confluence, Rovo). Project PRR "City Records Office".
+# Install: development uninstalled; production installed for Jira and Confluence at about 11:20
+#   (`forge install list`: installation 8d0ff045-631b-43a7-95ee-d591cc7a4c4e, production, Jira + Confluence, Up-to-date).
+# Versions (`forge deploy list -e production`), each eligible for Runs on Atlassian:
+#   3.2.0 11:14 (installed) · 3.3.0 11:32 (setup ran on it) · 3.4.0 11:42 (the letter fix in step 2, DECISIONS.md D50)
+#   · 3.5.0 11:51 (steps 3 to 11) · 3.6.0 12:41 and 3.7.0 12:47 (step 12; overdue wording, no late Extend).
+# No personal data below: request keys, times, counts, the product's own text and Forge invocation ids only.
+
+## 1. One-click setup (Space settings → Records Desk → Set up with sample data)
+11:34:42.442  clicked "Set up with sample data"
+11:35:08      the checklist read Ready (26 s): Records Desk on for PRR · reading room PRRROOM · 25 City of Chicago
+              datasets added · 13 requests from the City's FOIA logs loaded
+The 13 requests were created in 17 s and each was prepared by the queue worker as it arrived, in arrival order:
+  PRR-146 created 11:34:47.281  prepared 11:34:56.892  +9.6 s        PRR-153 created 11:34:56.583  prepared 11:35:30.621  +34.0 s
+  PRR-147 created 11:34:48.611  prepared 11:34:59.528  +10.9 s       PRR-154 created 11:34:58.977  prepared 11:35:45.426  +46.4 s
+  PRR-148 created 11:34:49.785  prepared 11:35:03.134  +13.3 s       PRR-155 created 11:35:00.066  prepared 11:35:49.441  +49.4 s
+  PRR-149 created 11:34:50.960  prepared 11:35:08.823  +17.9 s       PRR-156 created 11:35:01.231  prepared 11:35:54.104  +52.9 s
+  PRR-150 created 11:34:53.360  prepared 11:35:21.291  +27.9 s       PRR-157 created 11:35:02.302  prepared 11:35:57.665  +55.4 s
+  PRR-151 created 11:34:54.397  prepared 11:35:24.998  +30.6 s       PRR-158 created 11:35:04.538  prepared 11:36:09.278  +64.7 s
+  PRR-152 created 11:34:55.459  prepared 11:35:27.628  +32.2 s
+All 13 were prepared 87 s after the click. The two look-alike pairs found each other: PRR-150 ↔ PRR-147 (the 4:00 am
+footage) and PRR-153 ↔ PRR-148 (payment methods); the earlier request of each pair was prepared again (11:36:26, 11:36:39).
+
+## 2. The six-item letter (Send the six-item letter now): a real bug, found here and fixed
+11:36:39.671  clicked "Send the six-item letter now" → PRR-159 created … and never prepared.
+Cause: the trigger uses `ignoreSelf`, which drops every event caused by the app's own API calls. The settings button
+creates the letter through the JSM API (as the person), so Jira's "created" event was the app's own and was dropped.
+The development harness had hidden this: it queued its letters itself. Fix (3.4.0, D50): the button queues the same
+job the trigger queues for a request a person or an email sends. PRR-159 was deleted.
+11:46:26.696  clicked "Send the six-item letter now" again → PRR-160 created 11:46:29, prepared 8.9 s after it was
+              created, nothing cached (model split 3.5 s: 6 items; model check 1.3 s).
+The panel at 11:53 (text as shown):
+  Due Tue 29 Dec 2026 · 5 business days left · Illinois FOIA · 5 ILCS 140/3(d) · How?
+  Partial answer ready
+  The reply links what is already published. 5 items still need a search by the due date, or an extension notice.
+  [Review and send reply]
+  6 items: 1 already published, 1 partly published, 4 need a search
+  1. Red light camera locations — Published — Red Light Camera Locations
+  2. Red light violations by camera — Partly published — Red Light Camera Violations · the rest needs a search
+  3. Red light fines paid by camera — Search      4. Unpaid red light fines by camera — Search
+  5. Red light camera tickets issued — Search     6. Speed camera tickets issued — Search
+  Prepared 7 minutes ago · items read with the Forge LLM, quotes checked
+(On development the same letter once read "1 already published, 3 partly published, 2 need a search": the model check
+judged items 5 and 6 "partly" there and "no" here. The check can only make a match more careful; see README "Limits".)
+
+## 3. Today (Queues → Records Desk), 11:53
+  14 due within 5 business days · 1 overdue · 0 to answer or extend today · 2 answers ready to send · 2 shared searches
+  · 0 waiting for requesters. Tabs: Due soon (14), To send (14), Waiting (0), Shared (2), Asked again (4), Answered (0).
+  Only the two requests whose every item is published count as answers (PRR-157, PRR-158).
+
+## 4. Send a reply as the person
+11:53:48.820  "Review and send reply" (the dialog: "This is posted as a public reply on the request, in your name.")
+11:53:54.701  "Send reply". The panel then: Searching · Last sent Mon 21 Dec 2026 · item 1 Done: "Referred to Red
+              Light Camera Locations on Mon 21 Dec 2026." · "6 items: 1 partly published, 4 need a search, 1 answered".
+
+## 5. One search for two requesters
+PRR-147 (4:00 am footage), item 1: "Shared — Same records as PRR-150 item 1", with "Same intersection: Fullerton &
+Narragansett", "Same date: 16 Sep 2019", "Same time: 4:00–4:30 am". Related, not the same: PRR-146 item 1,
+"Different times: 4:00–4:30 am / 3:00–3:30 am".
+11:54:46.489  "Create search task" → "Search task PRR-161 created" (log 11:54:50: waiting PRR-147, PRR-150; due 22 Dec,
+              the earlier of their two legal dates).
+
+## 6. Another team's service project
+The SDL project's queue sidebar has no Records Desk entry (the queue page's display condition, D46).
+
+## 7. Release to each, publish for all
+A stand-in file was attached to PRR-161. "Release to 2 requests" showed two personal replies (each names the
+requester's own item: "Red light camera footage, Narragansett and Fullerton" and "Intersection video footage, Sept 16
+2019") and "Also publish in the reading room, so the next person finds these records without asking".
+12:08:27.327  "Release" → log 12:08:36.711 (9.4 s): released to PRR-147 and PRR-150, 1 file, page 4358545
+              "Red light camera footage, Narragansett and Fullerton, 16 Sep 2019, 4:00–4:30 am", file attached.
+
+## 8. The 3:00 am request stays apart
+PRR-146: "Acknowledgement ready · 1 item: 1 needs a search", 1 business day overdue (due Fri 18 Dec). Untouched by the
+release: it asks for different footage.
+
+## 9. The next request, made in the customer portal (JUDGE-INSTALL.md step 8)
+12:25:37.065  submitted in PRR's portal: "Red light camera video, Fullerton & Narragansett" / "Requesting the red light
+              camera video for Fullerton Ave and Narragansett Ave on September 16, 2019, between 4:00 and 4:30 AM, for
+              an insurance claim." → PRR-162 created 12:25:37.626 (via portal)
+12:25:44.363  prepared, 6.7 s after it was created (split 1.3 s, check 0.8 s):
+              item 1 — Already published: the page released in step 7 — "Same intersection: Fullerton & Narragansett",
+              "Same date: 16 Sep 2019", "Same time: 4:00–4:30 am"; related: PRR-146 ("Different times"). Answer ready.
+
+## 10. Rovo agent (Best Agents), from the Today page
+12:21:21  "Ask Records Desk in Rovo" → the agent called get-due-work (log 12:21:29) and answered from the requests.
+12:24:43  "Is speed camera violation data already published?" → find-published (12:24:48)
+12:25:01  "Why is PRR-160 due on that date?" → explain-deadline (12:25:05)
+The answers are in rovo-agent-production-2026-12-21.txt.
+
+## 11. MCP (Best app with Atlassian MCP)
+12:25:50  apps/tools/mcp-enable "Records Desk" → "MCP tools Enabled" (a reinstall turns the switch off)
+12:26:30  an MCP client listed five tools under their production names (no "_development" suffix) and called each
+          one, 12:26:32–12:26:50. The answers are in mcp-tools-production-2026-12-21.txt.
+
+## 12. After 3.6.0 and 3.7.0: the letter again, Prepare again, and the overdue request
+12:41:58      3.6.0 deployed: an overdue request no longer says "by the due date" (DECISIONS.md D51).
+12:43         PRR-160 deleted, so that the letter sent again would not find it as the same records.
+12:43:38.944  "Send the six-item letter now" → PRR-163, prepared 12:43:45.389 (6.4 s after the click). Every model
+              result came from the cache: the log below has no model lines for it. The panel is the same as in step 2:
+              "Partial answer ready", "6 items: 1 already published, 1 partly published, 4 need a search". Its reply
+              is left unsent (gallery image 1).
+12:45:29.089  PRR-146 "Prepare again" → prepared again at 12:45:31.393 (2.3 s; its prepared time moved from 11:34:56.027
+              to 12:45:31.393). The button queues its own job, so ignoreSelf cannot drop it. The panel on 3.6.0:
+              "This request is overdue. Nothing in this request is published yet: the reply acknowledges it and says
+              when you will respond. 1 item still needs a search." (On 3.5.0 it ended "… a search by the due date.")
+12:47:19      3.7.0 deployed: no Extend button once the due date has passed. Illinois wants the extension notice within
+              the original 5 business days (5 ILCS 140/3(e)-(f)). The deadline engine already refused a late extension;
+              now the panel and the Today page no longer offer one.
+12:50         The buttons, read from the page: PRR-146 (1 business day overdue) "Review and send reply, Prepare again,
+              Stop"; PRR-162 (5 business days left) "Review and send reply, Extend, Prepare again, Stop".
+12:55:51      get-due-work over MCP on 3.7.0: "13 requests are due within 5 business days. 1 is overdue. 3 can be
+              answered in full now with published records. 8 have only a partial answer or an acknowledgement ready:
+              their searches still have to be done by the due date. 1 has a question for the requester ready. …"
+              (mcp-tools-production-2026-12-21.txt; the overdue PRR-146 is no longer among the 8).
+
+## Forge LLM calls in one judge run (counted from the log lines below)
+  setup        13 splits + 6 checks   28,644 input + 4,285 output tokens   $0.0250
+  the letter    1 split  + 1 check     3,621 input +   914 output tokens   $0.0041
+  the follow-up 1 split  + 1 check     2,674 input +   303 output tokens   $0.0021
+  total        23 calls               34,939 input + 5,502 output tokens   $0.031
+Haiku 5.5 is $0.50 / $2.50 per million input / output tokens, and an app that is not a paid Marketplace app may spend
+$1.00 an hour across all its installations (forge-llms-api-pricing.md): about 32 judge runs an hour. The Rovo and MCP
+tools make no model calls. If the cap is reached, requests are still prepared, by rules, and the panel says so.
+Model results are cached in the installation's storage for 30 days: the letter sent again (PRR-163) and Prepare again
+(PRR-146) in step 12 made no model calls. A judge's own install starts with an empty cache, so 23 calls is the cost of
+one judge run.
+
+## ignoreSelf: every place the app itself writes to a request
+The trigger keeps `ignoreSelf: true` so the app never reads its own reply as the requester's answer. Each path where
+the app creates or changes a request was checked for whether it depends on the trigger:
+  - samples loaded at setup → queue their own jobs (step 1: all 13 prepared)
+  - the six-item letter → queued its own job only from 3.4.0 (step 2: the one path that relied on the trigger)
+  - Prepare again (panel and Rovo action) → queues its own job (step 12)
+  - received date, track, turning a request off or on → save the request's state directly
+  - send reply, extension notice → save state directly; the app's own comment is dropped on purpose
+  - create search task, release → save state directly (steps 5, 7); the app's own new task is dropped on purpose
+  - a look-alike's arrival → queues the earlier request again (step 1: PRR-147, PRR-148)
+  - a portal or email request, or a requester's answer → a person's event, so the trigger runs (step 9)
+
+## forge logs -e production (records-desk lines; the third column is the invocation id)
+# Read with scripts/forge.sh logs -e production during the walkthrough (last at 12:58): every records-desk line from setup on.
+INFO    2026-12-21T11:34:55.772Z fb6e0cdc-a284-47d3-bec9-007e01625796 records-desk: model split {"asks":1,"ms":1296,"usage":{"input_tokens":1422,"output_tokens":227,"total_tokens":1649}}
+INFO    2026-12-21T11:34:56.892Z fb6e0cdc-a284-47d3-bec9-007e01625796 records-desk: prepared {"key":"PRR-146","items":1,"method":"model","due":"2026-12-18","counts":{"search":1},"links":[]}
+INFO    2026-12-21T11:34:58.702Z fb6e0cdc-a284-47d3-bec9-007e01625796 records-desk: model split {"asks":1,"ms":1307,"usage":{"input_tokens":1422,"output_tokens":227,"total_tokens":1649}}
+INFO    2026-12-21T11:34:59.528Z fb6e0cdc-a284-47d3-bec9-007e01625796 records-desk: prepared {"key":"PRR-147","items":1,"method":"model","due":"2026-12-22","counts":{"search":1},"links":[]}
+INFO    2026-12-21T11:35:01.087Z fb6e0cdc-a284-47d3-bec9-007e01625796 records-desk: model split {"asks":1,"ms":1159,"usage":{"input_tokens":1499,"output_tokens":232,"total_tokens":1731}}
+INFO    2026-12-21T11:35:02.195Z fb6e0cdc-a284-47d3-bec9-007e01625796 records-desk: model check {"pairs":2,"items":1,"sources":2,"verdicts":["A1-S1:no","A1-S2:no"],"ms":989,"usage":{"input_tokens":1713,"output_tokens":124,"total_tokens":1837}}
+INFO    2026-12-21T11:35:03.134Z fb6e0cdc-a284-47d3-bec9-007e01625796 records-desk: prepared {"key":"PRR-148","items":1,"method":"model","due":"2026-12-22","counts":{"search":1},"links":[]}
+INFO    2026-12-21T11:35:06.260Z fb6e0cdc-a284-47d3-bec9-007e01625796 records-desk: model split {"asks":5,"ms":2704,"usage":{"input_tokens":1694,"output_tokens":772,"total_tokens":2466}}
+INFO    2026-12-21T11:35:07.805Z fb6e0cdc-a284-47d3-bec9-007e01625796 records-desk: model check {"pairs":4,"items":4,"sources":1,"verdicts":["A1-S1:partly","A2-S1:partly","A3-S1:no","A4-S1:no"],"ms":1295,"usage":{"input_tokens":1744,"output_tokens":181,"total_tokens":1925}}
+INFO    2026-12-21T11:35:08.823Z fb6e0cdc-a284-47d3-bec9-007e01625796 records-desk: prepared {"key":"PRR-149","items":5,"method":"model","due":"2026-12-23","counts":{"search":5},"links":[]}
+INFO    2026-12-21T11:35:19.853Z fba39e77-001a-40fd-8ea3-b50612cb2d01 records-desk: model split {"asks":1,"ms":1304,"usage":{"input_tokens":1403,"output_tokens":230,"total_tokens":1633}}
+INFO    2026-12-21T11:35:21.291Z fba39e77-001a-40fd-8ea3-b50612cb2d01 records-desk: prepared {"key":"PRR-150","items":1,"method":"model","due":"2026-12-23","counts":{"shared":1},"links":["PRR-147"]}
+INFO    2026-12-21T11:35:21.529Z fba39e77-001a-40fd-8ea3-b50612cb2d01 records-desk: preparing look-alikes again {"key":"PRR-150","lookalikes":["PRR-147"]}
+INFO    2026-12-21T11:35:24.064Z fba39e77-001a-40fd-8ea3-b50612cb2d01 records-desk: model split {"asks":2,"ms":2039,"usage":{"input_tokens":1618,"output_tokens":501,"total_tokens":2119}}
+INFO    2026-12-21T11:35:24.998Z fba39e77-001a-40fd-8ea3-b50612cb2d01 records-desk: prepared {"key":"PRR-151","items":2,"method":"model","due":"2026-12-23","counts":{"search":2},"links":[]}
+INFO    2026-12-21T11:35:26.691Z fba39e77-001a-40fd-8ea3-b50612cb2d01 records-desk: model split {"asks":1,"ms":1255,"usage":{"input_tokens":1418,"output_tokens":217,"total_tokens":1635}}
+INFO    2026-12-21T11:35:27.628Z fba39e77-001a-40fd-8ea3-b50612cb2d01 records-desk: prepared {"key":"PRR-152","items":1,"method":"model","due":"2026-12-24","counts":{"search":1},"links":[]}
+INFO    2026-12-21T11:35:29.214Z fba39e77-001a-40fd-8ea3-b50612cb2d01 records-desk: model split {"asks":1,"ms":1213,"usage":{"input_tokens":1491,"output_tokens":229,"total_tokens":1720}}
+INFO    2026-12-21T11:35:30.621Z fba39e77-001a-40fd-8ea3-b50612cb2d01 records-desk: prepared {"key":"PRR-153","items":1,"method":"model","due":"2026-12-24","counts":{"shared":1},"links":["PRR-148"]}
+INFO    2026-12-21T11:35:30.764Z fba39e77-001a-40fd-8ea3-b50612cb2d01 records-desk: preparing look-alikes again {"key":"PRR-153","lookalikes":["PRR-148"]}
+INFO    2026-12-21T11:35:44.317Z 85fa9fdd-423b-4e6f-aa99-3c53f39394f9 records-desk: model split {"asks":1,"ms":1004,"usage":{"input_tokens":1386,"output_tokens":174,"total_tokens":1560}}
+INFO    2026-12-21T11:35:45.426Z 85fa9fdd-423b-4e6f-aa99-3c53f39394f9 records-desk: prepared {"key":"PRR-154","items":1,"method":"model","due":"2026-12-24","counts":{"search":1},"links":[]}
+INFO    2026-12-21T11:35:47.257Z 85fa9fdd-423b-4e6f-aa99-3c53f39394f9 records-desk: model split {"asks":1,"ms":1366,"usage":{"input_tokens":1629,"output_tokens":247,"total_tokens":1876}}
+INFO    2026-12-21T11:35:48.519Z 85fa9fdd-423b-4e6f-aa99-3c53f39394f9 records-desk: model check {"pairs":2,"items":1,"sources":2,"verdicts":["A1-S1:partly","A1-S2:no"],"ms":1147,"usage":{"input_tokens":1674,"output_tokens":137,"total_tokens":1811}}
+INFO    2026-12-21T11:35:49.441Z 85fa9fdd-423b-4e6f-aa99-3c53f39394f9 records-desk: prepared {"key":"PRR-155","items":1,"method":"model","due":"2026-12-28","counts":{"search":1},"links":[]}
+INFO    2026-12-21T11:35:51.294Z 85fa9fdd-423b-4e6f-aa99-3c53f39394f9 records-desk: model split {"asks":1,"ms":1426,"usage":{"input_tokens":1379,"output_tokens":228,"total_tokens":1607}}
+INFO    2026-12-21T11:35:53.109Z 85fa9fdd-423b-4e6f-aa99-3c53f39394f9 records-desk: model check {"pairs":2,"items":1,"sources":2,"verdicts":["A1-S1:partly","A1-S2:partly"],"ms":1664,"usage":{"input_tokens":1662,"output_tokens":124,"total_tokens":1786}}
+INFO    2026-12-21T11:35:54.104Z 85fa9fdd-423b-4e6f-aa99-3c53f39394f9 records-desk: prepared {"key":"PRR-156","items":1,"method":"model","due":"2026-12-28","counts":{"clarify":1},"links":[]}
+INFO    2026-12-21T11:35:55.614Z 85fa9fdd-423b-4e6f-aa99-3c53f39394f9 records-desk: model split {"asks":1,"ms":1045,"usage":{"input_tokens":1371,"output_tokens":139,"total_tokens":1510}}
+INFO    2026-12-21T11:35:56.700Z 85fa9fdd-423b-4e6f-aa99-3c53f39394f9 records-desk: model check {"pairs":1,"items":1,"sources":1,"verdicts":["A1-S1:answers"],"ms":1010,"usage":{"input_tokens":1321,"output_tokens":62,"total_tokens":1383}}
+INFO    2026-12-21T11:35:57.665Z 85fa9fdd-423b-4e6f-aa99-3c53f39394f9 records-desk: prepared {"key":"PRR-157","items":1,"method":"model","due":"2026-12-29","counts":{"published":1},"links":[]}
+INFO    2026-12-21T11:36:07.489Z 23b38a8a-9690-4156-9504-fe7fa141486e records-desk: model split {"asks":1,"ms":1074,"usage":{"input_tokens":1377,"output_tokens":172,"total_tokens":1549}}
+INFO    2026-12-21T11:36:08.339Z 23b38a8a-9690-4156-9504-fe7fa141486e records-desk: model check {"pairs":1,"items":1,"sources":1,"verdicts":["A1-S1:answers"],"ms":754,"usage":{"input_tokens":1421,"output_tokens":62,"total_tokens":1483}}
+INFO    2026-12-21T11:36:09.278Z 23b38a8a-9690-4156-9504-fe7fa141486e records-desk: prepared {"key":"PRR-158","items":1,"method":"model","due":"2026-12-29","counts":{"published":1},"links":[]}
+INFO    2026-12-21T11:36:26.872Z 7297d3b0-1b22-406d-96a6-0d0863a16a5c records-desk: prepared {"key":"PRR-147","items":1,"method":"model","due":"2026-12-22","counts":{"shared":1},"links":["PRR-150"]}
+INFO    2026-12-21T11:36:39.101Z fcdce39f-6ccd-470d-9007-0814db09399c records-desk: prepared {"key":"PRR-148","items":1,"method":"model","due":"2026-12-22","counts":{"shared":1},"links":["PRR-153"]}
+INFO    2026-12-21T11:46:36.076Z 709c51e2-584f-49ef-adab-b8a39d70c231 records-desk: model split {"asks":6,"ms":3507,"usage":{"input_tokens":1544,"output_tokens":740,"total_tokens":2284}}
+INFO    2026-12-21T11:46:38.111Z 709c51e2-584f-49ef-adab-b8a39d70c231 records-desk: model check {"pairs":4,"items":4,"sources":3,"verdicts":["A1-S1:answers","A2-S2:answers","A3-S2:no","A4-S3:no"],"ms":1323,"usage":{"input_tokens":2077,"output_tokens":174,"total_tokens":2251}}
+INFO    2026-12-21T11:46:39.248Z 709c51e2-584f-49ef-adab-b8a39d70c231 records-desk: prepared {"key":"PRR-160","items":6,"method":"model","due":"2026-12-29","counts":{"published":1,"search":5},"links":[]}
+INFO    2026-12-21T11:54:50.037Z babd5b20-93f4-43a8-8886-b77da48f4e44 records-desk: search task {"taskKey":"PRR-161","waiting":["PRR-147","PRR-150"],"due":"2026-12-22"}
+INFO    2026-12-21T12:08:36.711Z caaa59f5-3ccd-498a-8503-0f38b8c97ebd records-desk: released {"taskKey":"PRR-161","to":["PRR-147","PRR-150"],"files":1,"page":"4358545"}
+INFO    2026-12-21T12:21:29.647Z 81b0c8e6-3a7a-43d9-b5ca-a93b357d0010 records-desk: action {"name":"get-due-work","ms":1227,"ok":true,"caller":{"payload":"context,days,orgId","context":"accountId,agentId,cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}
+INFO    2026-12-21T12:24:48.655Z 2a38f3f6-818b-4c43-8ecd-a91981d565d1 records-desk: action {"name":"find-published","ms":839,"ok":true,"caller":{"payload":"context,orgId,question","context":"accountId,agentId,cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}
+INFO    2026-12-21T12:25:05.334Z dd3e7fda-6be3-4f7d-b708-35ba3a8a60e1 records-desk: action {"name":"explain-deadline","ms":397,"ok":true,"caller":{"payload":"context,issueKey,orgId","context":"accountId,agentId,cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}
+INFO    2026-12-21T12:25:43.114Z 686ed91f-89ae-40c6-be91-c094aacf3582 records-desk: model split {"asks":1,"ms":1298,"usage":{"input_tokens":1423,"output_tokens":241,"total_tokens":1664}}
+INFO    2026-12-21T12:25:44.347Z 686ed91f-89ae-40c6-be91-c094aacf3582 records-desk: model check {"pairs":1,"items":1,"sources":1,"verdicts":["A1-S1:answers"],"ms":845,"usage":{"input_tokens":1251,"output_tokens":62,"total_tokens":1313}}
+INFO    2026-12-21T12:25:45.443Z 686ed91f-89ae-40c6-be91-c094aacf3582 records-desk: prepared {"key":"PRR-162","items":1,"method":"model","due":"2026-12-29","counts":{"published":1},"links":[]}
+INFO    2026-12-21T12:26:35.271Z 50daa471-7d42-4abc-b18a-0d426f8ddfb1 records-desk: action {"name":"get-due-work","ms":1190,"ok":true,"caller":{"payload":"context,projectKey","context":"cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}
+INFO    2026-12-21T12:26:39.093Z 8dbcbe3f-cbbc-46f9-8828-9aad66ea04af records-desk: action {"name":"find-published","ms":340,"ok":true,"caller":{"payload":"context,question","context":"cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}
+INFO    2026-12-21T12:26:43.097Z 9b9fc4bb-ea2e-46a4-856b-9d5bda20ce50 records-desk: action {"name":"explain-deadline","ms":304,"ok":true,"caller":{"payload":"context,issueKey","context":"cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}
+INFO    2026-12-21T12:26:48.350Z 80f4c2a1-c4b6-41c5-b7f2-aa93ae2c1033 records-desk: action {"name":"find-similar-requests","ms":940,"ok":true,"caller":{"payload":"context,issueKey","context":"cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}
+INFO    2026-12-21T12:26:53.996Z ec39e268-c39b-4004-a905-41a35733cdc5 records-desk: action {"name":"get-request-brief","ms":358,"ok":true,"caller":{"payload":"context,issueKey","context":"cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}
+INFO    2026-12-21T12:43:46.292Z 1a5f1329-527e-4a26-abdd-4bcaf21d8054 records-desk: prepared {"key":"PRR-163","items":6,"method":"model","due":"2026-12-29","counts":{"published":1,"search":5},"links":[]}
+INFO    2026-12-21T12:45:31.557Z e5546f41-1594-4729-9d50-bdd7fa234404 records-desk: prepared {"key":"PRR-146","items":1,"method":"model","due":"2026-12-18","counts":{"search":1},"links":[]}
+INFO    2026-12-21T12:55:56.168Z 5daae6f0-bb35-4029-92ad-09e017359f62 records-desk: action {"name":"get-due-work","ms":1305,"ok":true,"caller":{"payload":"context,projectKey","context":"cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}

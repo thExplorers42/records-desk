@@ -1,30 +1,36 @@
 #!/usr/bin/env bash
-# Usage: scripts/demo-reset.sh [PROJECT_KEY]        (default: PRR)
+# Usage: scripts/demo-reset.sh [PROJECT_KEY] [--no-browser]        (default: PRR)
 #
-# Puts the demo project back to the film's starting state:
+# Puts the demo project back to the film's starting state on the PRODUCTION install, the way a person would:
 #   1. deletes every issue in the project: requests and search tasks (irreversible; only for the demo project);
 #   2. moves released-records pages in its reading room (<KEY>ROOM) to the trash; the 25 dataset pages stay;
-#   3. loads the 13 sample requests again, with received dates 0-6 business days before today, so the clocks are
-#      live on the day of recording, and waits until Records Desk has prepared every one.
+#   3. in the shared signed-in Safari window (apps/tools), opens Project settings → Records Desk, clicks
+#      "Check for new pages" and then "Load 13 sample requests" (received dates 0-6 business days before today, so the
+#      clocks are live on the day of recording), and waits until Records Desk has prepared every one (read over REST).
+# With --no-browser it stops after step 2 and names the two buttons to click.
 # The six-item letter is not sent: the film sends it live (Project settings → Records Desk → "Send the six-item
-# letter now", or `scripts/dev.sh sendLetter '{"projectKey":"PRR"}'`).
-#
-# Needs the development deploy (it carries the harness: `scripts/deploy.sh development`) and the context-pack
-# credentials (read by scripts/atl.sh). Prints no credentials.
+# letter now"). Needs the context-pack credentials (read by scripts/atl.sh). Prints no credentials.
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
 KEY="${1:-PRR}"
+[ "$KEY" = "--no-browser" ] && KEY=PRR
+BROWSER=1; for a in "$@"; do [ "$a" = "--no-browser" ] && BROWSER=0; done
 ROOM="${KEY}ROOM"
 ATL="$DIR/scripts/atl.sh"
-DEV="$DIR/scripts/dev.sh"
+T="$DIR/../tools"
+APP=d6488451-8ff1-424f-8813-72b963453509
+ENV_ID=bed46048-914c-42f5-a636-175c603fb389   # production
 json() { python3 -c "import json,sys; d=json.load(sys.stdin); $1"; }
 
 echo "1/3 Deleting the issues in ${KEY}…"
-keys=$("$ATL" POST /rest/api/3/search/jql "{\"jql\":\"project = $KEY ORDER BY key ASC\",\"fields\":[\"summary\"],\"maxResults\":100}" \
-  | json "print(' '.join(i['key'] for i in d.get('issues', [])))")
-for k in $keys; do
-  out=$("$ATL" DELETE "/rest/api/3/issue/$k?deleteSubtasks=true" || true)
-  if [ -z "$out" ]; then echo "   $k deleted"; else echo "   $k: $out" | cut -c1-160; fi
+while :; do
+  keys=$("$ATL" POST /rest/api/3/search/jql "{\"jql\":\"project = $KEY ORDER BY key ASC\",\"fields\":[\"summary\"],\"maxResults\":100}" \
+    | json "print(' '.join(i['key'] for i in d.get('issues', [])))")
+  [ -z "$keys" ] && break
+  for k in $keys; do
+    out=$("$ATL" DELETE "/rest/api/3/issue/$k?deleteSubtasks=true" || true)
+    if [ -z "$out" ]; then echo "   $k deleted"; else echo "   $k: $out" | cut -c1-160; fi
+  done
 done
 
 echo "2/3 Removing released-records pages from ${ROOM}…"
@@ -33,16 +39,40 @@ if [ -n "$space" ]; then
   pages=$("$ATL" GET "/wiki/api/v2/spaces/$space/pages?limit=250&body-format=storage" \
     | json "print(' '.join(p['id'] for p in d.get('results', []) if '<strong>Released:</strong>' in (p.get('body',{}).get('storage',{}).get('value') or '')))")
   for p in $pages; do "$ATL" DELETE "/wiki/api/v2/pages/$p" >/dev/null && echo "   page $p moved to the trash"; done
-  "$DEV" refreshRoom "{\"projectKey\":\"$KEY\"}" | json "r=d.get('result') or []; print('   reading room:', len(r), 'pages')"
 else
   echo "   no space $ROOM"
 fi
 
-echo "3/3 Loading the sample requests…"
-"$DEV" loadSample "{\"projectKey\":\"$KEY\"}" | json "r=d.get('result') or {}; print('  ', r.get('message') or d.get('error'), ' '.join(r.get('keys') or []))"
+SETTINGS="/jira/servicedesk/projects/$KEY/settings/apps/$APP/$ENV_ID"
+if [ "$BROWSER" = 0 ]; then
+  echo "3/3 In Project settings → Records Desk ($SETTINGS): click \"Check for new pages\", then \"Load 13 sample requests\"."
+  exit 0
+fi
+
+echo "3/3 Loading the sample requests from Project settings → Records Desk…"
+FLOW="$(mktemp)"
+cat > "$FLOW" <<EOF
+#!/usr/bin/env bash
+set -e
+"$T/look" "$SETTINGS" /dev/null 14 >/dev/null
+click() { "$T/js" "var b=Array.from(document.querySelectorAll('button')).find(x=>\$1.test(x.textContent.trim())); if(b && !b.disabled){b.click(); 'clicked '+b.textContent.trim()} else (b ? 'disabled' : 'missing')"; }
+click '/^Check for new pages\$/'; sleep 15
+click '/^Load (\\d+ sample requests|the remaining \\d+ sample requests)\$/'
+for i in \$(seq 1 30); do
+  sleep 6
+  t=\$("$T/js" "var m=document.body.innerText.match(/(\\\\d+) of (\\\\d+) sample requests loaded/); m ? m[1]+' '+m[2] : (/Loading/.test(document.body.innerText) ? 'loading' : 'none')")
+  echo "   page: \$t"
+  set -- \$t; if [ "\${2:-}" != "" ] && [ "\$1" = "\$2" ]; then break; fi
+done
+EOF
+chmod +x "$FLOW"
+"$T/with-browser" "$FLOW"
+rm -f "$FLOW"
+
 for i in $(seq 1 30); do
   sleep 10
-  line=$("$DEV" open "{\"projectKey\":\"$KEY\"}" | json "r=d.get('result') or []; p=sum(1 for x in r if x.get('prepared')); print(f'{p} {len(r)}')")
+  line=$("$ATL" POST /rest/api/3/search/jql "{\"jql\":\"project = $KEY AND (labels is EMPTY OR labels != records-search)\",\"fields\":[\"summary\"],\"properties\":[\"records-desk\"],\"maxResults\":100}" \
+    | json "r=d.get('issues',[]); p=sum(1 for x in r if (x.get('properties') or {}).get('records-desk',{}).get('preparedAt')); print(f'{p} {len(r)}')")
   set -- $line
   echo "   prepared $1 of $2"
   if [ "$2" -gt 0 ] && [ "$1" -eq "$2" ]; then break; fi
@@ -50,5 +80,4 @@ done
 # A later look-alike sends the earlier request back to the queue (D24); give those a minute to finish.
 echo "   waiting a minute for look-alike requests to be prepared again…"
 sleep 60
-"$DEV" today "{\"projectKey\":\"$KEY\"}" | json "r=d.get('result') or {}; print('   Today:', r.get('counts'))"
-echo "Done. Send the six-item letter during the recording."
+echo "Done. Send the six-item letter during the recording (Project settings → Records Desk)."

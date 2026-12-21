@@ -10,7 +10,7 @@ Rejected: a general "smart triage" panel, which would look like every other entr
 
 **D2. Forge LLM is usable on this developer account.** Spike on 2026-12-21: `@forge/llm` `chat()` with `claude-haiku-5-5` answered in 835 ms (including `list()`), 22 tokens. Response `content` is an array of text parts, not a string, so the client must handle both. Use Haiku 5.5 for extraction (cheap, $0.50 / $2.50 per 1M tokens) and Sonnet 5.5 only where wording quality matters (requester-facing drafts). The $1/hour cap for unpaid apps is far above our need.
 
-**D3. App name "Records Desk"; one Forge app; Jira required, Confluence optional.** Calm, literal name that matches the product rules (no gimmick names in the UI). The reading room must live in Confluence because JSM's knowledge base *is* Confluence, so portal deflection comes free. Cross-product access needs multi-app compatibility (Jira required, Confluence optional). Caveat noted: multi-app apps can only be listed on Marketplace as paid apps.
+**D3. App name "Records Desk"; one Forge app; Jira required, Confluence optional.** Calm, literal name that matches the product rules (no gimmick names in the UI). The reading room must live in Confluence because JSM's knowledge base *is* Confluence, so portal deflection comes free. Cross-product access needs multi-app compatibility (Jira required, Confluence optional). (An earlier note here said multi-app apps can only be listed as paid; it had no source and is withdrawn. Marketplace is not targeted.)
 
 **D4. Sandbox project PRR2 created** (company-managed general service project) to learn JSM behaviour through the API. PRR itself will be created by the app's own setup flow, so the judge's fresh-install path is the path I test.
 
@@ -149,3 +149,86 @@ file as plain text, so a reader saw the name but had to find the attachment them
 links each name to the attachment (Confluence's own `ac:link` to `ri:attachment`), so one click opens it. If
 attaching fails, the page is saved again with plain names and the log says why, so a page never links a file that is
 not there. Tests cover both bodies.
+
+**D44. A reply is called an answer only when it answers every item.** The final review found "Reply ready" on every
+request, including ones where nothing could be answered yet; a records officer reads "ready" as "the answer is ready",
+and under Illinois FOIA a holding reply is not a response (comply, deny or extend within 5 business days,
+5 ILCS 140/3(d)-(e)). The stage key stays `ready` (JQL `recordsStage = ready` keeps working), but its label now says what
+the waiting reply does (`replyKind` in core/state.js): **Answer ready** (every open item is published and linked),
+**Partial answer ready** (some items, or parts of them, are linked; the rest need a search), **Acknowledgement ready**
+(nothing is published yet; it says when the office will respond) or **Question ready** (it only asks the requester to
+narrow the request). The next-step line says what is still owed by the due date and offers the extension notice while the
+rule still allows one. The Today page counts only full answers ("answers ready to send") and adds "to answer or extend
+today": requests due today with records still to find, where the extension notice must go before the original due date
+passes (5 ILCS 140/3(e)-(f)). The Rovo/MCP `get-due-work` result has `next`, `answersEveryItem` and `dueToday`, and its
+summary never counts an acknowledgement as an answer. Rejected: renaming the stage keys (breaks saved JQL filters).
+
+**D45. Partly published items are counted and labelled as such.** The panel said "6 items: 1 already published, 5 need
+a search" while the pitch said "1 published, 3 partly published, 2 to search". Items to search where part is already
+published now count apart (`itemCounts`, `summaryLine` in core/outcomes.js, shared by the panel, the Today page, the
+internal note and Rovo), and their lozenge reads "Partly published" with the source and "the rest needs a search". The
+six-item letter now reads "6 items: 1 already published, 3 partly published, 2 need a search", as the pitch says.
+
+**D46. The Today queue page shows only in projects where Records Desk is on.** `jiraServiceManagement:queuePage` now has
+the panel's display condition (`entityPropertyExists` on the project property `records-desk-project`, which turning a
+project on sets and turning it off deletes). The module docs do not list `displayConditions` for the queue page, but the
+manifest schema accepts it (`forge lint` clean); it is checked in the browser on another team's service project.
+Before, every service project on a site got a "Records Desk" queue entry that only said it was off.
+
+**D47. Production replaces development on the demo site; the reset works without the harness.** Judges install
+production, so production is what the demo site runs now: development was uninstalled and production installed for
+Jira and Confluence (21 Dec, 11:20 UTC), then set up from Space settings → Records Desk with one click, as a judge does.
+Production has no web trigger, so `scripts/demo-reset.sh` now deletes the requests and released pages over REST and
+clicks "Check for new pages" and "Load 13 sample requests" on the settings page in the shared browser.
+
+**D48. Forge LLM quota: one judge run costs about three cents, so sample results are not pre-seeded.** The quota is
+$1.00 an hour across every installation of the app (docs: forge-llms-api-pricing.md). Haiku 5.5 costs $0.50 / $2.50 per
+million input / output tokens. Counted exactly on production (21 Dec, from `forge logs -e production`; DEMO-NUMBERS.md
+section 1): setup made 13 splits and 6 checks, the six-item letter 1 and 1, the portal follow-up 1 and 1. That is 23
+calls, 34,939 input and 5,502 output tokens, $0.031, so the cap covers about 32 judge runs an hour. Rovo and MCP make
+no model calls, and the letter sent again and Prepare again made none (the cache). Several judges in the same hour stay
+far below the cap, so the condition for building demo data from stored results does not hold. Pre-seeding was also
+rejected on cost: the check cache is keyed by each site's own Confluence page ids, so seeding would need re-keying per
+site to save three cents. If the quota is ever reached, every step falls back to the rules, and the panel footer says
+"items read by rules, not the Forge LLM". Forge LLM has no free allowance, so the developer account must keep billing
+in place through judging (BLOCKERS.md #6).
+
+**D49. The six-item letter's stray "f" is removed.** The logged text starts "f1. A list of all red light camera
+locations"; on the hero screen it reads as our typo. The "f" is removed and the edit is recorded in the sample's
+`source.edit` and DATA.md; nothing else in any request text was changed.
+
+**D50. The settings page's six-item letter queues its own preparation.** In the production walkthrough (21 Dec, 11:37
+UTC) the letter sent from Space settings → Records Desk was never prepared. The app creates that request (as the person,
+through the JSM API), so Jira's event for it is self-generated, and the trigger's `ignoreSelf` filter drops every event
+an app's own API call causes (Forge docs, events-reference/product_events). The development harness had hidden this:
+it queued the letter itself. `sendSampleLetter` now queues the same job the trigger queues for a request that a person
+or an email sends; portal and email requests still arrive through the trigger. Fixed in production 3.4.0. The panel
+footer now also says "items read by rules, not the Forge LLM" when a request was read without the model (AI turned
+off, or the hourly Forge LLM quota reached), instead of saying nothing.
+Every other place where the app itself writes to a request was checked against the same trap: loading the samples,
+"Prepare again" (panel and Rovo), received date, track, turning a request off and on, sending a reply or an extension
+notice, and releasing records each queue their own job or save the request's state directly, so none waits for the
+trigger. The app's own comments, due-date edits and transitions are dropped by `ignoreSelf` on purpose: that is what
+stops the app from reading its own reply as the requester's answer.
+
+**D51. An overdue request is not told "by the due date", and is not offered an extension.** Walking production showed
+PRR-146 (1 business day overdue) saying "1 item still needs a search by the due date", and offering **Extend**. Illinois
+lets a public body extend by 5 business days only with a written notice sent within the original 5 business days
+(5 ILCS 140/3(e)-(f)); the deadline engine already refused a late extension, so the button led to an error. Fixed in
+two steps: 3.6.0 (12:41 UTC) drops "by the due date" once the date has passed, in the panel and in the Rovo/MCP summary
+(an overdue request is counted only as overdue); 3.7.0 (12:47 UTC) hides Extend in the panel and on the Today page once
+the date has passed, for any rule whose notice must go by the original due date (`extension.noticeBy`). Rules without
+that limit keep the button. Checked on production: PRR-146's buttons are "Review and send reply, Prepare again, Stop";
+a request with 5 business days left still has Extend. Two unit tests cover it (72 in all).
+
+**D52. The gallery and the Rovo and MCP proof are re-taken on production.** The final review asked for proof on the
+install judges get. The gallery's five images now show production (no DEV badge), the six-item letter's counts as
+production gives them (1 already published, 1 partly published, 4 need a search), and a follow-up raised in the
+customer portal ("via Portal", with the signed-in account's name and picture blanked). The letter in image 1 still
+says "via API": the settings button sends it through the JSM API, and the caption says so. To re-take it, the earlier
+letter (PRR-160) was deleted so the new one (PRR-163) would not be matched to it as the same records; PRR-163's reply
+is left unsent. The Rovo agent answered three questions with three different actions, and an MCP client called all
+five tools under their production names; both are in submission/proof/. Image 1 is cropped above Jira's own "Agent
+sessions" box; image 4 still shows it, because the panel's buttons sit level with it and a crop above it would cut the
+item. The Today table wraps request keys and dates when Rovo chat is open beside it. It stays legible, so it is left
+as it is.

@@ -6,9 +6,9 @@ import { jira } from './api.js';
 import { matchPublished, matchAsks, indexAsk } from '../core/match.js';
 import { formatDate, daysLeft } from '../core/deadlines.js';
 import { ruleFor, getJurisdiction } from '../core/jurisdictions.js';
-import { stageOf } from '../core/state.js';
-import { STAGE_LABEL, summaryLine, daysPhrase } from '../core/view.js';
-import { OUTCOME_LABEL } from '../core/outcomes.js';
+import { stageOf, replyKind } from '../core/state.js';
+import { stageLabel, summaryLine, daysPhrase, dueWorkSummary, extensionOpen } from '../core/view.js';
+import { outcomeLabelOf } from '../core/outcomes.js';
 import { searchIssues, STATE_KEY, SEARCH_LABEL } from './jira.js';
 import { getSettings, enabledProjects, coreSettings, localDate } from './settings.js';
 import { getSources } from './sources.js';
@@ -55,7 +55,7 @@ function fail(message) {
 export async function getDueWork(payload) {
   const days = Math.max(0, Math.min(60, Number(payload?.days) || 5));
   const projects = await projectsFor(payload?.projectKey);
-  if (!projects.length) return fail('Records Desk is not turned on for any project you named. An admin turns it on in Project settings → Records Desk.');
+  if (!projects.length) return fail('Records Desk is not turned on for any project you named. An admin turns it on in Space settings → Records Desk.');
   const issues = await openStates(projects);
   const rows = [];
   const answered = [];
@@ -73,6 +73,9 @@ export async function getDueWork(payload) {
       continue;
     }
     if (due && left > days) continue;
+    const kind = stage === 'ready' ? replyKind(st) : null;
+    const searching = st.asks.some((a) => a.outcome === 'search' || a.outcome === 'shared');
+    const actToday = left === 0 && searching && (stage === 'ready' || stage === 'searching');
     rows.push({
       key: i.key,
       summary: i.fields.summary,
@@ -80,18 +83,20 @@ export async function getDueWork(payload) {
       dueLabel: due ? formatDate(due) : 'paused (waiting for the requester)',
       daysLeft: left,
       when: due ? daysPhrase(left, rule.deadline?.dayType) : 'clock paused',
-      stage: STAGE_LABEL[stage],
+      next: stageLabel(st, stage),
       items: summaryLine(st.asks),
-      readyToSend: stage === 'ready',
+      // True only when the reply waiting to be sent answers every item; a partial answer or an acknowledgement is not.
+      answersEveryItem: kind === 'answer',
+      ...(actToday ? { dueToday: extensionOpen(rule, st.deadline) ? 'Records are still to be found: answer today or send the extension notice today.' : 'Records are still to be found: answer today.' } : {}),
+      kind,
+      actToday,
     });
   }
   rows.sort((a, b) => (a.daysLeft ?? 999) - (b.daysLeft ?? 999));
-  const ready = rows.filter((r) => r.readyToSend).length;
-  const resolve = answered.length ? ` ${answered.length} answered request${answered.length === 1 ? ' is' : 's are'} not counted: every item has its answer, so ${answered.length === 1 ? 'it' : 'they'} can be resolved in Jira.` : '';
   return {
     ok: true,
-    summary: `${rows.length} request${rows.length === 1 ? '' : 's'} due within ${days} business days; ${ready} ha${ready === 1 ? 's' : 've'} a reply ready to review and send.${resolve}`,
-    requests: rows,
+    summary: dueWorkSummary(rows, days, answered.length),
+    requests: rows.map(({ kind, actToday, ...r }) => r),
     answered,
   };
 }
@@ -187,13 +192,14 @@ export async function requestBrief(payload) {
     summary: issue.fields.summary,
     received: formatDate(st.received),
     due: st.deadline?.due ? formatDate(st.deadline.due) : 'clock paused',
-    stage: STAGE_LABEL[stageOf(st)],
+    next: stageLabel(st),
     items: st.asks.map((a) => ({
       n: a.n,
       ask: a.label || a.text,
-      outcome: OUTCOME_LABEL[a.outcome] || a.outcome,
+      outcome: outcomeLabelOf(a),
       why: a.why,
       published: a.source ? `${a.source.title} ${a.source.url || ''}`.trim() : undefined,
+      partlyPublished: a.partial && a.outcome !== 'published' ? `${a.partial.title} ${a.partial.url || ''}`.trim() : undefined,
       sameAs: a.shared ? `${a.shared.issueKey} item ${a.shared.n}` : undefined,
       question: a.outcome === 'clarify' ? a.question : undefined,
       searchTask: a.searchTask || undefined,

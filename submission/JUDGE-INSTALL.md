@@ -13,9 +13,17 @@ same site.
 
 Installation link: _added when the app is shared_
 
+**Why these permissions.** Most are for reading and answering requests. Four are there for one-click setup:
+`manage:jira-configuration` creates the "Shares records" issue link type once, `manage:jira-project` stores the
+project property that turns Records Desk on for a project, `manage:servicedesk-customer` adds the sample requesters
+(reserved `example.com` addresses, never delivered), and `write:confluence-space` creates the reading-room space.
+Records Desk makes no calls outside Atlassian. Every scope is listed with its use in
+[ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## 2. Set up with sample data (one click)
 
-1. Open your service project → **Project settings → Records Desk**.
+1. Open your service space (service project) → **Space settings → Records Desk**. Sites that still say "project"
+   call it Project settings.
 2. Click **Set up with sample data**. A checklist shows each step as it runs (about a minute):
    - Records Desk is turned on for the project;
    - the reading room is created: a Confluence space called `<project key>ROOM`;
@@ -27,8 +35,8 @@ Installation link: _added when the app is shared_
 
 | Step | Where | What you should see |
 |---|---|---|
-| 1 | **Queues → Records Desk** (project sidebar) | Today: counts for due soon, overdue, replies ready, waiting and shared searches; tabs Due soon, To send, Waiting, Shared, Asked again, Answered |
-| 2 | Open the new six-item letter (summary "Red light and speed camera data", or the newest request) | The **Records Desk** panel in the request's details: the due date with **How?** (each step with its citation, 5 ILCS 140/3(d) for Illinois), six items quoted from the letter, and for each its outcome and source. One item is already published (Red Light Camera Locations); some are partly published with the gap stated ("It covers July 1, 2014 to the present, so earlier records are not in it.") |
+| 1 | **Queues → Records Desk** (project sidebar; it shows only in projects where Records Desk is on) | Today: due within 5 business days, overdue, to answer or extend today, answers ready to send, shared searches, waiting for requesters; tabs Due soon, To send, Waiting, Shared, Asked again, Answered. Only a reply that answers every item counts as an answer; the rest are partial answers or acknowledgements |
+| 2 | Open the new six-item letter (summary "Red light and speed camera data", or the newest request) | The **Records Desk** panel in the request's details: the due date with **How?** (each step with its citation, 5 ILCS 140/3(d) for Illinois), six items quoted from the letter, and for each its outcome and source. One item is already published (Red Light Camera Locations); at least one is partly published, with the gap stated ("It covers July 1, 2014 to the present, so earlier records are not in it."); the rest need a search. Above the items: **Partial answer ready** |
 | 3 | **Review and send reply** | The exact reply the requester will get: the published item with its link, and what happens next. Click **Send reply** to post it as a public reply |
 | 4 | Open the request "Red light camera video, Narragansett & Fullerton, 16 Sep 2019 (4:00 am)" | Its item is **Shared**: another requester asked for the same footage under a different name and wording. The panel shows why ("Same intersection", "Same date", "Same time") and links both requests ("shares records with") |
 | 5 | Click **Create search task** | One task for both requests, due on the earlier of their two legal dates, linked to both |
@@ -41,8 +49,9 @@ Records Desk never sends anything by itself: every reply, question, extension no
 ## 4. Rovo agent (Best Agents)
 
 - On the Today page click **Ask Records Desk in Rovo**, or open Rovo chat and choose the **Records Desk** agent.
-- Ask: "What's due this week, and what can I send today?" The agent calls the app's **Get due work** action and
-  answers from your requests, with keys, due dates and what is ready to send.
+- Ask: "What's due this week, and what must go out today?" The agent calls the app's **Get due work** action and
+  answers from your requests, with keys and due dates: which can be answered in full now, which only get a partial
+  answer or an acknowledgement, and which must be answered or extended today.
 - Also try: "Is speed camera violation data already published?" (Find published records) and "Why is PRR-12 due on
   that date?" with one of your request keys (Explain deadline).
 
@@ -66,7 +75,7 @@ expose its tools", turn Enable tools off and on.
 
 - **A new request has no Records Desk panel content yet.** Forge can deliver the "created" event a little late. Open
   the panel again after a minute; it also prepares the request when opened.
-- **No Records Desk panel at all.** Turn Records Desk on in Project settings → Records Desk (the panel appears only
+- **No Records Desk panel at all.** Turn Records Desk on in Space settings → Records Desk (the panel appears only
   in projects where it is on).
 - **No Confluence on the site.** Records Desk keeps the published datasets in its own storage and says so on the
   settings page; everything else works.

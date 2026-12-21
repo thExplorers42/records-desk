@@ -31,7 +31,7 @@ export default {
   {
    "key": "letter-6",
    "summary": "Red light and speed camera data",
-   "description": "f1. A list of all red light camera locations 2. Number of violations by camera per month since camera's installation 3. Amount of fines paid by camera per month since camera's installation 4. Amount of fines levied but not paid by camera per month since camera's installation 5. A list of all red light camera tickets issued since the beginning of the program, including. - Name or auto description of cited party - Date and time of citation - Location of citation - Fine levied - Has fine been paid? Y/N 6. The same data requested above, except for speed camera tickets. Please feel free to let me know what data you have available before denying the request.",
+   "description": "1. A list of all red light camera locations 2. Number of violations by camera per month since camera's installation 3. Amount of fines paid by camera per month since camera's installation 4. Amount of fines levied but not paid by camera per month since camera's installation 5. A list of all red light camera tickets issued since the beginning of the program, including. - Name or auto description of cited party - Date and time of citation - Location of citation - Fine levied - Has fine been paid? Y/N 6. The same data requested above, except for speed camera tickets. Please feel free to let me know what data you have available before denying the request.",
    "requester": {
     "label": "Data website",
     "displayName": "Data website (sample 02)",
@@ -46,7 +46,8 @@ export default {
     "url": "https://data.cityofchicago.org/d/7avf-ek45",
     "row": 8962,
     "originalDateReceived": "2022-05-31",
-    "department": "Finance"
+    "department": "Finance",
+    "edit": "A stray \"f\" before \"1.\" at the start of the logged text was removed; nothing else was changed."
    }
   },
   {

@@ -1,43 +1,58 @@
 # STATUS: records-requests ("Records Desk")
 
-**Phase:** 8 (submission kit) is done; DONE.md has the proof and the human steps left. Phases 1–7 are done,
-including the real-browser UI pass in the signed-in Safari and the Rovo agent check. Deadline: 2026-12-22 20:00 UTC.
+**Phase:** done (DONE.md). The final review's fixes (REVIEW-FINAL.md) are in, production 3.7.0 replaced the
+development install on the demo site, and the judge steps were walked by hand on it. Left: the install link, the film
+and the second-site install (the coordinator's, COORDINATION.md), and the Devpost form (a person). Deadline:
+2026-12-22 20:00 UTC.
 
 ## Where things are
 - **Demo site:** [demo site]
-  - JSM project **PRR** "City Records Office" (id 10215, service desk 25), on in Records Desk. Reset to the film's
-    starting state with `scripts/demo-reset.sh PRR`: 13 real sample requests, prepared; the six-item letter is sent
-    live during the film.
-  - Reading room: Confluence space **PRRROOM** (25 real City of Chicago dataset pages, with the City's disclaimer).
+  - JSM project **PRR** "City Records Office" (id 10215, service desk 25), on in Records Desk. It holds the production
+    walkthrough: samples PRR-146 to PRR-158, search task PRR-161, portal follow-up PRR-162 and the six-item letter
+    PRR-163 (both replies unsent). Reset to the film's starting state with `scripts/demo-reset.sh PRR` on the day of
+    recording (works on production, D47).
+  - Reading room: Confluence space **PRRROOM** (25 real City of Chicago dataset pages, and the page released in the
+    walkthrough).
   - **PRR2**: the fresh-install sandbox (PRR2ROOM), turned **off** in Records Desk (D25) so it does not match PRR.
 - **App:** Forge app "Records Desk" (app id d6488451-8ff1-424f-8813-72b963453509).
-  - development 6.x: installed on the demo site (Jira, connected to Confluence), carries the dev harness (D14, D20).
-  - production **3.1.0**: no web trigger, `forge lint` clean, **eligible for Runs on Atlassian**
-    (submission/proof/forge-production-deploy.txt). Judges install it from the distribution link (BLOCKERS.md #5).
-- **Submission kit:** README.md (pitch, user-flow diagram, architecture diagram, install, measured numbers, data
-  licences), submission/ (DEVPOST.md, DEMO-SCRIPT.md, JUDGE-INSTALL.md, ARCHITECTURE.md, diagrams/ as Mermaid +
-  PNG + SVG, proof/), DEMO-NUMBERS.md.
-- **Scripts:** `scripts/deploy.sh development|production [flags]`, `scripts/dev.sh <op> '<json>'` (harness),
-  `scripts/demo-reset.sh PRR`, `scripts/atl.sh` (REST as the developer), `scripts/forge.sh` (forge with the
-  credentials named by `RECORDS_DESK_ENV`), `scripts/attach.sh`.
+  - production **3.7.0** is installed on the demo site (installation 8d0ff045…, Jira + Confluence, Up-to-date), no web
+    trigger, `forge lint` clean, **eligible for Runs on Atlassian**; MCP tools turned on (after a reinstall:
+    `apps/tools/mcp-enable "Records Desk"`). Judges install it from the distribution link (BLOCKERS.md #5).
+  - development 6.x is no longer installed on the demo site (it carries the dev harness, D14, D20).
+- **Submission kit:** README.md, submission/ (DEVPOST.md, DEMO-SCRIPT.md, JUDGE-INSTALL.md, ARCHITECTURE.md,
+  diagrams/, gallery/ with five production screenshots, proof/ with the production walkthrough, Rovo and MCP proof),
+  DEMO-NUMBERS.md.
+- **Scripts:** `scripts/deploy.sh development|production [flags]`, `scripts/dev.sh <op> '<json>'` (harness, development
+  only), `scripts/demo-reset.sh PRR`, `scripts/atl.sh` (REST as the developer), `scripts/forge.sh` (forge with the
+  credentials named by `RECORDS_DESK_ENV`), `scripts/attach.sh`, `scripts/gallery/galcrop.swift` (crops and blanks
+  gallery images).
 
-## What works (verified on the demo site, with `forge logs`)
+## What works (verified on production on the demo site, with `forge logs -e production`)
 - **Arrival:** Jira trigger → Forge queue → worker: items, due date (Jira Due date set), matches, outcomes, draft
-  reply, internal note, links between look-alike requests. Measured in DEMO-NUMBERS.md.
-- **Clerk actions:** send reply; clarification; extension; shared search task (one task for every request that wants
-  the same records); release (each requester gets their own reply with the files; optional reading-room page with
-  the files attached and linked, D41, D43).
-- **Rovo agent:** answered "what is due" from the live requests through the Get due work action (D37; proof in
-  submission/proof/rovo-agent-forge-logs.txt).
-- **MCP:** five read-only tools, listed and called from an MCP client on the demo site (D42; proof in
-  submission/proof/mcp-tools-2026-12-21.txt). The endpoint serves the development install.
+  reply, internal note, links between look-alike requests. Setup's 13 samples prepared within 87 s; the six-item
+  letter 8.9 s uncached; a portal request 6.7 s (submission/proof/production-walkthrough-2026-12-21.txt).
+- **App-initiated paths (`ignoreSelf`):** samples, the six-item letter (fixed in 3.4.0, D50), Prepare again and
+  look-alikes queue their own jobs; every other app write saves state directly.
+- **Clerk actions, as a person in the browser:** send reply; shared search task; release to each requester with the
+  file and publish to the reading room (9.4 s); extension only while the law allows it (D51).
+- **Stages:** Answer ready / Partial answer ready / Acknowledgement ready / Question ready (D44); overdue requests say
+  so and are not told "by the due date" (D51).
+- **Rovo agent:** three questions, three actions on production (submission/proof/rovo-agent-production-2026-12-21.txt).
+- **MCP:** five tools listed and called under their production names
+  (submission/proof/mcp-tools-production-2026-12-21.txt).
+- **Forge LLM:** 23 calls, $0.031 per judge run, about 32 runs an hour under the cap (D48); rules fallback if capped.
 - **JQL:** `recordsStage`, `recordsOutcome`, `recordsDue <= 5d`, `recordsItems`, `recordsSharesWith`.
-- **Tests:** `cd app && npm test` → 68/68. `forge lint` clean.
+- **Tests:** `cd app && npm test` → 72/72. `forge lint` clean.
+
+## Next
+- Coordinator: installation link (BLOCKERS.md #5), the film from submission/DEMO-SCRIPT.md on production (run
+  `scripts/demo-reset.sh PRR` first), second-site install.
+- Person: the Devpost form, team names, confirm the AI disclosure (DONE.md "Steps left").
 
 ## Blockers
-See BLOCKERS.md. Resolved: the CAPTCHA page (#1, cleared by the user) and the MCP admin switch (#2). Open: the
-knowledge-base link (#3, optional), token expiry around 2026-12-25 (#4), the distribution link and the submission
-accounts (#5).
+See BLOCKERS.md. Resolved: the CAPTCHA page (#1) and the MCP switch (#2, turned on again after the production
+install). Open: the knowledge-base link (#3, optional), token expiry around 2026-12-25 (#4), the distribution link and
+the submission accounts (#5); Forge LLM billing needs nothing now (#6).
 
 ## Log
 - 2026-12-21: briefs read; competition check; LLM spike; PRR2 sandbox; Chicago data pipeline and matcher.
@@ -55,3 +70,15 @@ accounts (#5).
 - 2026-12-21 07:15–08:00 UTC: MCP tools listed and called from a real client, tool errors say what to do (D42);
   real-browser release checked; reading-room page links its files (D43); gallery in submission/gallery/;
   production 3.1.0 (eligible for Runs on Atlassian).
+- 2026-12-21, after 08:00 UTC: final judge-style review (REVIEW-FINAL.md). Fixes: stage labels (D44), partly
+  published counted and labelled (D45), the Today page scoped to projects where Records Desk is on (D46), the
+  conversation starter made generic, the letter's stray "f" (D49), stale planning lines corrected, Forge LLM quota
+  decision (D48).
+- 2026-12-21 11:14–12:30 UTC (mon): production 3.2.0 installed in place of development (D47); judge steps walked by
+  hand; the six-item letter was never prepared (`ignoreSelf`), fixed in 3.4.0 (D50); 3.5.0; Rovo (three actions) and
+  MCP (five tools) on production.
+- 2026-12-21 12:34–13:10 UTC (yog, after mon's 5-hour limit): overdue wording (3.6.0) and no Extend after the due date
+  (3.7.0), D51; letter re-sent and Prepare again checked (both from the cache, no model calls); gallery and proof
+  re-taken on production (D52); exact Forge LLM count from the production logs (23 calls, $0.031, D48); README,
+  DEVPOST, DEMO-NUMBERS, JUDGE-INSTALL ("Why these permissions"), JUDGING-PLAN, SPEC, BLOCKERS and DONE updated;
+  72/72 tests, lint clean; committed locally.

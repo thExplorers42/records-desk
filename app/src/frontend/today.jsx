@@ -48,12 +48,12 @@ function requestRows(rows) {
 
 const REQUEST_HEAD = {
   cells: [
-    { key: 'key', content: 'Request', width: 10 },
-    { key: 'summary', content: 'Summary', width: 29 },
-    { key: 'due', content: 'Due', width: 11 },
-    { key: 'left', content: 'Time left', width: 17 },
-    { key: 'items', content: 'Items', width: 23 },
-    { key: 'stage', content: 'Next', width: 10 },
+    { key: 'key', content: 'Request', width: 9 },
+    { key: 'summary', content: 'Summary', width: 26 },
+    { key: 'due', content: 'Due', width: 10 },
+    { key: 'left', content: 'Time left', width: 16 },
+    { key: 'items', content: 'Items', width: 24 },
+    { key: 'stage', content: 'Next', width: 15 },
   ],
 };
 
@@ -110,13 +110,13 @@ function App() {
   if (!data) return <Spinner label="Loading" />;
   if (data.error) return <SectionMessage appearance="error"><Text>{data.error}</Text></SectionMessage>;
   if (!data.enabled) {
-    return <EmptyState header="Records Desk is off for this project" description="A project admin can turn it on in Project settings → Records Desk." />;
+    return <EmptyState header="Records Desk is off for this project" description="An admin can turn it on in Space settings → Records Desk." />;
   }
   const c = data.counts;
   thisYear = String(data.today || '').slice(-4);
   const askRovo = async () => {
     try {
-      await rovo.open({ type: 'forge', agentKey: 'records-desk-agent', agentName: 'Records Desk', prompt: "What's due this week, and what can I send today?" });
+      await rovo.open({ type: 'forge', agentKey: 'records-desk-agent', agentName: 'Records Desk', prompt: "What's due this week, and what must go out today?" });
     } catch (e) {
       // Rovo is not available on this site
     }
@@ -137,9 +137,10 @@ function App() {
       <Inline space="space.150" shouldWrap>
         <Stat n={c.dueSoon} label="due within 5 business days" tone={c.dueSoon ? 'color.text.warning' : undefined} />
         <Stat n={c.overdue} label="overdue" tone={c.overdue ? 'color.text.danger' : undefined} />
-        <Stat n={c.ready} label="replies ready to send" />
-        <Stat n={c.waiting} label="waiting for requesters" />
+        <Stat n={c.actToday} label={data.extendable ? 'to answer or extend today' : 'to answer today'} tone={c.actToday ? 'color.text.warning' : undefined} />
+        <Stat n={c.answers} label={c.answers === 1 ? 'answer ready to send' : 'answers ready to send'} />
         <Stat n={c.searches} label="shared searches" />
+        <Stat n={c.waiting} label="waiting for requesters" />
       </Inline>
       <Tabs id="rd-today">
         <TabList>

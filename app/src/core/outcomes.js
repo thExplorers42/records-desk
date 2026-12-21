@@ -17,6 +17,43 @@ export const OUTCOME_LABEL = {
   done: 'Done',
 };
 
+/** An item to search for where part of what it asks is already published (the reply links that part now). */
+export function isPartlyPublished(ask) {
+  return ask?.outcome === 'search' && Boolean(ask.partial);
+}
+
+/** The item's lozenge: "Partly published" says more than "Search" when the reply already links part of it. */
+export function outcomeLabelOf(ask) {
+  return isPartlyPublished(ask) ? 'Partly published' : (OUTCOME_LABEL[ask?.outcome] || ask?.outcome || '');
+}
+
+// The order a clerk reads a letter in: what can be answered now first, then the work left.
+const SUMMARY = [
+  ['published', 'already published', 'already published'],
+  ['partly', 'partly published', 'partly published'],
+  ['shared', 'shared with another request', 'shared with other requests'],
+  ['search', 'needs a search', 'need a search'],
+  ['clarify', 'needs clarification', 'need clarification'],
+  ['done', 'answered', 'answered'],
+];
+
+/** Items per kind, with partly published items counted apart from the ones with nothing published. */
+export function itemCounts(asks = []) {
+  const counts = {};
+  for (const a of asks) {
+    const k = isPartlyPublished(a) ? 'partly' : a.outcome;
+    counts[k] = (counts[k] || 0) + 1;
+  }
+  return counts;
+}
+
+/** "6 items: 1 already published, 1 partly published, 4 need a search" (panel, Today, internal note, Rovo). */
+export function summaryLine(asks = []) {
+  const counts = itemCounts(asks);
+  const parts = SUMMARY.filter(([k]) => counts[k]).map(([k, one, many]) => `${counts[k]} ${counts[k] === 1 ? one : many}`);
+  return `${asks.length} item${asks.length === 1 ? '' : 's'}${parts.length ? `: ${parts.join(', ')}` : ''}`;
+}
+
 const ALL_SCOPE = /^\s*(?:all|any and all|any|every)\b|\b(?:all|any and all)\s+(?:records|documents|communications|correspondence|e-?mails?|messages|information|files|data)\b|\b(?:and|&)\s+records\b/i;
 const NAMED_FORM = /\b(?:list|listing|spreadsheet|count|counts|number|total|totals|amount|map|schedule|report|manual|manuals|polic(?:y|ies)|agreement|agreements|contract|contracts|ordinance|minutes|budget|footage|video|photo|photos|log|logs|invoice|invoices|permit|permits|license|licenses|inspection|inspections|application|applications)\b/i;
 const COMMS = /\b(?:communications|correspondence|e-?mails?|text messages|messages)\b/i;

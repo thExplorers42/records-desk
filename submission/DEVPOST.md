@@ -40,6 +40,16 @@ half the time, and it would also break the law: every requester is owed their ow
 
 **The insight: the request isn't the unit of work. The ask is.**
 
+Records systems already flag duplicates and point to published records. Records Desk works at the level of each item
+in a request: it pools the search across requesters while each keeps their own reply and legal clock, and it says
+which part of a published dataset does not cover the ask.
+
+It is for offices whose IT already runs Jira Service Management, as some counties and universities do: a county
+of 18 departments moved its service desk to JSM ([partner case study](https://buzzclan.com/atlassian/case-study/county-government-jira-service-management-migration/)),
+and Syracuse and Brown run their help portals on it ([Syracuse](https://support.atlassian.syr.edu/servicedesk/customer/portal/387),
+[Brown](https://www.help.brown.edu/servicedesk/customer/portal/322/article/4446781783)). Today that is IT support,
+not records work; Records Desk brings the records work into the JSM they already pay for.
+
 ## What it does
 
 [insert user-flow.png]
@@ -67,26 +77,26 @@ Then the work moves at the officer's pace:
   can publish the records as a reading-room page. The next request for them is answered with a link.
 - **Today**, under Queues: what is due soon, what can be sent, who we are waiting for, shared searches, look-alike
   requests, and what was answered.
-- **Ask in Rovo:** "What's due this week, and what can I send today?"
+- **Ask in Rovo:** "What's due this week, and what must go out today?"
 
 Nothing reaches a requester without a person's click. Records Desk gives no legal advice, never labels a request as
 "AI-written", and never treats a look-alike request as a reason to refuse.
 
 [insert item-states.png]
 
-**Measured on the demo site** (a scripted run of the journey on 21 Dec 2026; transcript and `forge logs` in the
-repository's submission/proof folder):
+**Measured on production**, the version judges install. We walked the judge steps by hand in a browser on the demo
+site on 21 Dec 2026. Times, answers and `forge logs` lines are in the repository's submission/proof folder.
 
-- A request created through the service desk API was ready 4.4 s after it was created, with nothing cached.
-- The six-item letter was ready in 1.8 s (its model answers were cached; the model's split alone takes 2.5–2.8 s
-  uncached): 1 item already published, 3 partly published with the gap named, 2 to search. Due Tue 29 Dec 2026,
-  Christmas Day skipped.
-- Two requesters asked for the same footage: one search task. One release: each got their own reply with the file,
-  and the reading-room page was published with the file attached, in 7.9 s.
-- The 3:00 am request for the same corner stayed separate. The next request for the 4:00 am footage was answered with
-  the page, 2.5 s after it arrived.
-- Forge LLM over 12 hours of logs: split median 1.3 s (82 calls), check median 1.0 s (47 calls). 68 of 68 unit tests
-  pass; `forge lint` is clean; the production version is eligible for Runs on Atlassian.
+- One-click setup loaded 13 real requests from the City's logs. Each was prepared 10 to 65 s after it arrived, in
+  arrival order; all 13 were ready 87 s after the click.
+- The six-item letter was ready 8.9 s after it arrived, with nothing cached: 1 item already published, 1 partly
+  published with the gap named, 4 to search. Due Tue 29 Dec 2026, Christmas Day skipped.
+- Two requesters asked for the same footage: one search task. One release gave each their own reply with the file
+  and published the reading-room page with the file attached, in 9.4 s.
+- The 3:00 am request for the same corner stayed separate. The next request for the 4:00 am footage, raised in the
+  customer portal, was answered with the page 6.7 s after it arrived.
+- One judge run makes 23 Forge LLM calls, about $0.03 (split median 1.3 s, check median 1.1 s). Rovo and MCP make
+  none. 72 of 72 unit tests pass; `forge lint` is clean; production 3.7.0 is eligible for Runs on Atlassian.
 
 ## How we built it (technology requirement)
 
@@ -116,8 +126,8 @@ Atlassian.
   settings page (`jira:projectSettingsPage`) with one-click setup and sample data.
 - **Rovo:** an agent, a skill and six actions; five read-only actions are also MCP tools (`rovo:mcp`).
 - **Forge KVS:** settings and caches.
-- **Tests:** 68 unit tests (`npm test`), `forge lint` clean, and the golden journey run on the demo site by script
-  (`submission/proof/`).
+- **Tests:** 72 unit tests (`npm test`), `forge lint` clean, and the judge steps walked by hand on the production
+  install (`submission/proof/`).
 
 ## Bonus: Best Agents
 
@@ -127,7 +137,7 @@ Rovo agent can use:
 
 | Action | What it answers |
 |---|---|
-| Get due work | Requests due in the next N business days, with due dates, items and what is ready to send |
+| Get due work | Requests due in the next N business days: due dates, items, whether the reply waiting to be sent is a full answer, a partial answer or an acknowledgement, and which must be answered or extended today |
 | Find published records | Whether records are already in the reading room, with the link and why |
 | Find similar requests | Open requests that want the same records, and the reason (place, date, wording) |
 | Explain deadline | How one request's due date was calculated, step by step, with citations |
@@ -135,9 +145,13 @@ Rovo agent can use:
 | Prepare request again | Recompute a request's due date, items and matches |
 
 The **Today** page has an **Ask Records Desk in Rovo** button that opens Rovo chat with the agent and asks "What's due
-this week, and what can I send today?". On the demo site the agent called **Get due work** and answered from the real
-requests ("There are 13 requests due within the next 5 business days, and all of them have a reply ready to review
-and send."). Proof: `forge logs` lines for the action, in `submission/proof/rovo-agent-forge-logs.txt`.
+this week, and what must go out today?". On production (21 Dec 2026, 12:21 UTC) the agent called **Get due work** and
+answered from the real requests: "There are 12 requests due within the next 5 business days. One request is currently
+overdue and must be addressed immediately", with that request first under "Must go out today". Asked "Is speed camera
+violation data already published?", it called **Find published records** and named the dataset and why it matches.
+Asked "Why is PRR-160 due on that date?", it called **Explain deadline** and gave each step: "5 business days after
+receipt → Tue 29 Dec 2026", skipping Christmas Day, citing 5 ILCS 140/3(d). The answers, screenshots and `forge logs`
+lines are in `submission/proof/rovo-agent-production-2026-12-21.txt`.
 
 **Guard rails:** the agent never sends anything to a requester, gives no legal advice (it quotes the configured rule
 and its citation), and never describes a requester's motives.
@@ -149,15 +163,17 @@ The same five read-only tools are exposed to MCP clients through `rovo:mcp`: `ge
 Cursor "What records requests are due this week?" or "Is the speed camera data already published?", and the answer
 comes from the office's own Jira Service Management and Confluence, with the same reasons the panel shows.
 
-**Checked on the demo site (21 Dec 2026).** An MCP client (the MCP TypeScript SDK over Streamable HTTP, signed in
-with OAuth) listed the five tools and called each one:
-- `get-due-work`: "14 requests due within 5 business days; 14 have a reply ready to review and send."
-- `explain-deadline`: the six-item letter's due date (Tue 29 Dec 2026), with both steps and the Illinois citation.
-- `find-similar-requests`: kept the 3:00 am footage request apart from the two 4:00 am ones, with the reason
-  "Different times: 3:00–3:30 am / 4:00–4:30 am".
+**Checked on production (21 Dec 2026).** An MCP client (the MCP TypeScript SDK over Streamable HTTP, signed in with
+OAuth) listed the five tools under their production names and called each one:
+- `get-due-work` (12:55 UTC): "13 requests are due within 5 business days. 1 is overdue. 3 can be answered in full
+  now with published records. 8 have only a partial answer or an acknowledgement ready: their searches still have to
+  be done by the due date. 1 has a question for the requester ready."
+- `explain-deadline`: the six-item letter's due date, "5 business days after receipt → Tue 29 Dec 2026. Skips Fri 25
+  Dec 2026 (Christmas Day). [5 ILCS 140/3(d)]".
+- `find-similar-requests`: found the portal follow-up as the same records ("Same intersection", "Same date", "Same
+  time: 4:00–4:30 am") and kept the 3:00 am request apart: "Different times: 4:00–4:30 am / 3:00–3:30 am".
 
-The full answers and the matching `forge logs` lines are in `submission/proof/mcp-tools-2026-12-21.txt`. The demo
-site runs the development installation, so its tool names end in `_development`.
+The full answers and the matching `forge logs` lines are in `submission/proof/mcp-tools-production-2026-12-21.txt`.
 
 **Judges:** the MCP tools are off by default on each site. An admin enables them in admin.atlassian.com under
 Apps › Sites › your site › Connected apps › Records Desk › Details › Tools › Expose tools to MCP-compatible apps ›
@@ -210,7 +226,7 @@ Chicago Data Portal.
 
 1. Install with the link on a site that has Jira Service Management, Confluence and Rovo (a Forge demo site has Rovo:
    `forge site provision`).
-2. In a service project: Project settings → Records Desk → **Set up with sample data**, then **Send the six-item
+2. In a service project: Space settings → Records Desk → **Set up with sample data**, then **Send the six-item
    letter now**.
 3. Open the new request and read the Records Desk panel; then Queues → Records Desk.
 
@@ -223,7 +239,7 @@ are ours. In the film, the last request is written for the demo and the released
 
 ## AI assistance
 
-*(human: review and adjust)* We built Records Desk with an AI coding agent (Claude Code), directed and reviewed by the
+We built Records Desk with an AI coding agent (Claude Code), directed and reviewed by the
 entrant: research, code, tests, documents and diagrams. The app uses Forge LLM (Claude Haiku) at run time, as
 described above. Libraries: the Forge SDKs and React; diagrams are written in Mermaid and exported with mermaid-cli.
 No pre-existing project code was used. The commit history shows the build.

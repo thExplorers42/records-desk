@@ -1,5 +1,8 @@
 # SPEC: Records Desk
 
+> Written before the build (21 Dec, 05:33 UTC). Where it differs from what shipped, DECISIONS.md and the code win:
+> there is no Forge SQL (D10), and the panel's wording is in README.md. Stale lines are corrected below.
+
 A thin Forge layer on Jira Service Management and Confluence. It prepares every public-records request the moment
 it arrives, and the records officer reviews, edits and sends.
 
@@ -44,7 +47,7 @@ it arrives, and the records officer reviews, edits and sends.
 |---|---|---|
 | Request → Details sidebar | `jira:issueContext` "Records Desk" with a status lozenge (dynamic properties) | Due line with "How this was calculated", one-line summary, asks list (outcome lozenge, source), reply draft → **Review and send** modal, **Ask for clarification**, **Extend**, **Create search task**, **Stop preparing** |
 | JSM Queues → Apps → Records Desk | `jiraServiceManagement:queuePage` | Today: due soon, ready to send, searches with waiting requests, look-alike requests in the last 7 days |
-| Project settings → Records Desk | `jira:projectSettingsPage` | Jurisdiction (rules with citations), office closure dates, reading-room space, AI on/off, **Load sample requests**, **Prepare open requests** |
+| Space settings → Records Desk | `jira:projectSettingsPage` | Jurisdiction (rules with citations), office closure dates, reading-room space, AI on/off, **Set up with sample data**, **Prepare open requests** |
 | Portal → request | `jiraServiceManagement:portalRequestDetailPanel` (stretch) | The requester sees the statutory due date and the rule. Never unreviewed AI output |
 | Confluence | native pages | Reading room: one page per released record set or published dataset |
 | Rovo Chat | `rovo:agent` + `rovo:skill` + `action` | Records Desk agent for records staff |
@@ -59,8 +62,8 @@ it arrives, and the records officer reviews, edits and sends.
 - **Confluence:** the reading-room space and pages. Search uses CQL.
 - **Rovo:** agent, skill and actions. MCP via `rovo:mcp`.
 - **Forge:** `trigger` (`avi:jira:created:issue`, plus updates for clarification replies), `consumer` and async
-  events queue, Forge SQL (match index), KVS (settings), `@forge/llm` (split and clarify, with quote check and
-  fallback), UI Kit.
+  events queue, KVS (settings, the published-source cache and the model cache; no Forge SQL, D10), `@forge/llm`
+  (split, match check and clarify, with quote check and fallback), UI Kit.
 
 ## Data model
 
@@ -69,11 +72,8 @@ it arrives, and the records officer reviews, edits and sends.
   `{ version, hash, jurisdiction, received, deadline: {due, state, steps[]}, events[], asks[], reply, preparedAt, stopped }`.
 - **Ask.** `{ id, n, text, quote, outcome: published|shared|search|clarify|done, sources[], question?, searchTask?, edited }`.
 - **Source.** `{ kind: page|dataset|request, title, url|key, why[], score }`.
-- **Index** (Forge SQL):
-  - `docs(id, kind, ref, title, body, url, status, updated)`
-  - `postings(term, doc_id, tf)`
-  - `asks(id, issue_key, n, text, status, due, created)`
-  - `ask_terms(term, ask_id, tf)`
+- **Index:** none (D10). Matching runs in memory: published sources are cached in KVS and refreshed from the reading
+  room; the asks of open requests are read with JQL over the indexed issue property.
 - **Settings** (KVS): projects, jurisdiction id, closures, reading-room space, AI enabled.
 
 ## Rules the product follows

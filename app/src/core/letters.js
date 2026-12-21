@@ -4,6 +4,7 @@
 // Document Format (adf.js).
 
 import { formatDate } from './deadlines.js';
+import { summaryLine } from './outcomes.js';
 
 const p = (text) => ({ type: 'p', text });
 /**
@@ -138,17 +139,13 @@ export function releaseNotice({ ask, files = [], page = null, office = 'Records 
 
 /** Internal note summarising what Records Desk did. Visible to agents only. */
 export function preparedNote({ deadline, rule, asks, links = [] }) {
-  const counts = {};
-  for (const a of asks) counts[a.outcome] = (counts[a.outcome] || 0) + 1;
-  const order = [['published', 'already published', 'already published'], ['shared', 'shared with another request', 'shared with other requests'], ['search', 'needs a search', 'need a search'], ['clarify', 'needs clarification', 'need clarification'], ['done', 'done', 'done']];
-  const parts = order.filter(([k]) => counts[k]).map(([k, one, many]) => `${counts[k]} ${counts[k] === 1 ? one : many}`);
   const blocks = [];
   blocks.push(p(`Records Desk prepared this request.`));
   if (deadline?.due) {
     const step = deadline.steps?.find((s) => s.citation);
     blocks.push(p(`Due ${formatDate(deadline.due)}${step ? ` (${rule.shortName}, ${step.citation})` : ''}. The due date field was set to match.`));
   }
-  blocks.push(p(`${asks.length} item${asks.length === 1 ? '' : 's'}: ${parts.join(', ') || 'none'}.`));
+  blocks.push(p(`${asks.length ? summaryLine(asks) : 'No items'}.`));
   if (links.length) blocks.push(p(`Linked to ${links.join(', ')} (same records).`));
   blocks.push(p('A reply is drafted in the Records Desk panel. Nothing has been sent to the requester.'));
   return blocks;

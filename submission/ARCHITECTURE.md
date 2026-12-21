@@ -134,7 +134,7 @@ sequenceDiagram
 | `trigger` | `request-events` | Issue created, updated, commented (`ignoreSelf`) → queue |
 | `consumer` | `prepare-consumer` | Queue `records-desk-prepare` → `prepareWorker` (300 s timeout) |
 | `jira:issueContext` | `records-desk-panel` | The Records Desk panel on each request and search task |
-| `jiraServiceManagement:queuePage` | `records-desk-today` | Today: due soon, to send, waiting, shared, asked again, answered |
+| `jiraServiceManagement:queuePage` | `records-desk-today` | Today: overdue, to answer or extend today, answers ready, due soon, shared searches, waiting; shown only in projects where Records Desk is on (display condition on the project property) |
 | `jira:projectSettingsPage` | `records-desk-settings` | One-click setup with sample data; jurisdiction, time zone, closures, reading room, AI |
 | `jira:entityProperty` | `records-desk-index` | JQL aliases over the request state |
 | `rovo:agent` | `records-desk-agent` | The Records Desk agent |

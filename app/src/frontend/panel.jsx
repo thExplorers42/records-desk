@@ -369,7 +369,7 @@ function ReleaseModal({ data, onClose, onDone }) {
                 </Stack>
               ) : null}
             </Stack>
-          ) : <Text size="small" color="color.text.subtle">Set up a reading room in Project settings → Records Desk to publish released records.</Text>}
+          ) : <Text size="small" color="color.text.subtle">Set up a reading room in Space settings → Records Desk to publish released records.</Text>}
           {error ? <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage> : null}
         </Stack>
       </ModalBody>
@@ -430,7 +430,7 @@ function ItemRow({ item, onOpen }) {
           <Box><Lozenge appearance={item.tone}>{item.outcomeLabel}</Lozenge></Box>
         </Inline>
         {item.outcome === 'published' && ref ? <Text as="span" size="small" color="color.text.subtle" align="start" maxLines={1}>{ref.title}</Text> : null}
-        {(item.outcome === 'search' || item.outcome === 'shared') && item.partial ? <Text as="span" size="small" color="color.text.subtle" align="start" maxLines={2}>{`Part published: ${item.partial.title}`}</Text> : null}
+        {(item.outcome === 'search' || item.outcome === 'shared') && item.partial ? <Text as="span" size="small" color="color.text.subtle" align="start" maxLines={2}>{item.partlyPublished ? `${item.partial.title} · the rest needs a search` : `Part published: ${item.partial.title}`}</Text> : null}
         {item.outcome === 'shared' && item.shared ? <Text as="span" size="small" color="color.text.subtle" align="start">{`Same records as ${item.shared.issueKey} item ${item.shared.n}`}</Text> : null}
         {item.sharedBy?.length ? <Text as="span" size="small" color="color.text.subtle" align="start">{`Also asked in ${item.sharedBy.map((s) => s.issueKey).join(', ')}`}</Text> : null}
         {item.outcome === 'clarify' ? <Text as="span" size="small" color="color.text.subtle" align="start" maxLines={2}>{item.question}</Text> : null}
@@ -524,7 +524,7 @@ function Request({ data, setData, reload }) {
         <Button appearance="subtle" onClick={() => run('panel.stop', {}, 'Records Desk stopped for this request.')} isDisabled={busy}>Stop</Button>
       </Inline>
       <Text size="small" color="color.text.subtlest">
-        {`Prepared ${ago(data.preparedAt)}${data.method === 'model' ? ' · items read with the Forge LLM, quotes checked' : ''}${data.preparing ? ' · updating…' : ''}`}
+        {`Prepared ${ago(data.preparedAt)}${data.method === 'model' ? ' · items read with the Forge LLM, quotes checked' : data.method ? ' · items read by rules, not the Forge LLM' : ''}${data.preparing ? ' · updating…' : ''}`}
       </Text>
 
       <ModalTransition>
@@ -602,7 +602,7 @@ function App() {
 
   if (!data) return <Spinner label="Loading Records Desk" />;
   if (data.error) return <SectionMessage appearance="error"><Text>{data.error}</Text></SectionMessage>;
-  if (data.kind === 'off') return <Text color="color.text.subtle">Records Desk is off for this project. A project admin can turn it on in Project settings.</Text>;
+  if (data.kind === 'off') return <Text color="color.text.subtle">Records Desk is off here. An admin can turn it on in Space settings → Records Desk.</Text>;
   if (data.kind === 'subtask') return <Text color="color.text.subtle">Sub-tasks are part of their request.</Text>;
   if (data.kind === 'search') return <SearchTask data={data} reload={(r) => (r?.kind ? setData(r) : load())} />;
   if (!data.prepared) {

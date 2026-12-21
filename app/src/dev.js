@@ -41,7 +41,7 @@ const OPS = {
   seedRoom: async ({ projectKey }) => { const p = await project(projectKey); let r; do { r = await seedReadingRoom(p.id, p.key); } while (r.remaining); return r; },
   refreshRoom: async ({ projectKey }) => { const p = await project(projectKey); const s = await getSettings(p.id); return (await refreshSources({ ...s, projectKey: p.key })).map((x) => ({ title: x.title, url: x.url, kind: x.kind, cols: x.columns.length })); },
   loadSample: async ({ projectKey }) => { const p = await project(projectKey); const keys = []; let r; do { r = await loadSampleRequests(p.id, p.key); keys.push(...(r.keys || [])); } while (r.remaining); return { ...r, keys }; },
-  sendLetter: async ({ projectKey }) => { const p = await project(projectKey); const r = await sendSampleLetter(p.id, p.key); await arrive(p, r.key); return r; },
+  sendLetter: async ({ projectKey }) => { const p = await project(projectKey); return sendSampleLetter(p.id, p.key); }, // queues its own preparation
   // The film's last request: someone else asks for footage that was just released and published. Written for the
   // demo in the City log's own style (not a logged request); disclosed in submission/DEMO-SCRIPT.md.
   sendFollowUp: async ({ projectKey }) => {

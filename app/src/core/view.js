@@ -3,10 +3,12 @@
 
 import { formatDate, daysLeft } from './deadlines.js';
 import { getJurisdiction, ruleFor } from './jurisdictions.js';
-import { OUTCOME_LABEL } from './outcomes.js';
+import { outcomeLabelOf, isPartlyPublished, summaryLine } from './outcomes.js';
 import { replyFor } from './prepare.js';
 import { toText } from './letters.js';
-import { stageOf, awaitingClarification } from './state.js';
+import { stageOf, awaitingClarification, replyKind } from './state.js';
+
+export { summaryLine };
 
 const DAY_WORD = { business: 'business day', working: 'working day', calendar: 'day' };
 
@@ -36,25 +38,53 @@ export const STAGE_LABEL = {
   stopped: 'Stopped',
 };
 
-export function summaryLine(asks) {
-  const counts = {};
-  for (const a of asks) counts[a.outcome] = (counts[a.outcome] || 0) + 1;
-  const order = [['published', 'already published', 'already published'], ['shared', 'shared with another request', 'shared with other requests'], ['search', 'needs a search', 'need a search'], ['clarify', 'needs clarification', 'need clarification'], ['done', 'answered', 'answered']];
-  const parts = order.filter(([k]) => counts[k]).map(([k, one, many]) => `${counts[k]} ${counts[k] === 1 ? one : many}`);
-  return `${asks.length} item${asks.length === 1 ? '' : 's'}${parts.length ? `: ${parts.join(', ')}` : ''}`;
+// A reply is only called an answer when it answers every item (Illinois: comply or deny within 5 business days).
+export const REPLY_LABEL = {
+  answer: 'Answer ready',
+  partial: 'Partial answer ready',
+  question: 'Question ready',
+  acknowledgement: 'Acknowledgement ready',
+};
+
+/** The stage in words; a request with a reply to send says what kind of reply it is. */
+export function stageLabel(state, stage = stageOf(state)) {
+  if (stage === 'ready') return REPLY_LABEL[replyKind(state)] || STAGE_LABEL.ready;
+  return STAGE_LABEL[stage] || stage;
 }
 
-function nextStep(stage, state, counts, left = null) {
+/**
+ * Whether the rule still allows an extension for this request: once, and where the rule says the notice must go out
+ * within the original period (Illinois, 5 ILCS 140/3(e)-(f)), not after the due date has passed. The deadline engine
+ * refuses a late one anyway; this keeps the button from being offered. `left`: business days left, if known.
+ */
+export function extensionOpen(rule, deadline, left = null) {
+  if (!rule?.extension || !deadline || deadline.extended || deadline.state !== 'running') return false;
+  if (rule.extension.noticeBy === 'original_due' && left !== null && left < 0) return false;
+  return true;
+}
+
+function nextStep(stage, state, counts, left = null, rule = null) {
   if (stage === 'stopped') return 'Records Desk is not preparing this request. Turn it back on to see the items and a draft reply.';
   if (stage === 'ready') {
     const ev = state.events || [];
     if (counts.clarify && ev[ev.length - 1]?.type === 'clarification_received') {
       return `The requester answered. ${counts.clarify === 1 ? 'One item still needs' : `${counts.clarify} items still need`} clarification: read their reply, then update the item or ask again.`;
     }
-    const send = state.sent?.length ? 'Some items can be answered now. Review the reply and send it' : 'Review the reply and send it';
-    if (left !== null && left < 0) return `This request is overdue. ${send} today.`;
-    if (left === 0) return `Due today. ${send}.`;
-    return `${send}.`;
+    const kind = replyKind(state);
+    const pending = (counts.search || 0) + (counts.shared || 0);
+    const late = left !== null && left < 0; // once the due date has passed, "by the due date" is no longer a choice
+    const searchLine = pending
+      ? ` ${pending} item${pending === 1 ? ' still needs' : 's still need'} a search${late ? '' : ' by the due date'}${extensionOpen(rule, state.deadline, left) && !late && left !== null ? ', or an extension notice' : ''}.`
+      : '';
+    const asks = counts.clarify && kind !== 'question' ? ` It also asks the requester to narrow ${counts.clarify === 1 ? 'one item' : `${counts.clarify} items`}.` : '';
+    let what;
+    if (kind === 'answer') what = 'The reply answers every item with links to published records. Review it and send it.';
+    else if (kind === 'question') what = `The reply asks the requester to narrow their request.${rule?.clarification?.effect === 'none' ? ' The due date does not change while you wait for the answer.' : ''}`;
+    else if (kind === 'partial') what = `The reply links what is already published.${searchLine}${asks}`;
+    else what = `Nothing in this request is published yet: the reply acknowledges it and says when you will respond.${searchLine}${asks}`;
+    if (left !== null && left < 0) return `This request is overdue. ${what}`;
+    if (left === 0) return `Due today. ${what}`;
+    return what;
   }
   if (stage === 'waiting') return 'Waiting for the requester to answer the clarification question.';
   if (stage === 'searching') {
@@ -132,8 +162,9 @@ export function panelView({ issue, state, settings = {}, today, sharedBy = [] })
     prepared: true,
     stopped: Boolean(state.stopped),
     stage,
-    stageLabel: STAGE_LABEL[stage],
-    nextStep: nextStep(stage, state, counts, d.due ? left : null),
+    stageLabel: stageLabel(state, stage),
+    replyKind: stage === 'ready' ? replyKind(state) : null,
+    nextStep: nextStep(stage, state, counts, d.due ? left : null, rule),
     due: {
       date: d.due,
       label: dueLabel,
@@ -177,7 +208,8 @@ export function panelView({ issue, state, settings = {}, today, sharedBy = [] })
       text: a.text,
       quote: a.quote,
       outcome: a.outcome,
-      outcomeLabel: OUTCOME_LABEL[a.outcome] || a.outcome,
+      outcomeLabel: outcomeLabelOf(a),
+      partlyPublished: isPartlyPublished(a),
       tone: OUTCOME_TONE[a.outcome] || 'default',
       why: a.why,
       edited: Boolean(a.edited),
@@ -207,7 +239,7 @@ export function panelView({ issue, state, settings = {}, today, sharedBy = [] })
     awaitingClarification: awaitingClarification(state),
     lastReply: lastReply ? { at: lastReply.at, label: formatDate(localDay(lastReply.at, settings.timezone)), text: lastReply.text } : null,
     preparedAt: state.preparedAt,
-    canExtend: Boolean(rule.extension && !d.extended && d.state === 'running' && stage !== 'answered'),
+    canExtend: extensionOpen(rule, d, left) && stage !== 'answered',
   };
 }
 
@@ -270,6 +302,11 @@ export function todayRow({ issue, state, settings = {}, today }) {
   const left = due ? daysLeft(rule, today, due, settings.closures || []) : null;
   const stage = stageOf(state);
   const answered = stage === 'answered' ? answeredWithin(state, settings, due) : null;
+  const kind = stage === 'ready' ? replyKind(state) : null;
+  // Due today with records still to find: answer today, or send the extension notice today (it must go before the
+  // original due date passes, 5 ILCS 140/3(e)-(f)).
+  const searching = (state.asks || []).some((a) => a.outcome === 'search' || a.outcome === 'shared');
+  const actToday = left === 0 && searching && (stage === 'ready' || stage === 'searching');
   return {
     key: issue.key,
     summary: issue.summary,
@@ -279,9 +316,36 @@ export function todayRow({ issue, state, settings = {}, today }) {
     daysLabel: answered?.label || (due ? daysPhrase(left, rule.deadline?.dayType) : 'Waiting for requester'),
     tone: answered?.tone || (due ? toneFor(left) : 'default'),
     stage,
-    stageLabel: STAGE_LABEL[stage],
+    stageLabel: stageLabel(state, stage),
+    replyKind: kind,
+    actToday,
+    canExtend: actToday && extensionOpen(rule, state.deadline, left),
     items: summaryLine(state.asks || []),
     links: state.links || [],
     received: state.received,
   };
+}
+
+/**
+ * The answer to "what is due?" for Rovo and MCP, in the order a records officer acts: what is late, what must go
+ * today, what can be answered in full, and what only gets a partial answer or an acknowledgement for now.
+ * @param rows [{ kind, daysLeft, actToday }] requests due within `days`; `answered` requests are only counted
+ */
+export function dueWorkSummary(rows, days, answered = 0) {
+  const n = rows.length;
+  const plural = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+  const out = [`${plural(n, 'request is', 'requests are')} due within ${days} business days.`];
+  const overdue = rows.filter((r) => r.daysLeft !== null && r.daysLeft !== undefined && r.daysLeft < 0).length;
+  const today = rows.filter((r) => r.actToday).length;
+  const full = rows.filter((r) => r.kind === 'answer').length;
+  // Overdue requests are already named as overdue; "by the due date" is said only of the ones not yet late.
+  const holding = rows.filter((r) => (r.kind === 'partial' || r.kind === 'acknowledgement') && !(r.daysLeft < 0)).length;
+  const questions = rows.filter((r) => r.kind === 'question').length;
+  if (overdue) out.push(`${plural(overdue, 'is', 'are')} overdue.`);
+  if (today) out.push(`${plural(today, 'is', 'are')} due today with records still to find: answer ${today === 1 ? 'it' : 'them'} or send the extension notice today.`);
+  if (n) out.push(full ? `${plural(full, 'can', 'can')} be answered in full now with published records.` : 'None can be answered in full yet.');
+  if (holding) out.push(`${plural(holding, 'has', 'have')} only a partial answer or an acknowledgement ready: ${holding === 1 ? 'its' : 'their'} searches still have to be done by the due date.`);
+  if (questions) out.push(`${plural(questions, 'has', 'have')} a question for the requester ready.`);
+  if (answered) out.push(`${plural(answered, 'answered request is', 'answered requests are')} not counted: every item has its answer, so ${answered === 1 ? 'it' : 'they'} can be resolved in Jira.`);
+  return out.join(' ');
 }

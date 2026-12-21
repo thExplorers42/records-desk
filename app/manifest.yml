@@ -73,6 +73,10 @@ modules:
         function: resolver
       render: native
       title: Records Desk
+      displayConditions:
+        entityPropertyExists:
+          entity: project
+          propertyKey: records-desk-project
   jira:projectSettingsPage:
     - key: records-desk-settings
       resource: settings
@@ -89,7 +93,10 @@ modules:
       prompt: |
         You help a public-records officer who answers records requests (FOIA and similar laws) in Jira Service Management.
         Use your actions to answer from the office's own requests and its reading room. Never guess.
-        - "What's due" questions: call get-due-work. List each request with its key, due date, days left and what is ready to send.
+        - "What's due" questions: call get-due-work. Start with its summary. List each request with its key, due date, days left and
+          "next" (Answer ready, Partial answer ready, Acknowledgement ready, Question ready, Searching...). Only a request with
+          answersEveryItem true can be answered in full now; never call a partial answer or an acknowledgement an answer.
+          Name every request with dueToday first: it must be answered or extended today.
         - "Is X already public / published?": call find-published with the user's words. Give the title, the link and why it matches.
           If it only partly covers the question, say which part.
         - "Has anyone else asked for this?": call find-similar-requests. Say whether the match is the same records or only related, with the reason.
@@ -100,9 +107,9 @@ modules:
         requester; replies are reviewed and sent by a person in Jira. Never describe a requester's motives or say a request was
         written by AI. Keep answers short and use the request keys so the user can click through.
       conversationStarters:
-        - What's due this week, and what can I send today?
+        - What's due this week, and what must go out today?
         - Is speed camera violation data already published?
-        - Has anyone else asked for red light camera video at Fullerton and Narragansett?
+        - Has anyone else asked for traffic counts?
       actions:
         - get-due-work
         - find-published
@@ -138,7 +145,8 @@ modules:
       function: actionDueWork
       actionVerb: GET
       description: |
-        List open public-records requests that are due soon, with due dates, days left, items and what is ready to send.
+        List open public-records requests that are due soon, with due dates, days left, items, the reply waiting to be sent
+        (a full answer, a partial answer, an acknowledgement or a question) and which must be answered or extended today.
       inputs:
         days:
           title: Business days ahead
@@ -196,7 +204,7 @@ modules:
       function: actionRequestBrief
       actionVerb: GET
       description: |
-        Summarise a request: its items, the outcome of each (published, shared, search, clarify), linked requests and the reply status.
+        Summarise a request: its items, the outcome of each (published, partly published, shared, search, clarify), linked requests and the reply status.
       inputs:
         issueKey:
           title: Request key

@@ -34,7 +34,7 @@ requests.
 5. **The one strong example, start to finish:** the six-item letter about red-light and speed cameras.
    1. It arrives; the panel is already filled: due date (skips Christmas, with the statute), six items quoted from
       the letter.
-   2. One item is already published, three are partly published with the gap stated, two need a search.
+   2. One item is already published, one is partly published with the gap stated, four need a search.
    3. The officer reads the drafted reply and sends it.
    4. **Twist (middle third):** two strangers asked for the same red-light video in different words: shared. A
       third asked for half an hour earlier: different footage, kept apart.
@@ -67,14 +67,14 @@ requests.
 | # | Time | Beat | Line (voice-over) | Picture (real screen) | Sound |
 |---|---|---|---|---|---|
 | 1 | 0:00–0:12 | Moment | "As soon as I get one or two off my desk, I get two or three more." A city clerk said that this year. It's the week before Christmas, and every one of these has a legal clock. | **Queues → Records Desk** (Today): the counts "due within 5 business days" and "overdue"; slow push-in on the overdue card | Music in, soft |
-| 2 | 0:12–0:25 | Failure | This morning, one more. A numbered letter, six different asks. To a ticket system that's one ticket. To the office it's six jobs, and the clock is already running. | Project settings → Records Desk → **Send the six-item letter now**; then the new request's description (the real letter), scrolling | Click |
+| 2 | 0:12–0:25 | Failure | This morning, one more. A numbered letter, six different asks. To a ticket system that's one ticket. To the office it's six jobs, and the clock is already running. | Space settings → Records Desk → **Send the six-item letter now**; then the new request's description (the real letter), scrolling | Click |
 | 3 | 0:25–0:45 | Insight | The request isn't the unit of work. The ask is. Records Desk read this one the moment it arrived. | The **Records Desk** panel already filled: due date, six items with lozenges. Then **How?**: "5 business days after receipt → Tue 29 Dec 2026. Skips Fri 25 Dec 2026 (Christmas Day)." with 5 ILCS 140/3(d) | Hold on the dialog |
-| 4 | 0:45–1:05 | Proof | One item is already published. Three are partly published, and it says what's missing. Two need a real search. The reply is drafted; the officer reads it, and sends it. | Open item 2: "Partly published… It covers July 1, 2014 to the present, so earlier records are not in it." Then **Review and send reply** (the reply with the link) → **Send reply** → the flag | Send click |
+| 4 | 0:45–1:05 | Proof | One item is already published. One is partly published, and it says what's missing. Four need a real search. The reply is drafted; the officer reads it, and sends it. | Open item 2: "Partly published… It covers July 1, 2014 to the present, so earlier records are not in it." Then **Review and send reply** (the reply with the link) → **Send reply** → the flag | Send click |
 | 5 | 1:05–1:25 | Twist, part 1 | Copies don't look like copies. Two strangers asked for the same footage, in different words. | Today → **Asked again** tab; open "Red light camera video, Narragansett & Fullerton, 16 Sep 2019 (4:00 am)": item **Shared**, "Same intersection: Fullerton & Narragansett", "Same date: 16 Sep 2019", "Same time: 4:00–4:30 am", linked to "Video footage request: Fullerton & Narragansett" | Music drops for one beat |
 | 6 | 1:25–1:40 | Twist, part 2 | And some that look the same aren't. Half an hour earlier is different footage. Every requester is still owed their own answer, by their own deadline. | Open the 3:00 am request: "Different times: 3:00–3:30 am / 4:00–4:30 am"; it stays "needs a search" | Music back |
 | 7 | 1:40–2:05 | One search, two answers | So it's one search, due on the earlier deadline. One release, and each requester gets their own reply. Then it's published, for everyone. | **Create search task** → the task "Search: Red light camera video footage, Fullerton & Narragansett, 16 Sep 2019, 4:00–4:30 am" with its due date; attach the file; **Release to 2 requests** → the two previews → tick "Also publish in the reading room" → **Release** → "Released to 2 requests and published." Then the Confluence page | Release click |
 | 8 | 2:05–2:25 | Payoff | The next time someone asks for it, the answer already exists. The reply is a link. | The new request (the follow-up) opened: item **Published**, "Already published: Red light camera video footage, Fullerton & Narragansett, 16 Sep 2019, 4:00–4:30 am." with "Same intersection / Same date / Same time"; Review and send reply shows the link | Soft lift |
-| 9 | 2:25–2:45 | Ask | And when they'd rather just ask, the Records Desk agent in Rovo answers from the office's own requests. The same tools work in any MCP client. | Today → **Ask Records Desk in Rovo** → the question "What's due this week, and what can I send today?" → the agent's answer with request keys. Optional 3 s: Claude Code calling `get-due-work` over MCP | Typing |
+| 9 | 2:25–2:45 | Ask | And when they'd rather just ask, the Records Desk agent in Rovo answers from the office's own requests. The same tools work in any MCP client. | Today → **Ask Records Desk in Rovo** → the question "What's due this week, and what must go out today?" → the agent's answer with request keys. Optional 3 s: Claude Code calling `get-due-work` over MCP | Typing |
 | 10 | 2:45–2:55 | Close | The pile is the app's job now. The judgment is still theirs. | Today page, fewer to send; then the name card over the real page: "Records Desk · for the Jira Service Management you already run" | Music resolves |
 
 ## Shots to record (in order, on one take where possible)
@@ -92,17 +92,22 @@ requests.
 
 ## Before recording
 
-1. `scripts/demo-reset.sh PRR` (about 5 minutes): deletes PRR's requests and released pages, loads the 13 sample
-   requests with received dates 0–6 business days before today, and waits until they are prepared.
+1. `scripts/demo-reset.sh PRR` (about 5 minutes): deletes PRR's requests and released pages over REST, then, in the
+   shared browser, presses **Check for new pages** and **Load 13 sample requests** on Space settings → Records Desk
+   (received dates 0–6 business days before today) and waits until every request is prepared. The demo site runs the
+   production install, so there is no development harness.
 2. If Atlassian shows "Let's confirm you are human", a person solves it.
-3. For the MCP shot only: turn on the tools (BLOCKERS.md #2) and connect an MCP client.
-4. Use a 1440×900 window. The project sidebar also lists other teams' apps on this shared site, and the development
-   install shows a "DEV" badge: frame the main area, or crop in the edit.
+3. For the MCP shot only: the tools are on for the production install (after any reinstall, run
+   `apps/tools/mcp-enable "Records Desk"`); connect an MCP client to the endpoint in JUDGE-INSTALL.md.
+4. Use a 1440×900 window. The project sidebar also lists other teams' apps on this shared site: frame the main area,
+   or crop in the edit.
 5. Have a small file ready to attach as the released footage (a stand-in, for example
    `red-light-camera-video-fullerton-narragansett-2019-09-16-0400.txt`).
-6. During the take: send the letter from the settings page (beat 2). After the release (beat 7), send the follow-up:
-   `scripts/dev.sh sendFollowUp '{"projectKey":"PRR"}'` (or create the same request in the portal as a customer:
-   red light camera video, Fullerton Ave and Narragansett Ave, 16 Sep 2019, 4:00–4:30 am).
+6. During the take: send the letter from the settings page (beat 2). After the release (beat 7), create the
+   follow-up in the customer portal (PRR's portal → the records request type), as a judge does in JUDGE-INSTALL.md
+   step 8. Summary "Red light camera video, Fullerton & Narragansett"; description "Requesting the red light camera
+   video for Fullerton Ave and Narragansett Ave on September 16, 2019, between 4:00 and 4:30 AM, for an insurance
+   claim."
 
 ## Disclosures (in the upload text, the Devpost story and AUDIT.md; never in the film)
 

@@ -1,0 +1,521 @@
+# Records Desk MCP tools on PRODUCTION, called from an MCP client, 21 Dec 2026 (UTC)
+# Endpoint: https://mcp.atlassian.com/forge/d6488451-8ff1-424f-8813-72b963453509 (Atlassian's MCP gateway for Forge apps).
+# It serves the production install on the demo site (production-walkthrough-2026-12-21.txt): the tool names carry no
+# "_development" suffix. Client: apps/tools/mcp-client (MCP TypeScript SDK, Streamable HTTP, OAuth as the demo account).
+# After the production install, a site admin turned the tools on (Atlassian Administration → Connected apps →
+# Records Desk → Enable tools); here apps/tools/mcp-enable "Records Desk" did that at 12:25:50.
+# The five calls at 12:26 ran on production 3.5.0; the get-due-work call at 12:55 ran on 3.7.0 (see the note under it).
+
+## tools/list (12:26:30)
+- get-due-work(days, projectKey): List open public-records requests that are due soon, with due dates, days left, items, the reply waiting to be sent
+(a full answer, a partial answer, an acknowledgement or a question) and which must be answered or extended today.
+- find-published(question): Check whether records are already published in the office's reading room or open data, and explain the match.
+- find-similar-requests(issueKey, text): Find open requests that ask for the same or related records, with the reasons (place, date, wording).
+- explain-deadline(issueKey): Explain how a request's legal due date was calculated, step by step, with the citation for each step.
+- get-request-brief(issueKey): Summarise a request: its items, the outcome of each (published, partly published, shared, search, clarify), linked requests and the reply status.
+
+## Calls and answers (each answer is in full below)
+12:26:32 UTC  get-due-work {"projectKey":"PRR"}  → ok=True 13 requests are due within 5 business days. 1 is overdue. 3 can be answered in full now with published records. 8 have only a partial answer or an acknowledgement ready: their searches still have to be done by the due date. 1 has a question for the requester ready. 2 answered requests are not counted: every item has its answer, so they can be resolved in Jira.
+12:26:37 UTC  find-published {"question":"speed camera violations by camera and day"}  → ok=True 1 published source may answer this.
+12:26:41 UTC  explain-deadline {"issueKey":"PRR-160"}  → ok=True Tue 29 Dec 2026
+12:26:45 UTC  find-similar-requests {"issueKey":"PRR-147"}  → ok=True 1 open request item asks for the same records.
+12:26:50 UTC  get-request-brief {"issueKey":"PRR-160"}  → ok=True Red light and speed camera data
+12:55:51 UTC  get-due-work {"projectKey":"PRR"}  → ok=True 13 requests are due within 5 business days. 1 is overdue. 3 can be answered in full now with published records. 8 have only a partial answer or an acknowledgement ready: their searches still have to be done by the due date. 1 has a question for the requester ready. 2 answered requests are not counted: every item has its answer, so they can be resolved in Jira.
+
+## forge logs: scripts/forge.sh logs -e production (records-desk action lines; the third column is the invocation id)
+# The caller field lists the names (never the values) of the context fields. MCP calls have no agentId; the Rovo chat
+# calls in rovo-agent-production-2026-12-21.txt do.
+INFO    2026-12-21T12:26:35.271Z 50daa471-7d42-4abc-b18a-0d426f8ddfb1 records-desk: action {"name":"get-due-work","ms":1190,"ok":true,"caller":{"payload":"context,projectKey","context":"cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}
+INFO    2026-12-21T12:26:39.093Z 8dbcbe3f-cbbc-46f9-8828-9aad66ea04af records-desk: action {"name":"find-published","ms":340,"ok":true,"caller":{"payload":"context,question","context":"cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}
+INFO    2026-12-21T12:26:43.097Z 9b9fc4bb-ea2e-46a4-856b-9d5bda20ce50 records-desk: action {"name":"explain-deadline","ms":304,"ok":true,"caller":{"payload":"context,issueKey","context":"cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}
+INFO    2026-12-21T12:26:48.350Z 80f4c2a1-c4b6-41c5-b7f2-aa93ae2c1033 records-desk: action {"name":"find-similar-requests","ms":940,"ok":true,"caller":{"payload":"context,issueKey","context":"cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}
+INFO    2026-12-21T12:26:53.996Z ec39e268-c39b-4004-a905-41a35733cdc5 records-desk: action {"name":"get-request-brief","ms":358,"ok":true,"caller":{"payload":"context,issueKey","context":"cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}
+INFO    2026-12-21T12:55:56.168Z 5daae6f0-bb35-4029-92ad-09e017359f62 records-desk: action {"name":"get-due-work","ms":1305,"ok":true,"caller":{"payload":"context,projectKey","context":"cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}
+
+## Notes
+# - get-due-work at 12:26 (3.5.0) counted the overdue PRR-146 among the 8 requests whose "searches still have to be done
+#   by the due date". 3.6.0 (12:41) counts an overdue request only as overdue. The 12:55 call on 3.7.0 still says 8:
+#   PRR-146 left the group and PRR-163 joined it (the six-item letter sent again after PRR-160 was deleted at 12:43;
+#   production-walkthrough-2026-12-21.txt, section 12).
+# - find-published lists "related" sources below the match. The summary counts only sources that answer the question.
+#   The traffic-count dataset comes up as related from words in its description, so it shows no title words in common.
+#   The Rovo agent left it out of its answer (rovo-agent-production-2026-12-21.txt, question 2).
+# - find-similar-requests on PRR-147 finds the portal follow-up PRR-162 (same records) and keeps PRR-146 apart
+#   (related, different times), as in the panel.
+
+## Full answers (structuredContent)
+
+### 12:26:32 UTC  get-due-work {"projectKey":"PRR"}
+{
+ "ok": true,
+ "summary": "13 requests are due within 5 business days. 1 is overdue. 3 can be answered in full now with published records. 8 have only a partial answer or an acknowledgement ready: their searches still have to be done by the due date. 1 has a question for the requester ready. 2 answered requests are not counted: every item has its answer, so they can be resolved in Jira.",
+ "requests": [
+  {
+   "key": "PRR-146",
+   "summary": "Red light camera video, Narragansett & Fullerton, 16 Sep 2019 (3:00 am)",
+   "due": "2026-12-18",
+   "dueLabel": "Fri 18 Dec 2026",
+   "daysLeft": -1,
+   "when": "1 business day overdue",
+   "next": "Acknowledgement ready",
+   "items": "1 item: 1 needs a search",
+   "answersEveryItem": false
+  },
+  {
+   "key": "PRR-148",
+   "summary": "Camera and parking ticket payments by payment method, 2020-2025",
+   "due": "2026-12-22",
+   "dueLabel": "Tue 22 Dec 2026",
+   "daysLeft": 1,
+   "when": "1 business day left",
+   "next": "Acknowledgement ready",
+   "items": "1 item: 1 shared with another request",
+   "answersEveryItem": false
+  },
+  {
+   "key": "PRR-151",
+   "summary": "Operation manuals for red light and speed camera equipment",
+   "due": "2026-12-23",
+   "dueLabel": "Wed 23 Dec 2026",
+   "daysLeft": 2,
+   "when": "2 business days left",
+   "next": "Acknowledgement ready",
+   "items": "2 items: 2 need a search",
+   "answersEveryItem": false
+  },
+  {
+   "key": "PRR-149",
+   "summary": "Speed camera tickets by camera and day, 2024",
+   "due": "2026-12-23",
+   "dueLabel": "Wed 23 Dec 2026",
+   "daysLeft": 2,
+   "when": "2 business days left",
+   "next": "Partial answer ready",
+   "items": "5 items: 2 partly published, 3 need a search",
+   "answersEveryItem": false
+  },
+  {
+   "key": "PRR-154",
+   "summary": "Speed camera program data sharing agreements",
+   "due": "2026-12-24",
+   "dueLabel": "Thu 24 Dec 2026",
+   "daysLeft": 3,
+   "when": "3 business days left",
+   "next": "Acknowledgement ready",
+   "items": "1 item: 1 needs a search",
+   "answersEveryItem": false
+  },
+  {
+   "key": "PRR-153",
+   "summary": "FOIA request: ticket payment methods",
+   "due": "2026-12-24",
+   "dueLabel": "Thu 24 Dec 2026",
+   "daysLeft": 3,
+   "when": "3 business days left",
+   "next": "Acknowledgement ready",
+   "items": "1 item: 1 shared with another request",
+   "answersEveryItem": false
+  },
+  {
+   "key": "PRR-152",
+   "summary": "Red light and speed camera revenue, January to July 2025",
+   "due": "2026-12-24",
+   "dueLabel": "Thu 24 Dec 2026",
+   "daysLeft": 3,
+   "when": "3 business days left",
+   "next": "Acknowledgement ready",
+   "items": "1 item: 1 needs a search",
+   "answersEveryItem": false
+  },
+  {
+   "key": "PRR-156",
+   "summary": "Red light and speed camera records",
+   "due": "2026-12-28",
+   "dueLabel": "Mon 28 Dec 2026",
+   "daysLeft": 4,
+   "when": "4 business days left",
+   "next": "Question ready",
+   "items": "1 item: 1 needs clarification",
+   "answersEveryItem": false
+  },
+  {
+   "key": "PRR-155",
+   "summary": "Speed camera ticket revenue records",
+   "due": "2026-12-28",
+   "dueLabel": "Mon 28 Dec 2026",
+   "daysLeft": 4,
+   "when": "4 business days left",
+   "next": "Partial answer ready",
+   "items": "1 item: 1 partly published",
+   "answersEveryItem": false
+  },
+  {
+   "key": "PRR-162",
+   "summary": "Red light camera video, Fullerton & Narragansett",
+   "due": "2026-12-29",
+   "dueLabel": "Tue 29 Dec 2026",
+   "daysLeft": 5,
+   "when": "5 business days left",
+   "next": "Answer ready",
+   "items": "1 item: 1 already published",
+   "answersEveryItem": true
+  },
+  {
+   "key": "PRR-160",
+   "summary": "Red light and speed camera data",
+   "due": "2026-12-29",
+   "dueLabel": "Tue 29 Dec 2026",
+   "daysLeft": 5,
+   "when": "5 business days left",
+   "next": "Searching",
+   "items": "6 items: 1 partly published, 4 need a search, 1 answered",
+   "answersEveryItem": false
+  },
+  {
+   "key": "PRR-158",
+   "summary": "Traffic counts 2016-2020",
+   "due": "2026-12-29",
+   "dueLabel": "Tue 29 Dec 2026",
+   "daysLeft": 5,
+   "when": "5 business days left",
+   "next": "Answer ready",
+   "items": "1 item: 1 already published",
+   "answersEveryItem": true
+  },
+  {
+   "key": "PRR-157",
+   "summary": "Speed camera locations",
+   "due": "2026-12-29",
+   "dueLabel": "Tue 29 Dec 2026",
+   "daysLeft": 5,
+   "when": "5 business days left",
+   "next": "Answer ready",
+   "items": "1 item: 1 already published",
+   "answersEveryItem": true
+  }
+ ],
+ "answered": [
+  {
+   "key": "PRR-147",
+   "summary": "Red light camera video, Narragansett & Fullerton, 16 Sep 2019 (4:00 am)"
+  },
+  {
+   "key": "PRR-150",
+   "summary": "Video footage request: Fullerton & Narragansett"
+  }
+ ]
+}
+
+### 12:26:37 UTC  find-published {"question":"speed camera violations by camera and day"}
+{
+ "ok": true,
+ "summary": "1 published source may answer this.",
+ "results": [
+  {
+   "title": "Speed Camera Violations",
+   "url": "https://data.cityofchicago.org/d/hhkd-xvj4",
+   "match": "answers it",
+   "why": [
+    "Words in common with its title: speed camera violations",
+    "Has the fields asked for: VIOLATIONS"
+   ],
+   "score": 0.89
+  },
+  {
+   "title": "Red Light Camera Violations",
+   "url": "https://data.cityofchicago.org/d/spqx-js37",
+   "match": "related",
+   "why": [
+    "Words in common with its title: camera violations",
+    "Has the fields asked for: VIOLATIONS"
+   ],
+   "score": 0.72
+  },
+  {
+   "title": "Speed Camera Locations",
+   "url": "https://data.cityofchicago.org/d/4i42-qv3h",
+   "match": "related",
+   "why": [
+    "Words in common with its title: speed camera"
+   ],
+   "score": 0.66
+  },
+  {
+   "title": "Average Daily Traffic Counts",
+   "url": "https://data.cityofchicago.org/d/gc7y-n4xa",
+   "match": "related",
+   "why": [],
+   "score": 0.41
+  },
+  {
+   "title": "Red Light Camera Locations",
+   "url": "https://data.cityofchicago.org/d/thvf-6diy",
+   "match": "related",
+   "why": [
+    "Words in common with its title: camera"
+   ],
+   "score": 0.36
+  }
+ ]
+}
+
+### 12:26:41 UTC  explain-deadline {"issueKey":"PRR-160"}
+{
+ "ok": true,
+ "request": "PRR-160",
+ "law": "Illinois FOIA (5 ILCS 140)",
+ "due": "Tue 29 Dec 2026",
+ "clock": "running",
+ "steps": [
+  "Received Mon 21 Dec 2026.",
+  "5 business days after receipt → Tue 29 Dec 2026. Skips Fri 25 Dec 2026 (Christmas Day). [5 ILCS 140/3(d)]"
+ ]
+}
+
+### 12:26:45 UTC  find-similar-requests {"issueKey":"PRR-147"}
+{
+ "ok": true,
+ "summary": "1 open request item asks for the same records.",
+ "results": [
+  {
+   "ask": "PRR-147 item 1: Red light camera footage, Narragansett and Fullerton",
+   "matches": [
+    {
+     "issueKey": "PRR-162",
+     "item": 1,
+     "match": "same records",
+     "why": [
+      "Same intersection: Fullerton & Narragansett",
+      "Same date: 16 Sep 2019",
+      "Same time: 4:00–4:30 am",
+      "Words in common: red light camera video"
+     ]
+    },
+    {
+     "issueKey": "PRR-146",
+     "item": 1,
+     "match": "related",
+     "why": [
+      "Different times: 4:00–4:30 am / 3:00–3:30 am",
+      "Same intersection: Fullerton & Narragansett",
+      "Same date: 16 Sep 2019",
+      "Words in common: red light camera video footage, rlc video footage"
+     ]
+    }
+   ]
+  }
+ ]
+}
+
+### 12:26:50 UTC  get-request-brief {"issueKey":"PRR-160"}
+{
+ "ok": true,
+ "request": "PRR-160",
+ "summary": "Red light and speed camera data",
+ "received": "Mon 21 Dec 2026",
+ "due": "Tue 29 Dec 2026",
+ "next": "Searching",
+ "items": [
+  {
+   "n": 1,
+   "ask": "Red light camera locations",
+   "outcome": "Done",
+   "why": "Referred to Red Light Camera Locations on Mon 21 Dec 2026.",
+   "published": "Red Light Camera Locations https://data.cityofchicago.org/d/thvf-6diy"
+  },
+  {
+   "n": 2,
+   "ask": "Red light violations by camera",
+   "outcome": "Partly published",
+   "why": "Partly published (Red Light Camera Violations); the rest needs a search.",
+   "partlyPublished": "Red Light Camera Violations https://data.cityofchicago.org/d/spqx-js37"
+  },
+  {
+   "n": 3,
+   "ask": "Red light fines paid by camera",
+   "outcome": "Search",
+   "why": "Needs a search of the records."
+  },
+  {
+   "n": 4,
+   "ask": "Unpaid red light fines by camera",
+   "outcome": "Search",
+   "why": "Needs a search of the records."
+  },
+  {
+   "n": 5,
+   "ask": "Red light camera tickets issued",
+   "outcome": "Search",
+   "why": "Needs a search of the records."
+  },
+  {
+   "n": 6,
+   "ask": "Speed camera tickets issued",
+   "outcome": "Search",
+   "why": "Needs a search of the records."
+  }
+ ],
+ "linked": [],
+ "replySent": true
+}
+
+### 12:55:51 UTC  get-due-work {"projectKey":"PRR"}
+{
+ "ok": true,
+ "summary": "13 requests are due within 5 business days. 1 is overdue. 3 can be answered in full now with published records. 8 have only a partial answer or an acknowledgement ready: their searches still have to be done by the due date. 1 has a question for the requester ready. 2 answered requests are not counted: every item has its answer, so they can be resolved in Jira.",
+ "requests": [
+  {
+   "key": "PRR-146",
+   "summary": "Red light camera video, Narragansett & Fullerton, 16 Sep 2019 (3:00 am)",
+   "due": "2026-12-18",
+   "dueLabel": "Fri 18 Dec 2026",
+   "daysLeft": -1,
+   "when": "1 business day overdue",
+   "next": "Acknowledgement ready",
+   "items": "1 item: 1 needs a search",
+   "answersEveryItem": false
+  },
+  {
+   "key": "PRR-148",
+   "summary": "Camera and parking ticket payments by payment method, 2020-2025",
+   "due": "2026-12-22",
+   "dueLabel": "Tue 22 Dec 2026",
+   "daysLeft": 1,
+   "when": "1 business day left",
+   "next": "Acknowledgement ready",
+   "items": "1 item: 1 shared with another request",
+   "answersEveryItem": false
+  },
+  {
+   "key": "PRR-151",
+   "summary": "Operation manuals for red light and speed camera equipment",
+   "due": "2026-12-23",
+   "dueLabel": "Wed 23 Dec 2026",
+   "daysLeft": 2,
+   "when": "2 business days left",
+   "next": "Acknowledgement ready",
+   "items": "2 items: 2 need a search",
+   "answersEveryItem": false
+  },
+  {
+   "key": "PRR-149",
+   "summary": "Speed camera tickets by camera and day, 2024",
+   "due": "2026-12-23",
+   "dueLabel": "Wed 23 Dec 2026",
+   "daysLeft": 2,
+   "when": "2 business days left",
+   "next": "Partial answer ready",
+   "items": "5 items: 2 partly published, 3 need a search",
+   "answersEveryItem": false
+  },
+  {
+   "key": "PRR-154",
+   "summary": "Speed camera program data sharing agreements",
+   "due": "2026-12-24",
+   "dueLabel": "Thu 24 Dec 2026",
+   "daysLeft": 3,
+   "when": "3 business days left",
+   "next": "Acknowledgement ready",
+   "items": "1 item: 1 needs a search",
+   "answersEveryItem": false
+  },
+  {
+   "key": "PRR-153",
+   "summary": "FOIA request: ticket payment methods",
+   "due": "2026-12-24",
+   "dueLabel": "Thu 24 Dec 2026",
+   "daysLeft": 3,
+   "when": "3 business days left",
+   "next": "Acknowledgement ready",
+   "items": "1 item: 1 shared with another request",
+   "answersEveryItem": false
+  },
+  {
+   "key": "PRR-152",
+   "summary": "Red light and speed camera revenue, January to July 2025",
+   "due": "2026-12-24",
+   "dueLabel": "Thu 24 Dec 2026",
+   "daysLeft": 3,
+   "when": "3 business days left",
+   "next": "Acknowledgement ready",
+   "items": "1 item: 1 needs a search",
+   "answersEveryItem": false
+  },
+  {
+   "key": "PRR-156",
+   "summary": "Red light and speed camera records",
+   "due": "2026-12-28",
+   "dueLabel": "Mon 28 Dec 2026",
+   "daysLeft": 4,
+   "when": "4 business days left",
+   "next": "Question ready",
+   "items": "1 item: 1 needs clarification",
+   "answersEveryItem": false
+  },
+  {
+   "key": "PRR-155",
+   "summary": "Speed camera ticket revenue records",
+   "due": "2026-12-28",
+   "dueLabel": "Mon 28 Dec 2026",
+   "daysLeft": 4,
+   "when": "4 business days left",
+   "next": "Partial answer ready",
+   "items": "1 item: 1 partly published",
+   "answersEveryItem": false
+  },
+  {
+   "key": "PRR-163",
+   "summary": "Red light and speed camera data",
+   "due": "2026-12-29",
+   "dueLabel": "Tue 29 Dec 2026",
+   "daysLeft": 5,
+   "when": "5 business days left",
+   "next": "Partial answer ready",
+   "items": "6 items: 1 already published, 1 partly published, 4 need a search",
+   "answersEveryItem": false
+  },
+  {
+   "key": "PRR-162",
+   "summary": "Red light camera video, Fullerton & Narragansett",
+   "due": "2026-12-29",
+   "dueLabel": "Tue 29 Dec 2026",
+   "daysLeft": 5,
+   "when": "5 business days left",
+   "next": "Answer ready",
+   "items": "1 item: 1 already published",
+   "answersEveryItem": true
+  },
+  {
+   "key": "PRR-158",
+   "summary": "Traffic counts 2016-2020",
+   "due": "2026-12-29",
+   "dueLabel": "Tue 29 Dec 2026",
+   "daysLeft": 5,
+   "when": "5 business days left",
+   "next": "Answer ready",
+   "items": "1 item: 1 already published",
+   "answersEveryItem": true
+  },
+  {
+   "key": "PRR-157",
+   "summary": "Speed camera locations",
+   "due": "2026-12-29",
+   "dueLabel": "Tue 29 Dec 2026",
+   "daysLeft": 5,
+   "when": "5 business days left",
+   "next": "Answer ready",
+   "items": "1 item: 1 already published",
+   "answersEveryItem": true
+  }
+ ],
+ "answered": [
+  {
+   "key": "PRR-147",
+   "summary": "Red light camera video, Narragansett & Fullerton, 16 Sep 2019 (4:00 am)"
+  },
+  {
+   "key": "PRR-150",
+   "summary": "Video footage request: Fullerton & Narragansett"
+  }
+ ]
+}

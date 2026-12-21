@@ -15,6 +15,24 @@ export function stageOf(state) {
   return 'answered';
 }
 
+/**
+ * What the reply waiting to be sent does for the request (stage "ready"), so nothing calls a holding reply an answer:
+ *   answer           every open item is answered with published records
+ *   partial          some items, or parts of them, are answered; the rest still need a search or the requester
+ *   question         it only asks the requester to narrow what they want
+ *   acknowledgement  nothing can be answered yet: it says what happens next and by when
+ */
+export function replyKind(state) {
+  const open = (state?.asks || []).filter((a) => a.outcome !== 'done');
+  if (!open.length) return null;
+  const answered = open.filter((a) => a.outcome === 'published').length;
+  if (answered === open.length) return 'answer';
+  const parts = open.filter((a) => (a.outcome === 'search' || a.outcome === 'shared') && a.partial).length;
+  if (answered || parts) return 'partial';
+  if (open.every((a) => a.outcome === 'clarify')) return 'question';
+  return 'acknowledgement';
+}
+
 export function awaitingClarification(state) {
   const ev = state?.events || [];
   const lastAsk = [...ev].reverse().find((e) => e.type === 'clarification_requested');

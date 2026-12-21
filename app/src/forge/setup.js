@@ -152,7 +152,7 @@ export async function loadSampleRequests(projectId, projectKey, { limit = 4 } = 
   }
 }
 
-/** The six-item letter, sent now: it arrives like a real request and is prepared by the trigger. */
+/** The six-item letter, sent now: it arrives like a real request and is prepared the way a new request is. */
 export async function sendSampleLetter(projectId, projectKey) {
   const settings = await getSettings(projectId);
   if (!settings.enabled) throw new UserError('Turn Records Desk on for this project first.');
@@ -160,6 +160,9 @@ export async function sendSampleLetter(projectId, projectKey) {
   const { sd, type } = await sampleContext(projectKey);
   const customer = await ensureCustomer(sd.id, r.requester.email, r.requester.displayName, 'user');
   const issue = await createRequest({ serviceDeskId: sd.id, requestTypeId: type.id, summary: r.summary, description: r.description, onBehalfOf: customer, who: 'user' });
+  // The app created this request, so Jira's event for it is self-generated and the trigger's ignoreSelf filter drops
+  // it. Queue the same job the trigger queues for a request that a person or an email sends.
+  await enqueue({ type: 'prepare', issueKey: issue.issueKey, force: false }, { projectId });
   return { key: issue.issueKey, message: `${issue.issueKey} arrived. Open it in a minute: Records Desk prepares it on arrival.` };
 }
 

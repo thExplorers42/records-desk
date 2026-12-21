@@ -1,0 +1,60 @@
+# The Records Desk Rovo agent on PRODUCTION, 21 Dec 2026 (UTC): three questions, three actions
+# Site: the demo site, project PRR, production 3.5.0 (production-walkthrough-2026-12-21.txt). Rovo chat in Jira,
+# opened from the Today page's "Ask Records Desk in Rovo" button, as the signed-in person. Each answer below is the
+# agent's text as shown (links to requests appear as Jira smart links). Screenshots of answers 2 and 3:
+# rovo-production-find-published.png and rovo-production-explain-deadline.png; answer 1 beside the Today page is
+# submission/gallery/5-rovo-and-today.png.
+# The log lines show where each call came from: "agentId" among the context field names means Rovo chat (the MCP
+# calls in mcp-tools-production-2026-12-21.txt have none). Field names only, never values.
+
+## 1. "What's due this week, and what must go out today?"  (asked by the Today page's button, 12:21:21)
+Action: get-due-work, 12:21:29, 1227 ms
+Answer:
+  There are 12 requests due within the next 5 business days. One request is currently overdue and must be addressed
+  immediately.
+  Must go out today
+  - PRR-146: Red light camera video, Narragansett & Fullerton, 16 Sep 2019 (3:00 am). Status: 1 business day overdue.
+    Next: Acknowledgement ready. Items: 1 item needs a search.
+  Due this week
+  - PRR-148: Camera and parking ticket payments by payment method, 2020-2025. Due: Tue 22 Dec (1 day left).
+    Next: Acknowledgement ready. Items: 1 item shared with another request.
+  - PRR-151: Operation manuals for red light and speed camera equipment. Due: Wed 23 Dec (2 days left).
+    Next: Acknowledgement ready. Items: 2 items need a search.
+  - PRR-149: Speed camera tickets by camera and day, 2024. Due: Wed 23 Dec (2 days left).
+    Next: Partial answer ready. Items: 2 partly published, 3 need a search.
+  - PRR-154: Speed camera program data sharing agreements. Due: Thu 24 Dec (3 days left).
+    Next: Acknowledgement ready. Items: 1 item needs a search.
+  - PRR-153: FOIA request: ticket payment methods. Due: Thu 24 Dec (3 days left).
+    Next: Acknowledgement ready. Items: 1 item shared with another request.
+  - PRR-152: Red light and speed camera revenue, January to July 2025. Due: Thu 24 Dec (3 days left).
+    Next: Acknowledgement ready. Items: 1 item needs a search.
+  Two other requests (PRR-158: Traffic counts 2016-2020 and PRR-157: Speed camera locations) are due next Tuesday and
+  can be answered in full now as the records are already published.
+Note: the agent calls only an all-published reply an answer ("can be answered in full now"); the others are
+acknowledgements or partial answers (DECISIONS.md D44). It left out three requests due Mon 28 and Tue 29 Dec that
+the action returned: PRR-155 (partial answer), PRR-156 (a question for the requester) and PRR-160 (the letter, being
+searched). The MCP call five minutes later lists all of them.
+
+## 2. "Is speed camera violation data already published?"  (typed, 12:24:43)
+Action: find-published, 12:24:48, 839 ms
+Answer (12:24:56):
+  Yes, speed camera violation data is already published:
+  - Speed Camera Violations: This source directly answers the question as it contains the "VIOLATIONS" field and
+    matches the requested title.
+  Related records are also available:
+  - Red Light Camera Violations
+  - Speed Camera Locations
+
+## 3. "Why is PRR-160 due on that date?"  (typed, 12:25:01; PRR-160 was the six-item letter)
+Action: explain-deadline, 12:25:05, 397 ms
+Answer (12:25:14):
+  The due date for PRR-160 is calculated under the Illinois FOIA (5 ILCS 140) as follows:
+  - Received: Mon 21 Dec 2026.
+  - Deadline: 5 business days after receipt → Tue 29 Dec 2026.
+  - Note: The calculation skips Fri 25 Dec 2026 (Christmas Day).
+  Citation: [5 ILCS 140/3(d)]
+
+## forge logs -e production (the three calls; the third column is the invocation id)
+INFO    2026-12-21T12:21:29.647Z 81b0c8e6-3a7a-43d9-b5ca-a93b357d0010 records-desk: action {"name":"get-due-work","ms":1227,"ok":true,"caller":{"payload":"context,days,orgId","context":"accountId,agentId,cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}
+INFO    2026-12-21T12:24:48.655Z 2a38f3f6-818b-4c43-8ecd-a91981d565d1 records-desk: action {"name":"find-published","ms":839,"ok":true,"caller":{"payload":"context,orgId,question","context":"accountId,agentId,cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}
+INFO    2026-12-21T12:25:05.334Z dd3e7fda-6be3-4f7d-b708-35ba3a8a60e1 records-desk: action {"name":"explain-deadline","ms":397,"ok":true,"caller":{"payload":"context,issueKey,orgId","context":"accountId,agentId,cloudId,moduleKey,userAccess","invocation":"installContext,installation,principal,workspaceId"}}

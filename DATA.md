@@ -70,7 +70,8 @@ Research notes with every URL and quote: `research/data-sources.md`. Licences ar
 `data/derived/sample_set_provenance.csv` (source dataset, row, original received and due dates).
 
 **Real:**
-- **14 request descriptions, verbatim** from the Finance and Transportation logs, 2016–2026.
+- **14 request descriptions, verbatim** from the Finance and Transportation logs, 2016–2026. One edit: the six-item
+  letter (Finance row 8962) starts "f1. A list…" in the log; the stray "f" was removed (noted in the sample's `source.edit`).
   - The only edits: whitespace collapsed and mis-decoded characters repaired.
   - A text is rejected if the personal-data filter finds an email, phone number, title plus name, plate, VIN or
     "[REDACTED]".

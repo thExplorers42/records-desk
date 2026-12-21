@@ -372,7 +372,7 @@ export async function release(taskKey, { publish = false, title } = {}, accountI
 
   let page = search.page || null;
   if (publish && !page) {
-    if (!settings.readingRoom?.spaceId) throw new UserError('Set up the reading room in Project settings → Records Desk first.');
+    if (!settings.readingRoom?.spaceId) throw new UserError('Set up the reading room in Space settings → Records Desk first.');
     const pageTitle = (title || search.label || issue.fields.summary).slice(0, 200);
     const pageBody = (linkFiles) => releasePageBody({ summary: search.text || pageTitle, requests: targets, files: files.map((f) => f.filename), released: formatDate(today(settings)), covers: coversLabel(search.text, today(settings)), linkFiles });
     const p = await createPage({ spaceId: settings.readingRoom.spaceId, title: pageTitle, storage: pageBody(true), who: 'user' });
