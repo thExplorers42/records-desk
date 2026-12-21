@@ -63,6 +63,7 @@ export function computeDeadline(rule, receivedIso, events = [], opts = {}) {
   const ordered = [...events].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 
   steps.push({ text: `Received ${formatDate(receivedIso)}.` });
+  if (rule.trackLabel) steps.push({ text: `Handled as: ${rule.trackLabel}.`, citation: d?.citation });
 
   if (!d || !d.days) {
     steps.push({
@@ -72,11 +73,12 @@ export function computeDeadline(rule, receivedIso, events = [], opts = {}) {
     const target = opts.targetDays || 10;
     const due = addWorkingDays(calendar, receivedIso, target);
     steps.push({ text: `Office target: ${unitLabel('business', target)} → ${formatDate(due)}.` });
-    return { due, state: 'running', steps, acknowledgmentDue: null, extended: false, pausedSince: null, remainingWhenPaused: null };
+    return { due, originalDue: due, state: 'running', steps, acknowledgmentDue: null, extended: false, pausedSince: null, remainingWhenPaused: null, closeBy: null, target: true };
   }
 
   let start = receivedIso;
   let due = addPeriod(calendar, start, d.days, d.dayType, d.rollForward !== false);
+  const originalDue = due;
   const skipped = d.dayType === 'calendar' ? [] : skippedClosures(calendar, start, due);
   steps.push({
     text: `${unitLabel(d.dayType, d.days)} after receipt → ${formatDate(due)}.${skipped.length ? ` Skips ${skipped.map((s) => `${formatDate(s.date)} (${s.name})`).join(', ')}.` : ''}`,
@@ -106,7 +108,9 @@ export function computeDeadline(rule, receivedIso, events = [], opts = {}) {
       clarificationsCounted += 1;
       pausedSince = ev.date;
       if (clar.effect === 'pause') {
-        remainingWhenPaused = Math.max(0, workingDaysBetween(calendar, ev.date, due));
+        remainingWhenPaused = Math.max(0, d.dayType === 'calendar'
+          ? Math.round((Date.parse(due) - Date.parse(ev.date)) / 86400000)
+          : workingDaysBetween(calendar, ev.date, due));
         state = 'paused';
         steps.push({ text: `Clarification asked ${formatDate(ev.date)}: the clock is paused with ${unitLabel(d.dayType === 'calendar' ? 'calendar' : d.dayType, remainingWhenPaused)} left.`, citation: clar.citation });
       } else {
@@ -128,22 +132,42 @@ export function computeDeadline(rule, receivedIso, events = [], opts = {}) {
       remainingWhenPaused = null;
     } else if (ev.type === 'extended') {
       const ext = rule.extension;
-      if (!ext?.days || extended) continue;
-      if (state !== 'running') continue;
-      due = addPeriod(calendar, due, ext.days, ext.dayType || d.dayType);
+      if (!ext || extended || state !== 'running') continue;
+      if (ext.noticeBy === 'original_due' && ev.date > originalDue) {
+        steps.push({ text: `Extension on ${formatDate(ev.date)} not applied: under the configured rule the notice had to be sent by ${formatDate(originalDue)}.`, citation: ext.citation });
+        continue;
+      }
+      if (ext.days) {
+        due = addPeriod(calendar, due, ext.days, ext.dayType || d.dayType);
+        steps.push({ text: `Extended ${formatDate(ev.date)} by ${unitLabel(ext.dayType || d.dayType, ext.days)} → ${formatDate(due)}.`, citation: ext.citation });
+      } else if (ev.until) {
+        due = ev.until;
+        steps.push({ text: `On ${formatDate(ev.date)} the office set a new date: ${formatDate(due)}.`, citation: ext.citation });
+      } else {
+        continue;
+      }
       extended = true;
-      steps.push({ text: `Extended ${formatDate(ev.date)} by ${unitLabel(ext.dayType || d.dayType, ext.days)} → ${formatDate(due)}.`, citation: ext.citation });
     }
+  }
+
+  let closeBy = null;
+  const lastAsk = [...ordered].reverse().find((e) => e.type === 'clarification_requested');
+  const lastReply = [...ordered].reverse().find((e) => e.type === 'clarification_received');
+  if (clar.closeIfNoReplyDays && lastAsk && (!lastReply || lastReply.date < lastAsk.date)) {
+    closeBy = addPeriod(calendar, lastAsk.date, clar.closeIfNoReplyDays, clar.closeDayType || 'calendar', false);
+    steps.push({ text: `If the requester has not replied by ${formatDate(closeBy)}, the request can be treated as withdrawn.`, citation: clar.citation });
   }
 
   return {
     due: state === 'running' ? due : null,
+    originalDue,
     state,
     steps,
     acknowledgmentDue: ack,
     extended,
     pausedSince,
     remainingWhenPaused,
+    closeBy,
   };
 }
 

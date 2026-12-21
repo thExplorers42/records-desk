@@ -94,8 +94,12 @@ export function holidaysInYear(calendar, year) {
       const date = ruleDate(rule, y, resolved);
       if (!date) continue;
       resolved[rule.id] = date;
+      if (rule.helper) continue; // anchors other rules (e.g. Election Day), not a holiday itself
       const wd = weekday(date);
-      if (rule.observe === 'us' && (wd === 6 || wd === 0)) {
+      if (rule.observe === 'sunday' && wd === 0) {
+        const moved = addDays(date, 1);
+        if (moved.startsWith(String(year))) out.set(moved, `${rule.name} (observed)`);
+      } else if (rule.observe === 'us' && (wd === 6 || wd === 0)) {
         const moved = addDays(date, wd === 6 ? -1 : 1);
         if (moved.startsWith(String(year))) out.set(moved, `${rule.name} (observed)`);
       } else if (rule.observe === 'uk' && (wd === 6 || wd === 0)) {
@@ -212,6 +216,55 @@ export const CALENDARS = {
     holidays: [
       ...US_FEDERAL_RULES.filter((r) => r.id !== 'columbus'),
       { id: 'native-american-heritage', kind: 'after', ruleId: 'thanksgiving', days: 1, name: 'Native American Heritage Day' },
+    ],
+  },
+  // Texas PIA s.552.0031: a business day excludes national holidays (Gov't Code 662.003(a)) and state
+  // holidays (662.003(b)). Texas does not move a holiday that falls on a weekend. Offices may designate
+  // further non-business days; add those as closures.
+  'us-tx': {
+    id: 'us-tx',
+    name: 'Texas (national and state holidays)',
+    source: "Tex. Gov't Code 552.0031, 662.003(a)-(b)",
+    holidays: [
+      { id: 'new-year', kind: 'fixed', month: 1, day: 1, name: "New Year's Day" },
+      { id: 'mlk', kind: 'nth', month: 1, weekday: 1, n: 3, name: 'Martin Luther King, Jr., Day' },
+      { id: 'confederate-heroes', kind: 'fixed', month: 1, day: 19, name: 'Confederate Heroes Day (state holiday)' },
+      { id: 'presidents', kind: 'nth', month: 2, weekday: 1, n: 3, name: "Presidents' Day" },
+      { id: 'texas-independence', kind: 'fixed', month: 3, day: 2, name: 'Texas Independence Day (state holiday)' },
+      { id: 'san-jacinto', kind: 'fixed', month: 4, day: 21, name: 'San Jacinto Day (state holiday)' },
+      { id: 'memorial', kind: 'nth', month: 5, weekday: 1, n: -1, name: 'Memorial Day' },
+      { id: 'emancipation', kind: 'fixed', month: 6, day: 19, name: 'Emancipation Day (state holiday)' },
+      { id: 'independence', kind: 'fixed', month: 7, day: 4, name: 'Independence Day' },
+      { id: 'lbj', kind: 'fixed', month: 8, day: 27, name: 'Lyndon Baines Johnson Day (state holiday)' },
+      { id: 'labor', kind: 'nth', month: 9, weekday: 1, n: 1, name: 'Labor Day' },
+      { id: 'veterans', kind: 'fixed', month: 11, day: 11, name: 'Veterans Day' },
+      { id: 'thanksgiving', kind: 'nth', month: 11, weekday: 4, n: 4, name: 'Thanksgiving Day' },
+      { id: 'day-after-thanksgiving', kind: 'after', ruleId: 'thanksgiving', days: 1, name: 'Day after Thanksgiving (state holiday)' },
+      { id: 'christmas-eve', kind: 'fixed', month: 12, day: 24, name: 'Christmas Eve (state holiday)' },
+      { id: 'christmas', kind: 'fixed', month: 12, day: 25, name: 'Christmas Day' },
+      { id: 'day-after-christmas', kind: 'fixed', month: 12, day: 26, name: 'Day after Christmas (state holiday)' },
+    ],
+  },
+  // New York General Construction Law s.24 public holidays; a holiday on a Sunday moves to Monday.
+  'us-ny': {
+    id: 'us-ny',
+    name: 'New York public holidays',
+    source: 'N.Y. General Construction Law s.24',
+    holidays: [
+      { id: 'new-year', kind: 'fixed', month: 1, day: 1, observe: 'sunday', name: "New Year's Day" },
+      { id: 'mlk', kind: 'nth', month: 1, weekday: 1, n: 3, name: 'Martin Luther King, Jr. Day' },
+      { id: 'lincoln', kind: 'fixed', month: 2, day: 12, observe: 'sunday', name: "Lincoln's Birthday" },
+      { id: 'washington', kind: 'nth', month: 2, weekday: 1, n: 3, name: "Washington's Birthday" },
+      { id: 'memorial', kind: 'nth', month: 5, weekday: 1, n: -1, name: 'Memorial Day' },
+      { id: 'juneteenth', kind: 'fixed', month: 6, day: 19, observe: 'sunday', name: 'Juneteenth', from: 2020 },
+      { id: 'independence', kind: 'fixed', month: 7, day: 4, observe: 'sunday', name: 'Independence Day' },
+      { id: 'labor', kind: 'nth', month: 9, weekday: 1, n: 1, name: 'Labor Day' },
+      { id: 'columbus', kind: 'nth', month: 10, weekday: 1, n: 2, name: 'Columbus Day' },
+      { id: 'nov-first-monday', kind: 'nth', month: 11, weekday: 1, n: 1, helper: true, name: '' },
+      { id: 'election', kind: 'after', ruleId: 'nov-first-monday', days: 1, name: 'Election Day' },
+      { id: 'veterans', kind: 'fixed', month: 11, day: 11, observe: 'sunday', name: 'Veterans Day' },
+      { id: 'thanksgiving', kind: 'nth', month: 11, weekday: 4, n: 4, name: 'Thanksgiving Day' },
+      { id: 'christmas', kind: 'fixed', month: 12, day: 25, observe: 'sunday', name: 'Christmas Day' },
     ],
   },
   // UK FOIA s.10(6): a working day excludes Saturdays, Sundays, Christmas Day, Good Friday and any
