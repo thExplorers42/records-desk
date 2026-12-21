@@ -157,3 +157,27 @@ test('a reading-room page reads back as the source it was written from', () => {
   assert.equal(hand.kind, 'page');
   assert.equal(hand.url, 'https://wiki.test/p/9');
 });
+
+test('searches shared across open requests are grouped, due by the earliest request', async () => {
+  const { sharedGroups } = await import('../src/core/view.js');
+  const ask = (id, n, outcome, shared, extra = {}) => ({ id, n, outcome, text: `item ${id}`, ...(shared ? { shared } : {}), ...extra });
+  const req = (issueKey, created, due, asks, extra = {}) => ({ issueKey, created, state: { asks, deadline: { due }, ...extra } });
+  const requests = [
+    req('PRR-3', '2026-12-01', '2026-12-21', [ask('a', 1, 'search', { issueKey: 'PRR-8', askId: 'b' }, { label: 'Ticket payments by payment method' })]),
+    req('PRR-8', '2026-12-03', '2026-12-23', [ask('b', 1, 'shared', { issueKey: 'PRR-3', askId: 'a' })]),
+    req('PRR-20', '2026-12-05', '2026-12-28', [ask('c', 1, 'shared', { issueKey: 'PRR-8', askId: 'b' })]), // joins through PRR-8
+    req('PRR-2', '2026-12-01', '2026-12-21', [ask('d', 1, 'search', null, { searchTask: 'PRR-14' })]),
+    req('PRR-5', '2026-12-02', '2026-12-22', [ask('e', 1, 'shared', { issueKey: 'PRR-2', askId: 'd' }, { searchTask: 'PRR-14' })]),
+    req('PRR-6', '2026-12-02', '2026-12-22', [ask('f', 1, 'shared', { issueKey: 'PRR-9', askId: 'x' })]), // PRR-9 is closed
+    req('PRR-7', '2026-12-02', '2026-12-22', [ask('g', 1, 'shared', { issueKey: 'PRR-3', askId: 'a' })], { stopped: true }),
+    req('PRR-12', '2026-12-02', '2026-12-22', [ask('h', 1, 'done', { issueKey: 'PRR-3', askId: 'a' })]),
+  ];
+  const groups = sharedGroups(requests);
+  assert.equal(groups.length, 2);
+  const pay = groups.find((g) => g.waiting.includes('PRR-3'));
+  assert.deepEqual(pay.waiting, ['PRR-3', 'PRR-8', 'PRR-20']);
+  assert.equal(pay.due, '2026-12-21');
+  assert.equal(pay.label, 'Ticket payments by payment method');
+  assert.equal(pay.task, null);
+  assert.equal(groups.find((g) => g.waiting.includes('PRR-2')).task, 'PRR-14');
+});

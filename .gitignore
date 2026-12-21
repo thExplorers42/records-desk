@@ -13,3 +13,4 @@ data/derived/chicago_example_candidates.txt
 .dev-webtrigger
 # Local screen rendering (scripts/render-ui.mjs, .dev/atlaskit): fixtures, node_modules, screenshots
 .dev/
+scripts/preview/.bundle.*
