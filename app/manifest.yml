@@ -216,10 +216,6 @@ modules:
           required: true
           description: The request, for example PRR-12.
 
-  # Development harness (see src/dev.js): answers only when DEV_TOKEN is set. Removed before the production deploy.
-  webtrigger:
-    - key: records-desk-dev
-      function: devHarness
   llm:
     - key: records-llm
       model:
@@ -245,8 +241,6 @@ modules:
       handler: index.actionRequestBrief
     - key: actionPrepare
       handler: index.actionPrepare
-    - key: devHarness
-      handler: dev.devHarness
 
 resources:
   - key: panel

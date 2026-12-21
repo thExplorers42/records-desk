@@ -66,3 +66,11 @@ Model output is cached by content hash; if the model is off, slow or wrong, the 
 **D18. Look-alike requests share one search; each keeps its own clock and reply.** Matching uses the requester's own words as well as the model's restatement, because a restatement can drop an anchor ("Narragansett & Fullerton" became "Narragansett and Fullerton"). When both requests are prepared again, both show "shared"; the group, not a leader, is the unit of work.
 
 **D19. Release does not comment on the search task.** A comment just before closing the task triggered the site's "reopen on comment" automation. The release is recorded on the task property and history, and on each request through its reply.
+
+**D20. The committed manifest is the production manifest.** `app/manifest.yml` has no web trigger. `scripts/deploy.sh development` adds the D14 harness for that deploy only and restores the file afterwards; `scripts/deploy.sh production` refuses a manifest with a web trigger, deploys, and runs `forge eligibility`. Production 2.0.0 is eligible for Runs on Atlassian (verified 2026-12-21 04:20 UTC). Development stays ineligible, since it carries the harness.
+
+**D21. Answered requests leave "Due soon" and "Overdue" on the Today page.** Once every item has its answer, the statutory clock no longer drives the clerk's day. Those requests move to an "Answered" tab, which tells the clerk to resolve them in Jira.
+
+**D22. Released pages say what period they cover.** A release page gets a "Covers: 2020 to 2025" line, taken from the request's own period. The next request that asks for an earlier year is then marked "partly published" with the gap stated, not "published".
+
+**D23. The requester's clarification reply is read by the model, not retyped by the clerk.** When a requester answers a clarification question, the model rewrites only the items that were waiting for clarification, quoting the answer. Each rewritten item is checked again (published, shared or search), and the internal note shows what each item said before and after.
