@@ -1,4 +1,17 @@
-# STATUS: records-requests ("Records Desk")
+# STATUS: records-requests ("One Search")
+
+**2026-12-21 23:40 UTC. Renamed by the user from Records Desk to One Search; repo, app ID and project keys unchanged.**
+- **Production 3.11.0** has the UI upgrade (UI-UPGRADE.md): new Today page, panel, settings and first-run tour. 76 of 76
+  tests pass, `forge lint` is clean, eligible for Runs on Atlassian.
+- **Not yet checked live on 3.11.0:** chart labels, the shared-search map, panel, dialogs, settings tabs.
+- **Theme:** submission/THEME.md; diagrams and video cards (submission/cards/) follow it.
+- **Still showing the old UI and name:** gallery-1 to 5 (submission/devpost, submission/gallery) and submission/usage.
+- **Before recording:** the demo project PRR needs its reset (`scripts/demo-reset.sh PRR`). Not done yet.
+- **Film:** the user records it from submission/SHOOT-SCRIPT.md.
+
+Everything below was written before the rename.
+
+---
 
 **DONE (2026-12-21 16:58 UTC): USAGE-E2E.md written** from the production walks (3.7.0, then 3.8.0 from 16:40); steps
 not walked by hand are marked "not verified" in it. Demo site after the walk: PRR-154 carries the walk's extension (due

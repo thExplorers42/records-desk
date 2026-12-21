@@ -1,14 +1,17 @@
-# Production deploys on 21 Dec 2026 (UTC). Latest first. Read back at 16:40 with `forge deploy list -e production`
+# Production deploys on 21 Dec 2026 (UTC). Latest first. Read back at 23:35 with `forge deploy list -e production`
 # (contributor column left out; the version numbers are from each deploy's output), `forge eligibility -e production`
 # and `forge install list` (site name left out).
 #
 # forge eligibility -e production:
-ℹ The version of your app [3.8.0] that's deployed to [production] is eligible for the Runs on Atlassian program.
+ℹ The version of your app [3.11.0] that's deployed to [production] is eligible for the Runs on Atlassian program.
 #
 # forge install list:
 # 8d0ff045-631b-43a7-95ee-d591cc7a4c4e │ production │ Site │ <demo site>: Jira (required), <demo site>: Confluence │ 3 │ Up-to-date
 #
 # forge deploy list -e production (every deploy: major version 3, status Success):
+#   2026-12-21T23:12:22Z  3.11.0 chart labels that fit, the shared-search map drawn when its tab opens (UI-UPGRADE.md)
+#   2026-12-21T23:05:11Z  3.10.0 the new name, One Search (DECISIONS.md D54)
+#   2026-12-21T23:01:15Z  3.9.0  the UI upgrade: new Today page, panel, settings and first-run tour
 #   2026-12-21T16:40:09Z  3.8.0  the panel shows the Due date Jira now holds right after an extension, and "updating…"
 #                                after Turn on (DECISIONS.md D53, found while writing USAGE-E2E.md)
 #   2026-12-21T12:47:19Z  3.7.0  no Extend button once the due date has passed (DECISIONS.md D51)

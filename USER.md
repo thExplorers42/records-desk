@@ -1,4 +1,4 @@
-# USER: who Records Desk is for, and what it removes from their day
+# USER: who One Search is for, and what it removes from their day
 
 Sources: `research/users-market.md` (each claim carries its URL there), `research/voices.csv` (30 verbatim quotes),
 and our own analysis of the City of Chicago FOIA logs (`DATA.md`).
@@ -67,7 +67,7 @@ Scale:
 
 ## Steps we remove (the design brief)
 
-| Today | With Records Desk | Atlassian piece doing the heavy lifting |
+| Today | With One Search | Atlassian piece doing the heavy lifting |
 |---|---|---|
 | Log the request, compute the deadline by hand | Due date set on arrival, with the steps and citation ("5 business days, skips Fri 25 Dec, 5 ILCS 140/3(d)") | JSM email channel and portal; Jira Due date; queues |
 | Read a 3-page letter to find what is asked | The request is split into its asks, each quoted from the letter | Forge LLM, checked against the source text; works without it too |

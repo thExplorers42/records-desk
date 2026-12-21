@@ -255,7 +255,7 @@ that judges get (3.2.0 to 3.7.0). The walkthrough and every `forge logs` line ar
 | The next request for that footage, raised in the customer portal | Ready 6.7 s after it arrived, answered with the page |
 | Rovo agent and MCP | The agent answered three questions with three actions; an MCP client called all five tools under their production names |
 | Forge LLM for one judge run | 23 calls, about $0.03 (split median 1.3 s, check median 1.1 s); Rovo and MCP make none |
-| Unit tests, `forge lint`, production 3.8.0 | 72 of 72 pass; no issues; eligible for Runs on Atlassian |
+| Unit tests, `forge lint`, production 3.11.0 | 76 of 76 pass; no issues; eligible for Runs on Atlassian |
 
 ## Run it yourself
 

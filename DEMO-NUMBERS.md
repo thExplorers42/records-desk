@@ -104,7 +104,7 @@ Proof: [submission/proof/model-timings.txt](submission/proof/model-timings.txt).
 ### 4.3 The Rovo agent
 
 Asked "What's due this week, and what can I send today?" (the Today page's **Ask Rovo** button), the
-Records Desk agent called the app's Get due work action and answered: "There
+One Search agent called the app's Get due work action and answered: "There
 are 13 requests due within the next 5 business days, and all of them have a reply ready to review and send." The
 action ran 3 times in 0.8–1.2 s. Proof: [submission/proof/rovo-agent-forge-logs.txt](submission/proof/rovo-agent-forge-logs.txt).
 
@@ -127,9 +127,9 @@ Each call took 0.3–1.2 s in the app (`forge logs`).
 
 | Check | Result | Proof |
 |---|---|---|
-| Unit tests (`cd app && npm test`) | 72 of 72 pass | [tests-and-lint.txt](submission/proof/tests-and-lint.txt) |
+| Unit tests (`cd app && npm test`) | 76 of 76 pass | [tests-and-lint.txt](submission/proof/tests-and-lint.txt) |
 | `forge lint` | No issues found | same |
-| Production 3.8.0, `forge eligibility` | Eligible for Runs on Atlassian | [forge-production-deploy.txt](submission/proof/forge-production-deploy.txt) |
+| Production 3.11.0, `forge eligibility` | Eligible for Runs on Atlassian | [forge-production-deploy.txt](submission/proof/forge-production-deploy.txt) |
 
 ## 6. Cited numbers
 
