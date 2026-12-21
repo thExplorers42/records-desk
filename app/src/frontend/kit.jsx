@@ -1,7 +1,7 @@
 // Pieces the three screens share: cards, the item bar, facts, and the first-run tour.
 import React, { useState } from 'react';
 import {
-  Box, Button, Heading, Inline, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle, Stack, Text,
+  Box, Button, Heading, Inline, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle, SectionMessage, Spinner, Stack, Text,
   xcss,
 } from '@forge/react';
 import { invoke, showFlag } from '@forge/bridge';
@@ -32,6 +32,30 @@ export function Card({ title, aside, children }) {
   );
 }
 
+const waitBox = xcss({ paddingBlock: 'space.300' });
+
+/** Something is on its way: a spinner and what it is. */
+export function Waiting({ text }) {
+  return (
+    <Box xcss={waitBox}>
+      <Inline space="space.100" alignBlock="center" alignInline="center">
+        <Spinner size="small" label={text} />
+        <Text color="color.text.subtle">{text}</Text>
+      </Inline>
+    </Box>
+  );
+}
+
+/** Something failed: what happened, and a way to try again. */
+export function Problem({ title, text, onRetry }) {
+  return (
+    <Stack space="space.150">
+      <SectionMessage appearance="error" title={title}><Text>{text}</Text></SectionMessage>
+      <Inline><Button iconBefore="refresh" onClick={onRetry}>Try again</Button></Inline>
+    </Stack>
+  );
+}
+
 export function flag(title, type = 'success', description) {
   try {
     showFlag({ id: `rd-${Date.now()}`, title, description, type, isAutoDismiss: true });
@@ -42,20 +66,20 @@ export function flag(title, type = 'success', description) {
 
 /** Where an item's answer comes from: one colour per outcome, the same in the bar, the charts and the lozenges. */
 export const OUTCOME = {
-  published: { tone: 'success', bg: 'color.background.success.bold', hex: '#4BCE97' },
-  partly: { tone: 'success', bg: 'color.background.accent.teal.subtle', hex: '#6CC3E0' },
-  shared: { tone: 'new', bg: 'color.background.discovery.bold', hex: '#9F8FEF' },
-  search: { tone: 'inprogress', bg: 'color.background.information.bold', hex: '#579DFF' },
-  clarify: { tone: 'moved', bg: 'color.background.warning.bold', hex: '#F5CD47' },
-  done: { tone: 'default', bg: 'color.background.neutral.bold', hex: '#8590A2' },
+  published: { tone: 'success', bg: 'color.background.success.bold' },
+  partly: { tone: 'success', bg: 'color.background.accent.teal.subtle' },
+  shared: { tone: 'new', bg: 'color.background.discovery.bold' },
+  search: { tone: 'inprogress', bg: 'color.background.information.bold' },
+  clarify: { tone: 'moved', bg: 'color.background.warning.bold' },
+  done: { tone: 'default', bg: 'color.background.neutral.bold' },
 };
 
 /** "1 published · 4 to search" */
-export const mixText = (mix) => (mix || []).map((m) => `${m.n} ${m.short}`).join(' · ');
+export const mixText = (mix) => (mix || []).map((m) => `${m.n} ${m.short}`.replace(/ /g, '\u00a0')).join(' · ');
 
 /** The items as one bar: how much is answered already and how much is work. */
 export function MixBar({ mix }) {
-  if (!mix?.length) return null;
+  if (!mix || mix.length < 2) return null; // one kind is said better by its label
   const total = mix.reduce((n, m) => n + m.n, 0);
   return (
     <Inline space="space.025">

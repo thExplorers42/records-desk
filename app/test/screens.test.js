@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clockStrip, journeyOf, itemMix, workload, todayView } from '../src/core/view.js';
+import { clockStrip, itemMix, workload, todayView } from '../src/core/view.js';
 import { ruleFor } from '../src/core/jurisdictions.js';
 
 const rule = ruleFor('us-il', '2026-12-21', null);
@@ -24,13 +24,6 @@ test('an overdue clock runs past the due date; a long one becomes a bar; no due 
   assert.equal(clockStrip({ rule, deadline: { due: null }, received: '2026-12-21', today: '2026-12-22' }), null);
 });
 
-test('the journey has a search step only when something needs a search', () => {
-  const statuses = (s) => journeyOf(s).map((x) => `${x.id}:${x.status}`);
-  assert.deepEqual(statuses(state([ask(1, 'search')], '2026-12-29')), ['prepared:visited', 'reply:current', 'search:unvisited', 'answered:unvisited']);
-  assert.deepEqual(statuses(state([ask(1, 'published')], '2026-12-29')), ['prepared:visited', 'reply:current', 'answered:unvisited']);
-  assert.ok(journeyOf(state([ask(1, 'done')], '2026-12-29')).every((x) => x.status === 'visited'));
-});
-
 test('the Today page: chart totals match the open requests, and Next up is the earliest one ready to send', () => {
   const req = (issueKey, s) => ({ issueKey, summary: issueKey, state: s, created: '2026-12-21T10:00:00Z' });
   const v = todayView({
@@ -49,7 +42,8 @@ test('the Today page: chart totals match the open requests, and Next up is the e
   assert.equal(v.workload.bars.reduce((n, b) => n + b.n, 0), 2);
   assert.equal(v.workload.columns[0].label, 'Late');
   assert.deepEqual(v.workload.columns.slice(1, 4).map((c) => c.label), ['Today', 'We 23', 'Th 24']);
-  assert.equal(v.mix.reduce((n, m) => n + m.n, 0), 3);
+  assert.deepEqual(v.open.map((r) => r.key), ['A-2', 'A-1']);
+  assert.deepEqual(v.workload.kinds, ['Reply to send']);
   assert.deepEqual(itemMix([ask(1, 'search'), ask(2, 'published')]).map((m) => m.key), ['published', 'search']);
   assert.equal(workload([], { today: '2026-12-22', rule }).bars.length, 0);
 });

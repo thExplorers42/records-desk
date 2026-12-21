@@ -90,9 +90,9 @@ Colour the three 213 dates red, yellow and orange. (12/29 is the right one: five
 
 ### Shot 4 · Monday, with One Search (0:38–0:50)
 **Say:** "Same pile, same Monday. Now it reads itself. One Search shows what is due each day, and what to open first."
-**Do:** City Records Office → **Queues → One Search**. Hold 3 s on the whole page. Hover the **Due by day** chart (2 s), then rest
+**Do:** City Records Office → **Queues → One Search**. Hold 3 s on the whole page. Hover the **Open requests by due day** chart (2 s), then rest
 on **Next up**.
-**On screen:** Next up with its time left, the two charts, the tabs.
+**On screen:** Next up with its time left, the chart, the tabs.
 
 ### Shot 5 · One letter, six asks (0:50–1:15)
 **Say:** "This letter asks for six different things. It was split the moment it arrived. The due date is counted, Christmas
@@ -112,7 +112,7 @@ day you shoot, so say "Christmas skipped" only if the panel shows it), six items
 **Say:** "Now, two strangers want the same video, in different words. Same corner, same date, same time. This third one looks
 the same too. It isn't. It's an hour earlier, so it stays separate."
 **Do:**
-1. **Queues → One Search → Shared**. Hold 4 s on the map: two requests, one search.
+1. **Queues → One Search → Shared searches**. Hold 4 s on the map: two requests, one search.
 2. Open "Red light camera video, Narragansett & Fullerton, 16 Sep 2019 (4:00 am)". Click item 1. Hold 3 s on "Same intersection",
    "Same date", "Same time".
 3. Open the "(3:00 am)" request, click item 1. Hold 3 s on "Different times".

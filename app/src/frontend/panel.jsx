@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ForgeReconciler, {
   Box, Stack, Inline, Text, Heading, Icon, Lozenge, Button, Link, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle,
-  ModalTransition, Popup, ProgressTracker, SectionMessage, Spinner, TextArea, Textfield, Select, DatePicker, Label,
+  ModalTransition, Popup, SectionMessage, TextArea, Textfield, Select, DatePicker, Label,
   Checkbox, Pressable, List, ListItem, xcss,
 } from '@forge/react';
 import { invoke, view } from '@forge/bridge';
-import { ClockStrip, MixBar, OUTCOME, Tour, flag, useTour } from './kit.jsx';
+import { ClockStrip, MixBar, OUTCOME, Problem, Tour, Waiting, flag, useTour } from './kit.jsx';
 
 // Pressable is filled grey by default in Jira; a list row is clear until hovered.
 const rowStyle = xcss({
@@ -31,7 +31,6 @@ const cardStyle = xcss({
   borderStyle: 'solid',
   borderColor: 'color.border',
 });
-const actionStyle = xcss({ padding: 'space.150', borderRadius: 'radius.large', backgroundColor: 'elevation.surface.sunken' });
 
 const OUTCOME_OPTIONS = [
   { label: 'Published: answer with a link', value: 'published' },
@@ -390,23 +389,13 @@ function SearchTask({ data, reload }) {
   const [open, setOpen] = useState(false);
   const pending = data.waiting.filter((w) => !w.released && !w.closed && w.exists);
   const attached = data.files.length > 0;
-  const step = (id, label, status) => ({ id, label, percentageComplete: status === 'visited' ? 100 : 0, status });
   return (
     <Stack space="space.200">
       <Stack space="space.050">
         <Heading size="small">{data.label}</Heading>
         {data.dueLabel ? <Text color="color.text.subtle">{`Due ${data.dueLabel}, the earliest of its requests`}</Text> : null}
       </Stack>
-      <ProgressTracker
-        label="Search progress"
-        spacing="compact"
-        items={[
-          step('attach', 'Attach files', attached || !pending.length ? 'visited' : 'current'),
-          step('release', 'Release', !pending.length ? 'visited' : attached ? 'current' : 'unvisited'),
-          step('done', 'Done', pending.length ? 'unvisited' : 'visited'),
-        ]}
-      />
-      <Box xcss={actionStyle}>
+      <Box xcss={cardStyle}>
         <Stack space="space.100">
           {attached ? data.files.map((f) => <Inline key={f.id} space="space.075" alignBlock="center"><Icon glyph="attachment" label="" size="small" /><Text>{f.filename}</Text></Inline>) : <Text color="color.text.subtle">Attach the records to this task.</Text>}
           {pending.length
@@ -447,7 +436,7 @@ function ItemRow({ item, onOpen }) {
           <Text as="span" weight="medium" maxLines={2} align="start">{`${item.n}. ${item.title}`}</Text>
           <Box><Lozenge appearance={toneOf(item)}>{item.outcomeLabel}</Lozenge></Box>
         </Inline>
-        {item.outcome === 'published' && ref ? <Text as="span" size="small" color="color.text.subtle" align="start" maxLines={1}>{ref.title}</Text> : null}
+        {item.outcome === 'published' && ref && ref.title.toLowerCase() !== item.title.toLowerCase() ? <Text as="span" size="small" color="color.text.subtle" align="start" maxLines={1}>{ref.title}</Text> : null}
         {(item.outcome === 'search' || item.outcome === 'shared') && item.partial ? <Text as="span" size="small" color="color.text.subtle" align="start" maxLines={2}>{item.partlyPublished ? `${item.partial.title} · the rest needs a search` : `Part published: ${item.partial.title}`}</Text> : null}
         {item.outcome === 'shared' && item.shared ? <Text as="span" size="small" color="color.text.subtle" align="start">{`Same records as ${item.shared.issueKey} item ${item.shared.n}`}</Text> : null}
         {item.sharedBy?.length ? <Text as="span" size="small" color="color.text.subtle" align="start">{`Also asked in ${item.sharedBy.map((s) => s.issueKey).join(', ')}`}</Text> : null}
@@ -518,13 +507,7 @@ function Request({ data, setData, reload, startTour }) {
         {d.fieldError ? <Text size="small" color="color.text.warning">{d.fieldError}</Text> : null}
       </Stack>
 
-      <ProgressTracker
-        label="Where this request is"
-        spacing="compact"
-        items={data.journey.map((x) => ({ id: x.id, label: x.label, status: x.status, percentageComplete: x.status === 'visited' ? 100 : 0 }))}
-      />
-
-      <Box xcss={actionStyle}>
+      <Box xcss={cardStyle}>
         <Stack space="space.100">
           <Heading size="xsmall">{data.stageLabel}</Heading>
           <Text color="color.text.subtle">{data.nextStep}</Text>
@@ -547,13 +530,6 @@ function Request({ data, setData, reload, startTour }) {
           {data.items.map((it) => <ItemRow key={it.id} item={it} onOpen={() => setModal({ type: 'item', id: it.id })} />)}
         </Stack>
       </Stack>
-
-      {data.links.length ? (
-        <Inline space="space.050" shouldWrap alignBlock="center">
-          <Text size="small" color="color.text.subtle">Shares records with</Text>
-          {data.links.map((k) => <Box key={k}>{issueLink(k)}</Box>)}
-        </Inline>
-      ) : null}
 
       {data.instructions?.length ? (
         <Stack space="space.025">
@@ -649,7 +625,7 @@ const TOUR = [
   {
     title: 'Review the reply, then send',
     text: 'A reply is drafted from the items. Nothing goes to the requester until you send it.',
-    picture: <Button appearance="primary" shouldFitContainer>Review reply</Button>,
+    picture: <Inline alignInline="center" alignBlock="center" space="space.100"><Lozenge>Draft</Lozenge><Text>→</Text><Lozenge appearance="inprogress">You check it</Lozenge><Text>→</Text><Lozenge appearance="success">Sent</Lozenge></Inline>,
   },
 ];
 
@@ -673,19 +649,12 @@ function App() {
     }
   }, [data]);
 
-  if (!data) return <Spinner label="Loading One Search" />;
-  if (data.error) return <SectionMessage appearance="error"><Text>{data.error}</Text></SectionMessage>;
+  if (!data) return <Waiting text="Loading" />;
+  if (data.error) return <Problem title="This request did not load" text={data.error} onRetry={load} />;
   if (data.kind === 'off') return <Text color="color.text.subtle">One Search is off in this project. An admin can turn it on in Space settings → One Search.</Text>;
   if (data.kind === 'subtask') return <Text color="color.text.subtle">Open the parent request to use One Search.</Text>;
   if (data.kind === 'search') return <SearchTask data={data} reload={(r) => (r?.kind ? setData(r) : load())} />;
-  if (!data.prepared) {
-    return (
-      <Inline space="space.100" alignBlock="center">
-        <Spinner size="small" label="Preparing" />
-        <Text color="color.text.subtle">Preparing this request…</Text>
-      </Inline>
-    );
-  }
+  if (!data.prepared) return <Waiting text="Preparing this request" />;
   return (
     <>
       <Request data={data} setData={setData} reload={load} startTour={tour.start} />

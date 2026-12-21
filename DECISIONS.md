@@ -253,3 +253,9 @@ What changed per screen is in UI-UPGRADE.md. Choices worth keeping:
   the MCP switch are untouched. Older entries and proof files keep the old name because they record what was on screen.
 - The development install no longer exists on the demo site, so development proves only the build; screens were checked on
   production (3.9.0, then 3.10.0 with the new name).
+
+## D55 (2026-12-21 23:41 UTC): the polish pass removes more than it adds
+The user set a gate: nothing messy, unfinished or haphazard. Production 3.12.0 drops the open-items chart, three of six
+tabs, two table columns, the panel's progress tracker and the settings page's fact boxes, because each repeated something
+already on the screen. "Asked again" went with them: look-alike pairs show in the request panel and in Shared searches.
+Details in UI-UPGRADE.md. No new scopes, no reinstall.

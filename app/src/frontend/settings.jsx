@@ -2,17 +2,15 @@ import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
   Box, Button, ButtonGroup, Code, DatePicker, DynamicTable, EmptyState, Heading, HelperMessage, Icon, Inline, Label, Link,
   Lozenge, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle, ModalTransition, Pressable, ProgressBar,
-  ProgressTracker, SectionMessage, Select, Spinner, Stack, Tab, TabList, TabPanel, Tabs, TagGroup, Tag, Text, Textfield,
+  ProgressTracker, SectionMessage, Select, Stack, Tab, TabList, TabPanel, Tabs, TagGroup, Tag, Text, Textfield,
   Toggle, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { Card, Tour, flag, useTour } from './kit.jsx';
+import { Card, ClockStrip, Problem, Tour, Waiting, flag, useTour } from './kit.jsx';
 
 const pane = xcss({ paddingBlock: 'space.300', width: '100%', maxWidth: '760px' });
-const hero = xcss({ padding: 'space.300', borderRadius: 'radius.large', backgroundColor: 'elevation.surface.sunken' });
 const linkStyle = xcss({ padding: 'space.0', backgroundColor: 'color.background.neutral.subtle' });
 const field = xcss({ width: '100%', maxWidth: '420px' });
-const fact = xcss({ width: '30%', minWidth: '180px', flexGrow: 1 });
 
 const TIMEZONES = ['America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'America/Anchorage', 'Pacific/Honolulu', 'Europe/London', 'Europe/Dublin', 'Asia/Kolkata', 'Australia/Sydney', 'UTC'].map((z) => ({ label: z, value: z }));
 
@@ -57,7 +55,7 @@ function Setup({ data, progress, onSetup, onLetter, onAbout, busy }) {
   });
   const [n, of] = String(progress?.detail || '').split(' of ').map(Number);
   return (
-    <Box xcss={hero}>
+    <Card>
       <Stack space="space.300">
         <Stack space="space.050">
           <Heading size="medium">{done ? 'One Search is ready' : `Set up One Search in ${data.project.key}`}</Heading>
@@ -67,7 +65,7 @@ function Setup({ data, progress, onSetup, onLetter, onAbout, busy }) {
               : `Adds a reading room with ${data.datasetTotal} published datasets and ${data.sampleTotal} example requests. Takes about a minute.`}
           </Text>
         </Stack>
-        <ProgressTracker label="Setup progress" items={items} />
+        {progress ? <ProgressTracker label="Setup progress" items={items} /> : null}
         {running && of ? <Stack space="space.050"><ProgressBar value={n / of} ariaLabel={`${label[at]}: ${progress.detail}`} /><Text size="small" color="color.text.subtle">{`${label[at]}: ${progress.detail}`}</Text></Stack> : null}
         {progress?.step === 'error' ? <SectionMessage appearance="error" title="Setup stopped"><Text>{progress.error}</Text><Text>Set up again to continue where it stopped.</Text></SectionMessage> : null}
         <Inline space="space.150" alignBlock="center" shouldWrap>
@@ -77,7 +75,7 @@ function Setup({ data, progress, onSetup, onLetter, onAbout, busy }) {
           <Pressable xcss={linkStyle} onClick={onAbout}><Text as="span" size="small" color="color.link">About the example data</Text></Pressable>
         </Inline>
       </Stack>
-    </Box>
+    </Card>
   );
 }
 
@@ -88,19 +86,6 @@ function AboutData({ onClose }) {
       <ModalBody><Stack space="space.150"><Text>{ATTRIBUTION}</Text><Text size="small" color="color.text.subtle">{DISCLAIMER}</Text></Stack></ModalBody>
       <ModalFooter><Button appearance="primary" onClick={onClose}>Close</Button></ModalFooter>
     </Modal>
-  );
-}
-
-function Fact({ glyph, label, value }) {
-  return (
-    <Box xcss={fact}>
-      <Card>
-        <Stack space="space.075">
-          <Inline space="space.075" alignBlock="center"><Icon glyph={glyph} label="" color="color.icon.subtle" /><Text size="small" color="color.text.subtle">{label}</Text></Inline>
-          <Text weight="semibold">{value}</Text>
-        </Stack>
-      </Card>
-    </Box>
   );
 }
 
@@ -126,7 +111,7 @@ const TOUR = [
   {
     title: 'Pick the law, get the due dates',
     text: 'Choose your jurisdiction and office hours under General. Every request gets a due date from that rule, with holidays counted.',
-    picture: <ProgressTracker items={[{ id: 'a', label: 'Received', status: 'visited', percentageComplete: 100 }, { id: 'b', label: 'Counted', status: 'visited', percentageComplete: 100 }, { id: 'c', label: 'Due', status: 'current', percentageComplete: 0 }]} />,
+    picture: <ClockStrip clock={{ skips: [], used: 1, total: 3, days: [['Wed', 9, 'received'], ['Thu', 10, 'today'], ['Fri', 11, 'left'], ['Mon', 14, 'left']].map(([dow, num, state], i) => ({ date: String(i), dow, num, state, due: i === 3, gap: i === 3 })) }} />,
   },
   {
     title: 'Connect a reading room',
@@ -206,8 +191,8 @@ function App() {
     }
   };
 
-  if (!data) return <Spinner label="Loading" />;
-  if (data.error) return <SectionMessage appearance="error"><Text>{data.error}</Text></SectionMessage>;
+  if (!data) return <Waiting text="Loading settings" />;
+  if (data.error) return <Problem title="Settings did not load" text={data.error} onRetry={load} />;
   const s = data.settings;
   const law = data.jurisdictions.find((j) => j.id === s.jurisdiction) || data.jurisdictions[0];
   const lawOptions = data.jurisdictions.map((j) => ({ label: j.label, value: j.id }));
@@ -253,13 +238,13 @@ function App() {
                 <Field label="Jurisdiction" id="rd-law">
                   <Select inputId="rd-law" options={lawOptions} value={lawOptions.find((o) => o.value === s.jurisdiction)} onChange={(o) => save({ jurisdiction: o.value }, 'Law updated. Prepare open requests again to apply it.')} />
                 </Field>
-                <Inline space="space.150" rowSpace="space.150" shouldWrap alignBlock="stretch">
-                  <Fact glyph="calendar" label="Response" value={law.rule} />
-                  <Fact glyph="comment" label="Questions" value={law.clarification} />
-                  <Fact glyph="clock" label="Extension" value={law.extension} />
-                </Inline>
-                <Stack space="space.050">
+                <Card>
+                  <Text>{law.rule}</Text>
+                  <Text>{law.clarification}</Text>
+                  <Text>{law.extension}</Text>
                   {law.sourceUrl ? <Link href={law.sourceUrl} openNewTab>Read the statute</Link> : null}
+                </Card>
+                <Stack space="space.050">
                   <Text size="small" color="color.text.subtlest">{law.verify ? `${law.verifyNote || 'Confirm this rule applies to your office.'} Not legal advice.` : 'Not legal advice.'}</Text>
                 </Stack>
               </Stack>
@@ -294,7 +279,7 @@ function App() {
                   <Toggle id="rd-ai" isChecked={s.ai !== false} onChange={() => save({ ai: !(s.ai !== false) }, 'Saved')} />
                   <Label labelFor="rd-ai">Read letters and check matches with Atlassian-hosted AI</Label>
                 </Inline>
-                <HelperMessage>Off: items and matches come from rules only.</HelperMessage>
+                <HelperMessage>When off, items and matches come from rules only.</HelperMessage>
               </Stack>
               {data.otherProjects.length ? <Text size="small" color="color.text.subtle">{`Also on in ${data.otherProjects.join(', ')}. Requests for the same records are matched across projects.`}</Text> : null}
             </Stack>
@@ -333,10 +318,13 @@ function App() {
 
         <TabPanel>
           <Box xcss={pane}>
+            <Stack space="space.200">
+            <Text color="color.text.subtle">Use these in Jira search, or in a queue or filter, to find requests by what One Search knows about them.</Text>
             <DynamicTable
               head={{ cells: [{ key: 'jql', content: 'JQL', width: 45 }, { key: 'finds', content: 'Finds', width: 55 }] }}
               rows={JQL.map(([jql, finds]) => ({ key: jql, cells: [{ key: 'jql', content: <Code>{jql}</Code> }, { key: 'finds', content: finds }] }))}
             />
+            </Stack>
           </Box>
         </TabPanel>
 
@@ -351,7 +339,7 @@ function App() {
                       {busy?.startsWith('sample') ? `Loading… ${label('sample') || ''}`.trim() : `Load ${data.sampleTotal - data.sampleLoaded} example requests`}
                     </Button>
                   ) : null}
-                  <Button isDisabled={working || setupRunning} onClick={() => runChunked('seed', 'settings.seedReadingRoom', (r) => `${r.total - r.remaining} of ${r.total}`)}>{busy?.startsWith('seed') ? `Adding… ${label('seed') || ''}`.trim() : 'Add published datasets'}</Button>
+                  {data.sources.count < data.datasetTotal ? <Button isDisabled={working || setupRunning} onClick={() => runChunked('seed', 'settings.seedReadingRoom', (r) => `${r.total - r.remaining} of ${r.total}`)}>{busy?.startsWith('seed') ? `Adding… ${label('seed') || ''}`.trim() : 'Add published datasets'}</Button> : null}
                   {s.enabled ? <Button isDisabled={working} onClick={() => run('letter', 'settings.sendSampleLetter', {})}>{busy === 'letter' ? 'Sending…' : 'Send a test request'}</Button> : null}
                 </Inline>
                 <Pressable xcss={linkStyle} onClick={() => setAbout(true)}><Text as="span" size="small" color="color.link" align="start">About the example data</Text></Pressable>

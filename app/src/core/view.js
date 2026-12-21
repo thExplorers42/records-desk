@@ -106,23 +106,6 @@ export function clockStrip({ rule, deadline, received, today, closures = [] }) {
   return { days: days.length <= STRIP_MAX ? days : null, used, total, skips };
 }
 
-/** Where the request is, as three or four steps for a progress tracker. */
-export function journeyOf(state, stage = stageOf(state)) {
-  const asks = state.asks || [];
-  const replied = (state.sent || []).some((x) => x.kind !== 'extension');
-  const asking = stage === 'waiting' || (stage === 'ready' && replyKind(state) === 'question');
-  const searches = asks.some((a) => a.outcome === 'search' || a.outcome === 'shared' || a.searchTask);
-  const steps = [
-    { id: 'prepared', label: 'Prepared' },
-    { id: 'reply', label: asking ? 'Question' : 'Reply' },
-    ...(searches ? [{ id: 'search', label: 'Search' }] : []),
-    { id: 'answered', label: 'Answered' },
-  ];
-  const at = { ready: 'reply', waiting: 'reply', searching: 'search', answered: 'answered' }[stage] || 'reply';
-  const i = steps.findIndex((x) => x.id === at);
-  return steps.map((x, n) => ({ ...x, status: n < i || stage === 'answered' ? 'visited' : n === i ? 'current' : 'unvisited', sent: x.id === 'reply' ? replied : undefined }));
-}
-
 const MIX = [
   ['published', 'Published', 'published'],
   ['partly', 'Partly published', 'partly published'],
@@ -258,7 +241,6 @@ export function panelView({ issue, state, settings = {}, today, sharedBy = [] })
     },
     steps: (d.steps || []).map((s) => ({ text: s.text, citation: s.citation || null })),
     clock: stage === 'answered' ? null : clockStrip({ rule, deadline: d, received: state.received, today, closures: settings.closures || [] }),
-    journey: journeyOf(state, stage),
     mix: itemMix(state.asks || []),
     law: {
       id: j.id,
@@ -405,18 +387,11 @@ export function todayRow({ issue, state, settings = {}, today }) {
   };
 }
 
-export const WORK_LABEL = {
-  answer: 'Answer ready',
-  partial: 'Partial answer ready',
-  question: 'Question ready',
-  acknowledgement: 'Acknowledgement', // the chart's legend cuts longer labels
-  searching: 'Searching',
-  waiting: 'Waiting for requester',
-};
-const WORK_ORDER = Object.keys(WORK_LABEL);
+// The chart answers one question a day: is there something for a person to send?
+export const WORK_KINDS = ['Reply to send', 'In progress'];
 
 /**
- * Open requests by due day and by what is ready, for the workload chart: overdue, then each of the next `days` working
+ * Open requests by due day, with or without a reply to send, for the workload chart: overdue, then each of the next `days` working
  * days (a day with nothing due is still a column), then later.
  * @param rows  todayRow() rows that are not answered
  * @returns {{ columns: [{label, n}], bars: [{ day, kind, n }], kinds: [label] }}
@@ -435,8 +410,8 @@ export function workload(rows, { today, rule, closures = [], days = 6 }) {
   };
   const dated = rows.filter((r) => r.due);
   const order = ['Late', ...columns.map((c) => c.label), 'Later'];
-  const kindOf = (r) => WORK_LABEL[r.stage === 'ready' ? r.replyKind : r.stage] || WORK_LABEL.searching;
-  const kinds = WORK_ORDER.map((k) => WORK_LABEL[k]).filter((k) => dated.some((r) => kindOf(r) === k));
+  const kindOf = (r) => WORK_KINDS[r.stage === 'ready' ? 0 : 1];
+  const kinds = WORK_KINDS.filter((k) => dated.some((r) => kindOf(r) === k));
   const bars = [];
   const shown = [];
   for (const day of order) {
@@ -449,18 +424,16 @@ export function workload(rows, { today, rule, closures = [], days = 6 }) {
 }
 
 /** Everything the Today page shows. `tasks`: open search tasks [{ key, summary, duedate, status, waiting, released }]. */
-export function todayView({ requests, tasks = [], settings, today, now = Date.now() }) {
+export function todayView({ requests, tasks = [], settings, today }) {
   const byDue = (a, b) => String(a.due || '9999').localeCompare(String(b.due || '9999'));
   const rows = requests.filter((r) => r.state?.asks && !r.state.stopped)
     .map((r) => ({ ...todayRow({ issue: { key: r.issueKey, summary: r.summary }, state: r.state, settings, today }), created: r.created }));
-  // Once every item has its answer the clock no longer matters: answered requests leave "Due soon" and "Overdue".
+  // Once every item has its answer the clock no longer matters: answered requests leave the open list.
   const live = rows.filter((r) => r.stage !== 'answered').sort(byDue);
   const dueSoon = live.filter((r) => r.due && r.daysLeft !== null && r.daysLeft <= 5);
   const answered = rows.filter((r) => r.stage === 'answered').sort(byDue);
   const ready = rows.filter((r) => r.stage === 'ready').sort(byDue);
   const waiting = rows.filter((r) => r.stage === 'waiting').sort(byDue);
-  const weekAgo = new Date(now - 7 * 86400000).toISOString();
-  const lookalikes = rows.filter((r) => r.links.length && String(r.created) >= weekAgo).sort(byDue);
   const started = tasks.map((t) => ({
     key: t.key, summary: t.summary, due: t.duedate, dueLabel: t.duedate ? formatDate(t.duedate) : '', waiting: (t.waiting || []).filter((w) => !t.released?.[w.issueKey]).map((w) => w.issueKey), status: t.status,
   }));
@@ -471,8 +444,6 @@ export function todayView({ requests, tasks = [], settings, today, now = Date.no
     ...g,
     requests: g.waiting.map((key) => { const r = byKey.get(key); return { key, summary: r?.summary || '', dueLabel: r?.dueLabel || '', daysLabel: r?.daysLabel || '', tone: r?.tone || 'default' }; }),
   }));
-  const mix = {};
-  for (const r of live) for (const m of r.mix) mix[m.key] = { ...m, n: (mix[m.key]?.n || 0) + m.n };
   const rule = ruleFor(settings.jurisdiction, today, settings.track);
   // What to open first: the earliest due request with something to send, else the earliest due one.
   const next = live.find((r) => r.stage === 'ready' && r.due) || live.find((r) => r.due) || null;
@@ -485,7 +456,7 @@ export function todayView({ requests, tasks = [], settings, today, now = Date.no
       open: rows.length,
       dueSoon: dueSoon.length,
       overdue: live.filter((r) => r.daysLeft !== null && r.daysLeft < 0).length,
-      // Only replies that answer every item; partial answers and acknowledgements are in "To send" but not counted here.
+      // Only replies that answer every item; partial answers and acknowledgements are not counted here.
       answers: ready.filter((r) => r.replyKind === 'answer').length,
       actToday: live.filter((r) => r.actToday).length,
       ready: ready.length,
@@ -496,12 +467,8 @@ export function todayView({ requests, tasks = [], settings, today, now = Date.no
     extendable: Boolean(getJurisdiction(settings.jurisdiction).extension),
     next,
     workload: workload(live, { today, rule, closures: settings.closures || [] }),
-    mix: MIX.map(([k]) => mix[k]).filter((m) => m && m.key !== 'done'),
-    dueSoon,
-    ready,
-    waiting,
+    open: live,
     searches,
-    lookalikes,
     answered,
   };
 }

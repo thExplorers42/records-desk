@@ -1,24 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ForgeReconciler, {
-  Badge, Box, Button, ButtonGroup, DynamicTable, EmptyState, Frame, Heading, Inline, Link, Lozenge,
-  ModalTransition, SectionMessage, Spinner, Stack, StackBarChart, Tab, TabList, TabPanel, Tabs, Text, xcss,
+  Box, Button, ButtonGroup, DynamicTable, EmptyState, Frame, Heading, Inline, Link, Lozenge,
+  ModalTransition, Stack, StackBarChart, Tab, TabList, TabPanel, Tabs, Text, xcss,
 } from '@forge/react';
 import { events, invoke, router, rovo } from '@forge/bridge';
-import { Card, MixBar, OUTCOME, Tour, flag, mixText, useTour } from './kit.jsx';
+import { Card, MixBar, Problem, Tour, Waiting, flag, mixText, useTour } from './kit.jsx';
 
 const pad = xcss({ paddingBlock: 'space.200', width: '100%' });
-const third = xcss({ width: '28%', minWidth: '270px', flexGrow: 1 });
-const track = xcss({ width: '100%', borderRadius: 'radius.small', backgroundColor: 'color.background.neutral' });
-const wide = xcss({ width: '36%', minWidth: '330px', flexGrow: 2 });
+const side = xcss({ width: '38%', minWidth: '290px', flexGrow: 1 });
+const wide = xcss({ width: '56%', minWidth: '330px', flexGrow: 2 });
 
-// What is ready for a request, from most to least finished; the chart stacks in this order.
+// Blue is a person's action, grey is the app or the requester at work (submission/THEME.md).
 const WORK_COLORS = [
-  { key: 'Answer ready', value: '#4BCE97' },
-  { key: 'Partial answer ready', value: '#6CC3E0' },
-  { key: 'Question ready', value: '#F5CD47' },
-  { key: 'Acknowledgement', value: '#579DFF' },
-  { key: 'Searching', value: '#9F8FEF' },
-  { key: 'Waiting for requester', value: '#8590A2' },
+  { key: 'Reply to send', value: '#1868DB' },
+  { key: 'In progress', value: '#8C8F97' },
 ];
 
 const keyCell = (key) => <Link href={`/browse/${key}`}>{key}</Link>;
@@ -29,12 +24,10 @@ const day = (label) => (label && thisYear && label.endsWith(` ${thisYear}`) ? la
 
 const REQUEST_HEAD = {
   cells: [
-    { key: 'key', content: 'Request', width: 10 },
-    { key: 'summary', content: 'Summary', width: 34 },
-    { key: 'due', content: 'Due', width: 11 },
-    { key: 'left', content: 'Time left', width: 17 },
-    { key: 'items', content: 'Items', width: 15 },
-    { key: 'stage', content: 'Status', width: 17 },
+    { key: 'key', content: 'Request', width: 13 },
+    { key: 'summary', content: 'Records asked for', width: 41 },
+    { key: 'due', content: 'Due', width: 22 },
+    { key: 'stage', content: 'Status', width: 24 },
   ],
 };
 
@@ -48,10 +41,8 @@ function Requests({ rows, title, description }) {
         key: r.key,
         cells: [
           { key: 'key', content: keyCell(r.key) },
-          { key: 'summary', content: <Text maxLines={2}>{r.summary}</Text> },
-          { key: 'due', content: <Text>{day(r.dueLabel)}</Text> },
-          { key: 'left', content: <Lozenge appearance={r.tone}>{r.daysLabel}</Lozenge> },
-          { key: 'items', content: <Text size="small" color="color.text.subtle">{mixText(r.mix)}</Text> },
+          { key: 'summary', content: <Stack space="space.025"><Text>{r.summary}</Text><Text size="small" color="color.text.subtle">{mixText(r.mix)}</Text></Stack> },
+          { key: 'due', content: <Stack space="space.025"><Text>{day(r.dueLabel)}</Text><Box><Lozenge appearance={r.tone}>{r.daysLabel}</Lozenge></Box></Stack> },
           { key: 'stage', content: <Text>{r.stageLabel}</Text> },
         ],
       }))}
@@ -68,7 +59,7 @@ function SearchTable({ rows }) {
       rows={rows.map((s) => ({
         key: s.key || `waiting-${s.waiting.join('-')}`,
         cells: [
-          { key: 'summary', content: <Text maxLines={2}>{s.summary}</Text> },
+          { key: 'summary', content: <Text>{s.summary}</Text> },
           { key: 'waiting', content: <Inline space="space.075" shouldWrap>{s.waiting.map((k) => <Box key={k}>{keyCell(k)}</Box>)}</Inline> },
           { key: 'due', content: <Text>{day(s.dueLabel)}</Text> },
           { key: 'key', content: s.key ? <Inline space="space.075" alignBlock="center">{keyCell(s.key)}{s.status ? <Lozenge>{s.status}</Lozenge> : null}</Inline> : <Lozenge>Not started</Lozenge> },
@@ -98,25 +89,7 @@ function Searches({ rows }) {
   }, [rows]);
   if (!rows.length) return <EmptyState header="No shared searches" description="When two open requests ask for the same records, one search answers both. It appears here." width="narrow" />;
   if (drawn === false) return <SearchTable rows={rows} />;
-  return <Frame resource="flow" />;
-}
-
-function Lookalikes({ rows }) {
-  if (!rows.length) return <EmptyState header="No repeat requests this week" description="A new request that asks for records another request already asked for appears here." width="narrow" />;
-  return (
-    <DynamicTable
-      head={{ cells: [{ key: 'key', content: 'Request', width: 10 }, { key: 'summary', content: 'Summary', width: 45 }, { key: 'links', content: 'Same records as', width: 25 }, { key: 'due', content: 'Due', width: 20 }] }}
-      rows={rows.map((r) => ({
-        key: r.key,
-        cells: [
-          { key: 'key', content: keyCell(r.key) },
-          { key: 'summary', content: <Text maxLines={2}>{r.summary}</Text> },
-          { key: 'links', content: <Inline space="space.075" shouldWrap>{r.links.map((k) => <Box key={k}>{keyCell(k)}</Box>)}</Inline> },
-          { key: 'due', content: r.stage === 'answered' ? <Lozenge appearance={r.tone}>{r.daysLabel}</Lozenge> : <Text>{day(r.dueLabel)}</Text> },
-        ],
-      }))}
-    />
-  );
+  return <Stack space="space.100">{drawn === null ? <Waiting text="Drawing the shared searches" /> : null}<Frame resource="flow" /></Stack>;
 }
 
 // ---- Overview ------------------------------------------------------------------------------------------------------
@@ -142,35 +115,22 @@ function NextUp({ next }) {
 
 function Overview({ data }) {
   const w = data.workload;
-  const items = data.mix.reduce((n, m) => n + m.n, 0);
   if (!data.next) return null;
   return (
     <Inline space="space.200" shouldWrap rowSpace="space.200" alignBlock="stretch">
-      <Box xcss={third}><NextUp next={data.next} /></Box>
+      <Box xcss={side}><NextUp next={data.next} /></Box>
       <Box xcss={wide}>
-        <Card title="Due by day" aside={data.counts.overdue ? <Lozenge appearance="removed">{`${data.counts.overdue} overdue`}</Lozenge> : null}>
+        <Card title="Open requests by due day" aside={data.counts.overdue ? <Lozenge appearance="removed">{`${data.counts.overdue} overdue`}</Lozenge> : null}>
           <StackBarChart
             data={w.bars}
             xAccessor="day"
             yAccessor="n"
             colorAccessor="kind"
             colorPalette={WORK_COLORS.filter((c) => w.kinds.includes(c.key))}
-            height={230}
+            height={210}
             showBorder={false}
             hideMenu
           />
-        </Card>
-      </Box>
-      <Box xcss={third}>
-        <Card title="Open items" aside={<Badge>{items}</Badge>}>
-          <Stack space="space.200">
-            {data.mix.map((m) => (
-              <Stack key={m.key} space="space.050">
-                <Inline spread="space-between"><Text>{m.label}</Text><Text weight="semibold">{String(m.n)}</Text></Inline>
-                <Box xcss={track}><Box xcss={xcss({ width: `${Math.round((m.n / items) * 100)}%`, height: '8px', borderRadius: 'radius.small', backgroundColor: OUTCOME[m.key].bg })} /></Box>
-              </Stack>
-            ))}
-          </Stack>
         </Card>
       </Box>
     </Inline>
@@ -181,8 +141,8 @@ function Overview({ data }) {
 
 const TOUR = [
   {
-    title: 'Every records request, by its legal due date',
-    text: 'Requests are prepared as they arrive. This page shows what is due each day and what is ready to send.',
+    title: 'Every request, by its legal due date',
+    text: 'Requests are prepared as they arrive. The chart shows what is due each day and which replies are ready to send.',
     picture: (
       <Stack space="space.100">
         <Inline spread="space-between"><Text weight="semibold">Next up</Text><Lozenge appearance="moved">1 business day left</Lozenge></Inline>
@@ -192,12 +152,12 @@ const TOUR = [
   },
   {
     title: 'Start with Next up',
-    text: 'It is the request with the nearest due date and a reply waiting. Review reply opens it.',
-    picture: <Inline alignInline="center"><Button appearance="primary">Review reply</Button></Inline>,
+    text: 'It is the most urgent request with a reply waiting. Open it, check the reply, send it.',
+    picture: <Inline alignInline="center" alignBlock="center" space="space.100"><Lozenge>Open</Lozenge><Text>→</Text><Lozenge appearance="inprogress">Check</Lozenge><Text>→</Text><Lozenge appearance="success">Send</Lozenge></Inline>,
   },
   {
     title: 'Search once, answer everyone',
-    text: 'Shared shows open requests that ask for the same records, so one search answers all of them.',
+    text: 'The Shared searches tab shows requests for the same records, so one search answers all of them.',
     picture: (
       <Inline space="space.100" alignInline="center" alignBlock="center">
         <Stack space="space.050"><Lozenge>Request</Lozenge><Lozenge>Request</Lozenge></Stack>
@@ -223,8 +183,8 @@ function App() {
     return r;
   };
   useEffect(() => { load().then((r) => tour.firstRun(r?.tour && r.enabled)); }, []);
-  if (!data) return <Inline alignInline="center"><Spinner label="Loading" /></Inline>;
-  if (data.error) return <SectionMessage appearance="error"><Text>{data.error}</Text></SectionMessage>;
+  if (!data) return <Waiting text="Loading requests" />;
+  if (data.error) return <Problem title="Requests did not load" text={data.error} onRetry={load} />;
   if (!data.enabled) return <EmptyState header="One Search is off in this project" description="An admin can turn it on in Space settings → One Search." />;
   thisYear = String(data.today || '').slice(-4);
   const askRovo = async () => {
@@ -248,19 +208,13 @@ function App() {
       <Overview data={data} />
       <Tabs id="rd-today" onChange={(i) => setTab(i)}>
         <TabList>
-          <Tab>{`Due soon (${data.dueSoon.length})`}</Tab>
-          <Tab>{`To send (${data.ready.length})`}</Tab>
-          <Tab>{`Waiting (${data.waiting.length})`}</Tab>
-          <Tab>{`Shared (${data.searches.length})`}</Tab>
-          <Tab>{`Asked again (${data.lookalikes.length})`}</Tab>
+          <Tab>{`Open (${data.open.length})`}</Tab>
+          <Tab>{`Shared searches (${data.searches.length})`}</Tab>
           <Tab>{`Answered (${data.answered.length})`}</Tab>
         </TabList>
-        <TabPanel><Box xcss={pad}><Requests rows={data.dueSoon} title="Nothing due soon" description="Requests due in the next 5 business days appear here." /></Box></TabPanel>
-        <TabPanel><Box xcss={pad}><Requests rows={data.ready} title="Nothing to send" description="Replies appear here as soon as they are drafted." /></Box></TabPanel>
-        <TabPanel><Box xcss={pad}><Requests rows={data.waiting} title="No open questions" description="Requests waiting for the requester’s answer appear here." /></Box></TabPanel>
-        <TabPanel><Box xcss={pad}>{/* Mounted when opened: a Frame in a hidden tab never draws. */}{tab === 3 ? <Searches rows={data.searches} /> : null}</Box></TabPanel>
-        <TabPanel><Box xcss={pad}><Lookalikes rows={data.lookalikes} /></Box></TabPanel>
-        <TabPanel><Box xcss={pad}><Requests rows={data.answered} title="Nothing to resolve" description="Requests with every item answered appear here, ready to resolve." /></Box></TabPanel>
+        <TabPanel><Box xcss={pad}><Requests rows={data.open} title="No open requests" description="New requests appear here as they arrive, prepared and sorted by due date." /></Box></TabPanel>
+        <TabPanel><Box xcss={pad}>{/* Mounted when opened: a Frame in a hidden tab never draws. */}{tab === 1 ? <Searches rows={data.searches} /> : null}</Box></TabPanel>
+        <TabPanel><Box xcss={pad}><Requests rows={data.answered} title="Nothing answered yet" description="Requests with every item answered appear here, ready to resolve." /></Box></TabPanel>
       </Tabs>
       <ModalTransition>{tour.open ? <Tour steps={TOUR} onClose={tour.close} /> : null}</ModalTransition>
     </Stack>

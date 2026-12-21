@@ -139,18 +139,15 @@ this rule applies to your office" flag.
 In the project sidebar under **Queues**. It shows only in projects where One Search is on: the "SDL" project on the
 same site has no One Search entry (checked 11:5x).
 
-![Today on production: Next up, Due by day, Open items, then the tabs](submission/usage/02-today.png)
+![Today on production: Next up, open requests by due day, then the tabs](submission/usage/02-today.png)
 
 - The header names the day, the office and the law, with **Ask Rovo**, **Refresh** and **Take the tour**.
 - **Next up**: the earliest request with a reply waiting, and one button that opens it.
-- **Due by day**: open requests by due day, coloured by what is ready. **Open items**: every open item by where its
-  answer comes from.
-- Tabs, as read at 16:10: **Due soon (13)**, **To send (13)**, **Waiting (0)**, **Shared (1)**, **Asked again (4)**
-  (look-alike pairs: PRR-148 ↔ PRR-153, PRR-147 ↔ PRR-150), **Answered (2)** ("Every item on these requests has its
-  answer. Resolve them in Jira when you are ready.").
-- **Shared** draws each shared search as a map: the requests on the left, the one search they wait for on the right.
-- Each row: the request key (opens it), summary, due date, time left ("1 business day overdue", "3 business days
-  left"), items ("5 items: 2 partly published, 3 need a search") and what is ready next ("Partial answer ready").
+- **Open requests by due day**: blue has a reply to send, grey is in progress.
+- Tabs: **Open** (every open request, by due date), **Shared searches** and **Answered** (ready to resolve in Jira).
+- **Shared searches** draws each shared search as a map: the requests on the left, the one search they wait for on the right.
+- Each row: the request key (opens it), what was asked for and its items ("2 partly published · 3 to search"), the due
+  date with the time left ("1 business day overdue"), and what is ready next ("Partial answer ready").
 - **Ask Rovo** opens Rovo chat with the agent and the question "What's due this week, and what must
   go out today?" (section 3). **Refresh** reloads the counts.
 
@@ -164,7 +161,6 @@ From top to bottom (the six-item letter, PRR-163):
 
 - **Due date**: "Due Tue 29 Dec 2026", "5 business days left", and one box for each day that counts. Weekends and
   holidays are gaps, with the holiday named. Below: Illinois FOIA · 5 ILCS 140/3(d) · **How it’s counted**.
-- **Progress**: Prepared → Reply → Search → Answered.
 - **What is ready**: "Partial answer ready", what the reply does, and **Review reply**. The other stages are "Answer
   ready" (every item is published), "Acknowledgement ready" (nothing published yet), "Question ready" (an item is too
   broad), "Searching" (after the reply) and "Waiting" (after a question).
