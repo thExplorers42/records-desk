@@ -53,7 +53,8 @@ test('look-alike requests from different requesters share the work; a different 
   const b = R['rlc-4am-b'].state.asks[0];
   assert.equal(b.outcome, 'shared');
   assert.equal(b.shared.issueKey, R['rlc-4am-a'].sample.key);
-  assert.match(b.shared.reasons.map((r) => r.text).join(' '), /Same intersection: fullerton & narragansett/);
+  assert.match(b.shared.reasons.map((r) => r.text).join(' '), /Same intersection: Fullerton & Narragansett/);
+  assert.match(b.shared.reasons.map((r) => r.text).join(' '), /Same date: 16 Sep 2019.*Same time: 4:00–4:30 am/);
   const a = R['rlc-4am-a'].state.asks[0];
   assert.equal(a.outcome, 'search');
   assert.ok(a.related?.some((r) => r.kind === 'request' && r.issueKey === R['rlc-3am'].sample.key));

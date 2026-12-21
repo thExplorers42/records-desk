@@ -3,6 +3,8 @@
 // and years. Anchors matter more than wording: two requests with identical boilerplate about different
 // addresses ask for different records, and must not be merged.
 
+import { tokens } from './text.js';
+
 /** Smoothed inverse document frequency over a corpus of term arrays. */
 export function buildIdf(corpus) {
   const df = new Map();
@@ -48,8 +50,8 @@ export function cosine(a, b) {
  * @param seq  the first text's tokens in order, as { t, i } with i the word's place in the text (or plain tokens)
  * @param a,b  the two vectors (term -> weight)
  */
-export function sharedPhrases(seq, a, b, k = 3) {
-  const shared = (t) => !/\d/.test(t) && a.has(t) && b.has(t);
+export function sharedPhrases(seq, a, b, k = 3, skip = new Set()) {
+  const shared = (t) => !/\d/.test(t) && !skip.has(t) && a.has(t) && b.has(t);
   const weight = (t) => (a.get(t) || 0) * (b.get(t) || 0);
   const runs = [];
   let cur = [];
@@ -119,7 +121,24 @@ function fmtTime(min) {
 }
 
 function fmtWindow([a, b]) {
-  return a === b ? fmtTime(a) : `${fmtTime(a)}–${fmtTime(b)}`;
+  if (a === b) return fmtTime(a);
+  const [x, y] = [fmtTime(a), fmtTime(b)];
+  // "4:00–4:30 am", not "4:00 am–4:30 am", when both ends are in the same half of the day.
+  return x.slice(-2) === y.slice(-2) ? `${x.slice(0, -3)}–${y}` : `${x}–${y}`;
+}
+
+const MONTH_WORDS = ['jan', 'january', 'feb', 'february', 'mar', 'march', 'apr', 'april', 'may', 'jun', 'june', 'jul', 'july', 'aug', 'august', 'sep', 'sept', 'september', 'oct', 'october', 'nov', 'november', 'dec', 'december'];
+const SMALL = new Set(['and', 'of', 'the', 'at', 'on']);
+/** "fullerton & narragansett" → "Fullerton & Narragansett"; "1830 n besly ct" → "1830 N Besly Ct". */
+function placeName(s) {
+  return String(s).split(' ').map((w, i) => (i > 0 && SMALL.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** "2019-09-16" → "16 Sep 2019". */
+function day(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso));
+  return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : String(iso);
 }
 
 function windowsOverlap(a = [], b = [], tolerance = 10) {
@@ -158,20 +177,25 @@ export function compare(a, b, va, vb, thresholds = {}) {
   const dateConflict = incident(A) && incident(B) && sharedDates.length === 0 && !yearConflict;
   const timeConflict = A.times.length > 0 && B.times.length > 0 && !windowsOverlap(A.times, B.times);
 
-  if (sharedAddr.length) reasons.push({ kind: 'address', text: `Same address: ${sharedAddr.join(', ')}` });
-  if (sharedInter.length) reasons.push({ kind: 'address', text: `Same intersection: ${sharedInter.join(', ')}` });
+  if (sharedAddr.length) reasons.push({ kind: 'address', text: `Same address: ${sharedAddr.map(placeName).join(', ')}` });
+  if (sharedInter.length) reasons.push({ kind: 'address', text: `Same intersection: ${sharedInter.map(placeName).join(', ')}` });
   if (sharedRef.length) reasons.push({ kind: 'reference', text: `Same reference: ${sharedRef.join(', ')}` });
-  if (sharedDates.length && (incident(A) || incident(B))) reasons.push({ kind: 'date', text: `Same date: ${sharedDates.join(', ')}` });
-  if (A.times.length && B.times.length && !timeConflict) reasons.push({ kind: 'time', text: `Overlapping times: ${fmtWindow(A.times[0])} / ${fmtWindow(B.times[0])}` });
+  if (sharedDates.length && (incident(A) || incident(B))) reasons.push({ kind: 'date', text: `Same date: ${sharedDates.map(day).join(', ')}` });
+  if (A.times.length && B.times.length && !timeConflict) {
+    const [wa, wb] = [fmtWindow(A.times[0]), fmtWindow(B.times[0])];
+    reasons.push({ kind: 'time', text: wa === wb ? `Same time: ${wa}` : `Overlapping times: ${wa} / ${wb}` });
+  }
   const seq = A.seq || (A.terms || []).filter((t) => !t.includes('_'));
-  const phrases = seq.length ? sharedPhrases(seq, va, vb) : sharedTerms(va, vb, 4);
+  // Words already said by a place or date reason ("Same intersection: Fullerton & Narragansett") are not repeated.
+  const skip = new Set([...MONTH_WORDS, ...[...sharedAddr, ...sharedInter].flatMap((x) => tokens(x))]);
+  const phrases = seq.length ? sharedPhrases(seq, va, vb, 3, skip) : sharedTerms(va, vb, 4);
   const spell = (p) => p.split(' ').map((w) => A.surface?.[w] || w).join(' ');
   if (phrases.length) reasons.push({ kind: 'wording', text: `Words in common: ${phrases.map(spell).join(', ')}` });
-  if (addrConflict) reasons.push({ kind: 'conflict', text: `Different addresses: ${A.addresses[0]} / ${B.addresses[0]}` });
-  if (interConflict) reasons.push({ kind: 'conflict', text: `Different intersections: ${A.intersections[0]} / ${B.intersections[0]}` });
+  if (addrConflict) reasons.push({ kind: 'conflict', text: `Different addresses: ${placeName(A.addresses[0])} / ${placeName(B.addresses[0])}` });
+  if (interConflict) reasons.push({ kind: 'conflict', text: `Different intersections: ${placeName(A.intersections[0])} / ${placeName(B.intersections[0])}` });
   if (refConflict) reasons.push({ kind: 'conflict', text: `Different references: ${A.references[0]} / ${B.references[0]}` });
   if (yearConflict) reasons.push({ kind: 'conflict', text: `Different years: ${ya.join('–')} / ${yb.join('–')}` });
-  if (dateConflict) reasons.push({ kind: 'conflict', text: `Different dates: ${A.dates.join(', ')} / ${B.dates.join(', ')}` });
+  if (dateConflict) reasons.push({ kind: 'conflict', text: `Different dates: ${A.dates.map(day).join(', ')} / ${B.dates.map(day).join(', ')}` });
   if (timeConflict) reasons.push({ kind: 'conflict', text: `Different times: ${fmtWindow(A.times[0])} / ${fmtWindow(B.times[0])}` });
 
   const placeConflict = addrConflict || interConflict;
@@ -184,5 +208,7 @@ export function compare(a, b, va, vb, thresholds = {}) {
   } else if (!placeConflict && (text >= t.related || (place && text >= t.anchored))) {
     verdict = 'related';
   }
-  return { verdict, score: Math.round(text * 100) / 100, reasons, anchorMatch };
+  // When the records differ, what differs comes first ("Different times: 4:00–4:30 am / 3:00–3:30 am").
+  const ordered = verdict === 'same' ? reasons : [...reasons.filter((r) => r.kind === 'conflict'), ...reasons.filter((r) => r.kind !== 'conflict')];
+  return { verdict, score: Math.round(text * 100) / 100, reasons: ordered, anchorMatch };
 }
