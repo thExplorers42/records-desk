@@ -198,12 +198,23 @@ export function prepareRequest(input) {
   rawAsks.forEach((raw, i) => {
     const id = askId(raw.n, raw.quote);
     const prev = prevById.get(id);
+    // An item the requester's answer rewrote keeps that wording when the request is prepared again, and is matched
+    // on it alone (as when it was rewritten); otherwise the answer would be lost and the item would ask again.
+    const clarified = prev?.clarifiedFrom && !prev.edited && prev.outcome !== 'done' ? prev : null;
+    // Built like recheckAsk's item: the model's reading of the old wording (scope, missing, question) no longer applies.
+    const item = clarified ? { n: raw.n, text: clarified.text, quote: raw.quote, label: clarified.label || raw.label || null } : raw;
     // A model's restatement already stands alone; only a period stated once for the whole letter is carried over
     // (a summary of the whole request would pull every item toward the same sources).
-    const matchText = useModel
-      ? [raw.text, periodCues(context)].filter(Boolean).join(' ')
-      : [raw.text, raw.refersToPrevious && i > 0 ? periodCues(rawAsks[i - 1].text) : '', context].filter(Boolean).join(' ');
-    const ask = buildAsk(raw, { id, prev, matchText, sources, others, openAsks, todayYear, checks, pending });
+    const matchText = clarified
+      ? clarified.text
+      : useModel
+        ? [raw.text, periodCues(context)].filter(Boolean).join(' ')
+        : [raw.text, raw.refersToPrevious && i > 0 ? periodCues(rawAsks[i - 1].text) : '', context].filter(Boolean).join(' ');
+    const ask = buildAsk(item, { id, prev, matchText, matchQuote: clarified ? null : raw.quote, sources, others, openAsks, todayYear, checks, pending });
+    if (prev?.clarifiedFrom) {
+      ask.clarifiedFrom = prev.clarifiedFrom;
+      ask.clarifiedOn = prev.clarifiedOn || null;
+    }
     if (ask.shared?.issueKey) linkKeys.add(ask.shared.issueKey);
     asks.push(ask);
   });

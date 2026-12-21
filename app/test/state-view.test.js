@@ -129,6 +129,10 @@ test('plain text becomes Atlassian Document Format and back', () => {
 test('a model\'s phrase about what a source lacks becomes one plain sentence', () => {
   assert.equal(gapSentence('fine amounts or payment status'), 'It does not include fine amounts or payment status.');
   assert.equal(gapSentence('It does not have a split by speed band.'), 'It does not include a split by speed band.');
+  assert.equal(gapSentence('individual ticket details, fine amounts, payment status, cited party name'), 'It does not include individual ticket details, fine amounts, payment status or cited party name.');
+  assert.equal(gapSentence('totals by month, and by camera'), 'It does not include totals by month, and by camera.');
+  assert.equal(gapSentence('records before July 1, 2014'), 'It does not include records before July 1, 2014.');
+  assert.equal(gapSentence(gapSentence('fine amounts, payment status')), 'It does not include fine amounts or payment status.'); // safe to apply twice
   assert.equal(gapSentence('"Speed band breakdown"'), 'It does not include speed band breakdown.');
   assert.equal(gapSentence(''), '');
 });
@@ -180,4 +184,21 @@ test('searches shared across open requests are grouped, due by the earliest requ
   assert.equal(pay.label, 'Ticket payments by payment method');
   assert.equal(pay.task, null);
   assert.equal(groups.find((g) => g.waiting.includes('PRR-2')).task, 'PRR-14');
+});
+
+test('an answered request shows whether it was answered on time, and cannot be extended', async () => {
+  const { panelView } = await import('../src/core/view.js');
+  const state = {
+    version: 3, jurisdiction: 'us-il', received: '2026-12-14', events: [],
+    deadline: { due: '2026-12-21', state: 'running', steps: [] },
+    asks: [{ id: 'a', n: 1, outcome: 'done', text: 'Speed camera locations' }],
+    sent: [{ at: '2026-12-18T15:00:00Z', kind: 'reply', items: [1] }],
+  };
+  const v = panelView({ issue: { key: 'PRR-12', summary: 'Speed camera locations' }, state, settings: { timezone: 'America/Chicago' }, today: '2026-12-20' });
+  assert.equal(v.stage, 'answered');
+  assert.equal(v.due.note, 'Answered on time');
+  assert.equal(v.due.tone, 'success');
+  assert.equal(v.canExtend, false);
+  const late = panelView({ issue: { key: 'PRR-12' }, state: { ...state, sent: [{ at: '2026-12-23T15:00:00Z', kind: 'reply' }] }, settings: { timezone: 'America/Chicago' }, today: '2026-12-24' });
+  assert.equal(late.due.note, 'Answered late');
 });

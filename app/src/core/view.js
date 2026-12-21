@@ -44,14 +44,17 @@ export function summaryLine(asks) {
   return `${asks.length} item${asks.length === 1 ? '' : 's'}${parts.length ? `: ${parts.join(', ')}` : ''}`;
 }
 
-function nextStep(stage, state, counts) {
+function nextStep(stage, state, counts, left = null) {
   if (stage === 'stopped') return 'Records Desk is not preparing this request. Turn it back on to see the items and a draft reply.';
   if (stage === 'ready') {
     const ev = state.events || [];
     if (counts.clarify && ev[ev.length - 1]?.type === 'clarification_received') {
       return `The requester answered. ${counts.clarify === 1 ? 'One item still needs' : `${counts.clarify} items still need`} clarification: read their reply, then update the item or ask again.`;
     }
-    return state.sent?.length ? 'Some items can be answered now. Review the reply and send it.' : 'Review the reply and send it.';
+    const send = state.sent?.length ? 'Some items can be answered now. Review the reply and send it' : 'Review the reply and send it';
+    if (left !== null && left < 0) return `This request is overdue. ${send} today.`;
+    if (left === 0) return `Due today. ${send}.`;
+    return `${send}.`;
   }
   if (stage === 'waiting') return 'Waiting for the requester to answer the clarification question.';
   if (stage === 'searching') {
@@ -111,6 +114,17 @@ export function panelView({ issue, state, settings = {}, today, sharedBy = [] })
     byAsk.get(s.forAskId).push({ issueKey: s.issueKey, n: s.n });
   }
 
+  // Once every item has its answer the clock is history: say whether the office answered within it.
+  let tone = d.due ? toneFor(left) : 'default';
+  if (stage === 'answered' && d.due) {
+    const last = [...(state.sent || [])].reverse().find((x) => x.kind !== 'extension');
+    const day = last ? localDay(last.at, settings.timezone) : null;
+    if (day) {
+      dueNote = day <= d.due ? 'Answered on time' : 'Answered late';
+      tone = day <= d.due ? 'success' : 'moved';
+    }
+  }
+
   const request = { key: issue.key, summary: issue.summary, received: state.received };
   const blocks = replyFor(state, request, settings);
   const replyText = state.replyEdited || toText(blocks);
@@ -123,12 +137,12 @@ export function panelView({ issue, state, settings = {}, today, sharedBy = [] })
     stopped: Boolean(state.stopped),
     stage,
     stageLabel: STAGE_LABEL[stage],
-    nextStep: nextStep(stage, state, counts),
+    nextStep: nextStep(stage, state, counts, d.due ? left : null),
     due: {
       date: d.due,
       label: dueLabel,
       note: dueNote,
-      tone: d.due ? toneFor(left) : 'default',
+      tone,
       daysLeft: left,
       state: d.state,
       target: Boolean(d.target),
@@ -175,7 +189,8 @@ export function panelView({ issue, state, settings = {}, today, sharedBy = [] })
       partial: compactRef(a.partial),
       helpful: compactRef(a.helpful),
       shared: a.shared ? { issueKey: a.shared.issueKey, n: a.shared.n, verdict: a.shared.verdict, reasons: (a.shared.reasons || []).map((r) => r.text) } : null,
-      sharedBy: byAsk.get(a.id) || [],
+      // Look-alikes now point at each other: list only the requests not already named as this item's shared one.
+      sharedBy: (byAsk.get(a.id) || []).filter((x) => x.issueKey !== a.shared?.issueKey),
       related: (a.related || []).map((r) => (r.kind === 'request' ? { kind: 'request', issueKey: r.issueKey, n: r.n, reasons: (r.reasons || []).map((x) => x.text) } : { kind: 'source', title: r.title, url: r.url, reasons: (r.reasons || []).map((x) => x.text) })),
       question: a.question || null,
       missing: a.missing || null,
@@ -196,7 +211,7 @@ export function panelView({ issue, state, settings = {}, today, sharedBy = [] })
     awaitingClarification: awaitingClarification(state),
     lastReply: lastReply ? { at: lastReply.at, label: formatDate(localDay(lastReply.at, settings.timezone)), text: lastReply.text } : null,
     preparedAt: state.preparedAt,
-    canExtend: Boolean(rule.extension && !d.extended && d.state === 'running'),
+    canExtend: Boolean(rule.extension && !d.extended && d.state === 'running' && stage !== 'answered'),
   };
 }
 

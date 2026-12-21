@@ -15,7 +15,12 @@ export function gapSentence(missing) {
     .replace(/^["'\s]+|["'.\s]+$/g, '')
     .replace(/^(?:it\s+)?(?:does not|doesn't)\s+(?:have|include|show|give|list|contain)\s+/i, '');
   if (!m) return '';
-  return `It does not include ${m.charAt(0).toLowerCase()}${m.slice(1)}.`;
+  // "a, b, c" from a model reads as a list: "a, b or c".
+  // Not a list when a part starts with a digit ("July 1, 2014") or is long, or the list already has its "or"/"and".
+  const parts = m.split(/\s*,\s*/).filter(Boolean);
+  const list = parts.length >= 2 && parts.every((x) => !/^\d/.test(x) && x.split(' ').length <= 6) && !/\b(?:or|and)\s/i.test(parts[parts.length - 1]);
+  const phrase = list ? `${parts.slice(0, -1).join(', ')} or ${parts[parts.length - 1]}` : m;
+  return `It does not include ${phrase.charAt(0).toLowerCase()}${phrase.slice(1)}.`;
 }
 
 

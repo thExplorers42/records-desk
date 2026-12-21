@@ -179,7 +179,7 @@ export async function modelCheck({ pairs, context = '', timeoutMs = 45000 }) {
   const todo = [];
   for (const p of pairs.slice(0, 14)) {
     const hit = await kvs.get(cacheKeyOf(p)).catch(() => null);
-    if (hit) out[p.key] = hit;
+    if (hit) out[p.key] = { ...hit, note: hit.note ? gapSentence(hit.note) : '' }; // cached wording follows today's rules
     else todo.push(p);
   }
   if (!todo.length) return out;

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { prepareRequest, askId, verifiedModelAsks, staleLookalikes } from '../src/core/prepare.js';
+import { decideOutcome } from '../src/core/outcomes.js';
 import { indexSource } from '../src/core/match.js';
 import { toText } from '../src/core/letters.js';
 import { blocksToAdf } from '../src/core/adf.js';
@@ -220,4 +221,31 @@ test('stopped requests and items a clerk edited or closed are not prepared again
     { issueKey: 'X-5', state: { asks: [{ id: 'e', n: 1, outcome: 'done' }] } },
   ];
   assert.deepEqual(staleLookalikes(asks, requests), ['X-1']);
+});
+
+test('an item shared with another request keeps what is already published', () => {
+  const partly = { verdict: 'partly', source: { id: 's1', title: 'Red Light Camera Violations' } };
+  const same = { verdict: 'same', issueKey: 'PRR-9', n: 2 };
+  const d = decideOutcome({ text: 'Red light violations by camera, 2010 to 2025' }, [partly], [same], { todayYear: 2026 });
+  assert.equal(d.outcome, 'shared');
+  assert.equal(d.partial, partly);
+  assert.match(d.why, /Part is published \(Red Light Camera Violations\)/);
+});
+
+test('an item rewritten from the requester\'s answer keeps that wording when the request is prepared again', () => {
+  const s0 = R['all-fines'].sample;
+  // The model read the original wording as too broad; that reading must not stick to the answered item.
+  const modelSplit = { asks: [{ ask: 'All red light and speed camera violation fines and records', quote: 'All Red Light Camera and Speed Camera Violation Fines & Records', label: 'All camera fines and records', scope: 'broad', missing: ['a period', 'the kind of record'] }], context: '' };
+  const request = { key: s0.key, summary: s0.summary, description: s0.description, received: '2026-12-14' };
+  const first = prepareRequest({ request, settings, modelSplit, sources: room, openAsks: [], today: TODAY, now: `${TODAY}T12:00:00Z` }).state;
+  const broad = first.asks[0];
+  assert.equal(first.method, 'model');
+  assert.equal(broad.outcome, 'clarify');
+  const answered = 'Red light and speed camera fines paid in 2024, totals by month';
+  const previous = { ...first, asks: [{ ...broad, text: answered, outcome: 'search', question: null, clarifiedFrom: broad.text, clarifiedOn: '2026-12-20' }] };
+  const again = prepareRequest({ request, settings, modelSplit, sources: room, openAsks: [], previous, today: TODAY, now: `${TODAY}T14:00:00Z` }).state.asks[0];
+  assert.equal(again.text, answered);
+  assert.notEqual(again.outcome, 'clarify');
+  assert.equal(again.clarifiedFrom, broad.text);
+  assert.equal(again.quote, broad.quote, 'the requester\'s original words stay as the quote');
 });

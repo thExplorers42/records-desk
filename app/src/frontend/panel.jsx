@@ -47,10 +47,11 @@ const issueLink = (key) => <Link href={`/browse/${key}`}>{key}</Link>;
 function ago(iso) {
   if (!iso) return '';
   const s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000);
+  const n = (count, unit) => `${count} ${unit}${count === 1 ? '' : 's'} ago`;
   if (s < 90) return 'just now';
-  if (s < 3600) return `${Math.round(s / 60)} minutes ago`;
-  if (s < 86400) return `${Math.round(s / 3600)} hours ago`;
-  return `${Math.round(s / 86400)} days ago`;
+  if (s < 3600) return n(Math.round(s / 60), 'minute');
+  if (s < 86400) return n(Math.round(s / 3600), 'hour');
+  return n(Math.round(s / 86400), 'day');
 }
 
 // ---- Item detail ---------------------------------------------------------------------------------------------
@@ -366,7 +367,7 @@ function SearchTask({ data, reload }) {
               <Inline space="space.050">{issueLink(w.issueKey)}<Text size="small" color="color.text.subtle">{`item ${w.n}`}</Text></Inline>
               <Text size="small" color="color.text.subtlest">{w.dueLabel}</Text>
             </Stack>
-            {w.released ? <Lozenge appearance="success">Released</Lozenge> : w.closed ? <Lozenge>Closed</Lozenge> : <Lozenge appearance={w.tone}>{w.daysLabel || 'Open'}</Lozenge>}
+            <Box>{w.released ? <Lozenge appearance="success">Released</Lozenge> : w.closed ? <Lozenge>Closed</Lozenge> : <Lozenge appearance={w.tone}>{w.daysLabel || 'Open'}</Lozenge>}</Box>
           </Inline>
         ))}
       </Stack>
@@ -393,10 +394,10 @@ function ItemRow({ item, onOpen }) {
       <Stack space="space.050">
         <Inline spread="space-between" alignBlock="start" space="space.100">
           <Text weight="medium" maxLines={2} align="start">{`${item.n}. ${item.title}`}</Text>
-          <Lozenge appearance={item.tone}>{item.outcomeLabel}</Lozenge>
+          <Box><Lozenge appearance={item.tone}>{item.outcomeLabel}</Lozenge></Box>
         </Inline>
         {item.outcome === 'published' && ref ? <Text size="small" color="color.text.subtle" align="start" maxLines={1}>{ref.title}</Text> : null}
-        {item.outcome === 'search' && item.partial ? <Text size="small" color="color.text.subtle" align="start" maxLines={2}>{`Part published: ${item.partial.title}`}</Text> : null}
+        {(item.outcome === 'search' || item.outcome === 'shared') && item.partial ? <Text size="small" color="color.text.subtle" align="start" maxLines={2}>{`Part published: ${item.partial.title}`}</Text> : null}
         {item.outcome === 'shared' && item.shared ? <Text size="small" color="color.text.subtle" align="start">{`Same records as ${item.shared.issueKey} item ${item.shared.n}`}</Text> : null}
         {item.sharedBy?.length ? <Text size="small" color="color.text.subtle" align="start">{`Also asked in ${item.sharedBy.map((s) => s.issueKey).join(', ')}`}</Text> : null}
         {item.outcome === 'clarify' ? <Text size="small" color="color.text.subtle" align="start" maxLines={2}>{item.question}</Text> : null}
@@ -435,7 +436,7 @@ function Request({ data, setData, reload }) {
       <Stack space="space.075">
         <Inline spread="space-between" alignBlock="center" space="space.100">
           <Heading size="small">{d.label}</Heading>
-          {d.note ? <Lozenge appearance={d.tone}>{d.note}</Lozenge> : null}
+          {d.note ? <Box><Lozenge appearance={d.tone}>{d.note}</Lozenge></Box> : null}
         </Inline>
         <Inline space="space.050" shouldWrap alignBlock="center">
           <Text size="small" color="color.text.subtle">{`${data.law.name} · ${data.law.citation}${data.law.trackLabel ? ` · ${data.law.trackLabel}` : ''}`}</Text>

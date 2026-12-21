@@ -70,7 +70,8 @@ export function decideOutcome(ask, published = [], shared = [], { todayYear } = 
     return { outcome: 'clarify', missing, why: `Too broad to search as written: it does not say ${missing.join(' or ')}.`, helpful: pub || partly || null };
   }
   if (pub) return { outcome: 'published', source: pub, why: `Already published: ${pub.source.title}.` };
-  if (same) return { outcome: 'shared', with: same, why: `The same records as ${same.issueKey} item ${same.n}.` };
+  // A shared search can still start from what is published: the requester gets that link now.
+  if (same) return { outcome: 'shared', with: same, partial: partly || null, why: `The same records as ${same.issueKey} item ${same.n}.${partly ? ` Part is published (${partly.source.title}).` : ''}` };
   if (partly) return { outcome: 'search', partial: partly, why: `Partly published (${partly.source.title}); the rest needs a search.` };
   return { outcome: 'search', why: 'Needs a search of the records.' };
 }
