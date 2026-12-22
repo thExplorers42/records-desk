@@ -161,7 +161,7 @@ UI Kit (`@forge/react`). Optional: `claude-code` (named in the AI disclosure).
 4. Paste the link into README.md ("Install link for judges"), submission/JUDGE-INSTALL.md ("Installation link:")
    and Devpost (Try it out, and "Install for judges" in the story). Commit, and push if the repo is already public.
 
-Production **3.18.0** is the version the link installs, and the one the demo site runs.
+Production **3.19.0** is the version the link installs, and the one the demo site runs.
 
 ---
 
@@ -316,8 +316,8 @@ Gallery order on Devpost: 1 to 5, then the user flow, then the architecture.
 | 23 Forge LLM calls, $0.031 per judge run; about 32 runs an hour under the $1.00 cap; Rovo and MCP make no model calls | same file (lines 124–133); `BLOCKERS.md` §6 |
 | Rovo: overlaps, review card, one task (PRR-193 for PRR-181 and PRR-184), 35 s from first lookup to task | `submission/proof/rovo-shared-search-production-2026-12-22.txt` |
 | MCP: five tools under their production names, each answered in 0.3 to 1.3 s | `mcp-tools-production-2026-12-21.txt` (lines 28–33: 1190, 340, 304, 940, 358, 1305 ms) |
-| 76 of 76 unit tests pass; `forge lint` "No issues found" | `submission/proof/tests-and-lint.txt`  |
-| Production 3.18.0 eligible for Runs on Atlassian | `submission/proof/forge-production-deploy.txt` (line 6) |
+| 77 of 77 unit tests pass; `forge lint` "No issues found" | `submission/proof/tests-and-lint.txt`  |
+| Production 3.19.0 eligible for Runs on Atlassian | `submission/proof/forge-production-deploy.txt` (line 6) |
 | 363,559 requests; 11.4% have a near-copy within 30 days; in 46% of near-copy pairs a number differs | `DATA.md` (lines 22, 29, 31); `DEMO-NUMBERS.md` (line 141) |
 | Deadline engine matches 74.2% of 473,433 logged due dates (received → due pairs; 363,559 is the de-duplicated request count); 200 real date pairs in the tests | `DATA.md` (lines 38–40); `DEMO-NUMBERS.md` (line 142) |
 | "Covers July 1, 2014 to the present" (partly published) | The City's description "from July 1, 2014 until present" in `app/src/sample/reading-room.js` (line 62), read by `app/src/core/coverage.js`; the item dialog's line "It covers July 1, 2014 to the present…" (`REVIEW-FINAL.md` line 51, `README.md` line 69) |

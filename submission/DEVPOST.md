@@ -98,7 +98,7 @@ site on 21 Dec 2026. Times, answers and `forge logs` lines are in the repository
 - The 3:00 am request for the same corner stayed separate. The next request for the 4:00 am footage, raised in the
   customer portal, was answered with the page 6.7 s after it arrived.
 - One judge run makes 23 Forge LLM calls, about $0.03 (split median 1.3 s, check median 1.1 s). Rovo and MCP make
-  none. 76 of 76 unit tests pass; `forge lint` is clean; production 3.18.0 is eligible for Runs on Atlassian.
+  none. 77 of 77 unit tests pass; `forge lint` is clean; production 3.19.0 is eligible for Runs on Atlassian.
 
 ## How we built it (technology requirement)
 
@@ -128,7 +128,7 @@ Atlassian.
   settings page (`jira:projectSettingsPage`) with one-click setup and sample data.
 - **Rovo:** an agent, two skills and eight actions; five read-only actions are also MCP tools (`rovo:mcp`).
 - **Forge KVS:** settings and caches.
-- **Tests:** 76 unit tests (`npm test`), `forge lint` clean, and the judge steps walked by hand on the production
+- **Tests:** 77 unit tests (`npm test`), `forge lint` clean, and the judge steps walked by hand on the production
   install (`submission/proof/`).
 
 ## Bonus: Best Agents

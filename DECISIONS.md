@@ -268,3 +268,10 @@ The user chose Best Agents as the one bonus. The agent now does the app's core j
   The app compares both with the plan it showed that person (30 minutes, one use) and refuses anything else.
 - **MCP stays read-only** (five tools), so no other client can create a task.
 - The film shows this run in its first minute. Proof: submission/proof/rovo-shared-search-production-2026-12-22.txt.
+
+## D57 (2026-12-22 02:00 UTC): a search that finds nothing has its own ending
+With no file attached, Release told people "the records are ready" and could publish an empty page. Production 3.19.0:
+no file, no Release (the server refuses too). The task offers **No records found** and shows each reply before it is sent.
+The reply only says that nothing was found: it is not a denial letter. With a file attached the screen is unchanged.
+Checked on production in PRR2 (one search for two requests, and one release with a file); test items deleted, PRR untouched.
+A request made in Jira without a request type cannot receive released files (Jira's customer API answers 404).

@@ -248,7 +248,12 @@ Attach the records to the task (any file; Jira's own attachment button). In the 
 - **Release** (12:08:27; done 9.4 s later): each request gets a public reply with the files attached, and its item
   becomes Done ("Released on Mon 21 Dec 2026 and published."); a Confluence page is created in `PRRROOM` with the
   files attached, and the reading room is re-read so the next request can match it. The task's panel then says
-  "Every waiting request has these records."
+  "Every request has these records."
+
+**If the search finds nothing**, attach no file and click **No records found** in the same panel. The dialog shows each
+requester's reply ("We searched for the records in item 1 of your request (…) and did not find any."); **Send 2 replies**
+posts them, marks the items Done and closes the task. Nothing is published. The reply is not a denial and cites no
+exemption. Checked on production 3.19.0, 22 Dec 2026.
 
 ![The reading-room page One Search published, with the released file](submission/gallery/3-reading-room-page.png)
 

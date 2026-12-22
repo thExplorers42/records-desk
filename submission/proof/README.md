@@ -12,8 +12,8 @@ request keys, timings, counts and Forge invocation ids only.
 | [rovo-agent-production-2026-12-21.txt](rovo-agent-production-2026-12-21.txt) | The Records Desk agent in Rovo chat on production: three questions, the action each called, the answers and the log lines. Screenshots: [rovo-production-find-published.png](rovo-production-find-published.png), [rovo-production-explain-deadline.png](rovo-production-explain-deadline.png) |
 | [mcp-tools-production-2026-12-22.txt](mcp-tools-production-2026-12-22.txt) | The five MCP tools called again on production 3.18.0 |
 | [mcp-tools-production-2026-12-21.txt](mcp-tools-production-2026-12-21.txt) | An MCP client listing and calling the five tools under their production names, the full answers, and the `forge logs` lines |
-| [forge-production-deploy.txt](forge-production-deploy.txt) | Every production deploy (3.0.0 to 3.18.0), 3.18.0 eligible for Runs on Atlassian, and the install |
-| [tests-and-lint.txt](tests-and-lint.txt) | `npm test` (76 of 76) and `forge lint` (no issues) |
+| [forge-production-deploy.txt](forge-production-deploy.txt) | Every production deploy (3.0.0 to 3.19.0), 3.19.0 eligible for Runs on Atlassian, and the install |
+| [tests-and-lint.txt](tests-and-lint.txt) | `npm test` (77 of 77) and `forge lint` (no issues) |
 
 ## Development install, earlier the same day
 

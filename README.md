@@ -105,6 +105,7 @@ doing this job alongside other work. More in [USER.md](USER.md).
 | | Drafts **one reply** per request: links for published items, the question, and what happens next | Reviews it and clicks **Send reply** |
 | Records must be gathered | **Create search task**: one task for every request waiting for the same records, due on the earliest legal date | Gathers the records and attaches them |
 | The records are ready | **Release**: each waiting requester gets their own reply with the files. Optionally, a **reading-room page** is published | Clicks Release |
+| The search finds nothing | **No records found**: each waiting requester gets their own reply that says so. Nothing is published | Reads the replies, clicks Send |
 | The next request for them | Matches it to the published page, so the reply is a link | Sends it |
 | Every morning | **Queues → One Search**: what is overdue, what must be answered or extended today, which replies are full answers and which only acknowledge; tabs due soon, to send, waiting, shared, asked again, answered | Works down the list |
 | Any time | **Rovo**: the One Search agent finds which requests one search can answer, and starts that search after a yes. It also answers what is due and why. Five read-only tools work in any **MCP** client | Asks, and confirms |
@@ -284,7 +285,7 @@ that judges get (3.2.0 to 3.7.0). The walkthrough and every `forge logs` line ar
 | Rovo agent and MCP | The agent answered three questions with three actions; an MCP client called all five tools under their production names |
 | Forge LLM for one judge run | 23 calls, about $0.03 (split median 1.3 s, check median 1.1 s); Rovo and MCP make none |
 | The agent starts a shared search (3.18.0, 22 Dec) | 35 s from its first lookup to the task; one task for two requests after **Confirm selected** |
-| Unit tests, `forge lint`, production 3.18.0 | 76 of 76 pass; no issues; eligible for Runs on Atlassian |
+| Unit tests, `forge lint`, production 3.19.0 | 77 of 77 pass; no issues; eligible for Runs on Atlassian |
 
 ## Run it yourself
 
