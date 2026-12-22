@@ -41,7 +41,7 @@ function Requests({ rows, title, description }) {
         key: r.key,
         cells: [
           { key: 'key', content: keyCell(r.key) },
-          { key: 'summary', content: <Stack space="space.025"><Text>{r.summary}</Text><Text size="small" color="color.text.subtle">{mixText(r.mix)}</Text></Stack> },
+          { key: 'summary', content: <Stack space="space.025"><Text>{r.summary}</Text><Box><Text size="small" color="color.text.subtle">{mixText(r.mix)}</Text></Box></Stack> },
           { key: 'due', content: <Stack space="space.025"><Text>{day(r.dueLabel)}</Text><Box><Lozenge appearance={r.tone}>{r.daysLabel}</Lozenge></Box></Stack> },
           { key: 'stage', content: <Text>{r.stageLabel}</Text> },
         ],
