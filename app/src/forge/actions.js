@@ -213,7 +213,9 @@ export async function requestBrief(payload) {
 const PLAN_MINUTES = 30;
 
 const personOf = (context) => context?.principal?.accountId || context?.accountId || null;
-const planKeyOf = (who) => `searchplan:${who}`;
+const requestKeys = (v) => [...new Set((Array.isArray(v) ? v.join(' ') : String(v || '')).toUpperCase().match(/[A-Z][A-Z0-9_]+-\d+/g) || [])].sort();
+const planKeyOf = (who, keys) => `searchplan:${who}:${keys.join('.')}`.slice(0, 450);
+const plain = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 /** What one shared search for a request would cover. Changes nothing in Jira; keeps the plan so start-search can run it. */
 export async function planSharedSearch(payload, context) {
@@ -230,16 +232,17 @@ export async function planSharedSearch(payload, context) {
     const seen = g.issueKey === issueKey ? issue : await issueAsUser(g.issueKey);
     if (!seen || seen.__status) return fail('Another request for these records is in a project you cannot open. Ask someone who can see both to start the search.');
   }
-  const id = Math.random().toString(36).slice(2, 10);
-  await kvs.set(planKeyOf(who), { id, issueKey, n: ask.n, keys: group.map((g) => g.issueKey), at: Date.now() });
+  const keys = group.map((g) => g.issueKey).sort();
+  const records = ask.label || ask.text;
+  await kvs.set(planKeyOf(who, keys), { issueKey, n: ask.n, keys, records, at: Date.now() });
   const first = group.find((g) => g.due);
   return {
     ok: true,
-    planId: id,
-    records: ask.label || ask.text,
+    requests: keys.join(', '),
+    records,
     answers: group.map((g) => ({ request: g.issueKey, item: g.n, asks: String(g.quote || g.text).slice(0, 200), due: g.due ? formatDate(g.due) : 'clock paused' })),
     taskDue: first ? formatDate(first.due) : null,
-    message: 'Nothing has been created yet. Show this plan, then use start-search with this planId if the person wants it.',
+    message: 'Nothing has been created yet. Show this plan, then use start-search with these requests and records, copied exactly, if the person wants it.',
   };
 }
 
@@ -250,14 +253,17 @@ export async function planSharedSearch(payload, context) {
 export async function startSearch(payload, context) {
   const who = personOf(context);
   if (!who) return fail('Open One Search in Jira to start a search.');
-  const plan = await kvs.get(planKeyOf(who));
-  if (!plan || plan.id !== String(payload?.planId || '').trim() || Date.now() - plan.at > PLAN_MINUTES * 60000) return fail('There is no current plan with that ID. Use plan-search first.');
+  const keys = requestKeys(payload?.requests);
+  const plan = keys.length ? await kvs.get(planKeyOf(who, keys)) : null;
+  if (!plan || Date.now() - plan.at > PLAN_MINUTES * 60000) return fail('There is no current plan for exactly these requests. Use plan-search first.');
+  // The person approves the words on Rovo's card, so they must be the plan's words.
+  if (plain(payload?.records) !== plain(plan.records)) return fail(`The plan for these requests is for "${plan.records}". Use those words.`);
   const issue = await issueAsUser(plan.issueKey);
   if (!issue || issue.__status) return fail(`You cannot see ${plan.issueKey}.`);
   const now = await planSearch(plan.issueKey, plan.n);
   if (now.message) return fail(now.message);
-  if (now.group.map((g) => g.issueKey).join() !== plan.keys.join()) return fail('The requests changed since the plan was made. Use plan-search again.');
-  await kvs.delete(planKeyOf(who));
+  if (now.group.map((g) => g.issueKey).sort().join() !== plan.keys.join()) return fail('The requests changed since the plan was made. Use plan-search again.');
+  await kvs.delete(planKeyOf(who, keys));
   const r = await createSearchTask(plan.issueKey, now.ask.id);
   return {
     ok: true,

@@ -12,10 +12,11 @@ allowed-tools: get-due-work find-similar-requests plan-search start-search
    with another request, earliest due date first. If there are none, say so and stop.
 2. Call `find-similar-requests` with that key. Only matches marked "same records" count. If one is only "related", say why it
    stays apart, for example a different time.
-3. Call `plan-search` with the key. It creates nothing. Show the records, each request with its due date, and when the search
-   task is due.
-4. Call `start-search` with the `planId` only when the user has asked for the search to be started. If they only asked which
-   requests match, stop after the plan and ask whether to start it.
+3. Call `plan-search` with the key, once for each group of requests that share records. It creates nothing. Show the records,
+   each request with its due date, and when the search task is due.
+4. Call `start-search` only when the user has asked for a search to be started, with that plan's `requests` and `records`
+   copied exactly: the user reads them on the confirmation card. If they only asked which requests match, stop after the
+   plan and ask whether to start it.
 5. Give the new task's key and the next step: attach the records to the task, then choose Release in its One Search panel.
 
 ## When a tool says no

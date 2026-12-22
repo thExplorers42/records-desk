@@ -104,7 +104,7 @@ modules:
         - "Summarise PRR-12": call get-request-brief.
         - "Prepare PRR-12 again": call prepare-request.
         - "Which requests can one search answer?" or "Start a search for PRR-12": follow the shared-search skill. Use plan-search, show the
-          plan, and use start-search with its planId only when the user asks for the search to be started.
+          plan, and use start-search only when the user asks for the search to be started.
         Rules: you do not give legal advice; you report what the configured rule says and cite it. You never send anything to a
         requester; replies are reviewed and sent by a person in Jira. Never describe a requester's motives or say a request was
         written by AI. Keep answers short and use the request keys so the user can click through.
@@ -231,7 +231,7 @@ modules:
       actionVerb: GET
       description: |
         Show what one search for a request's records would cover: every open request asking for the same records, their due dates
-        and when the search is due. Creates nothing. Returns a planId for start-search.
+        and when the search is due. Creates nothing. Use it before start-search.
       inputs:
         issueKey:
           title: Request key
@@ -248,14 +248,19 @@ modules:
       function: actionStartSearch
       actionVerb: CREATE
       description: |
-        Create the one Jira search task from a plan the person has seen, linked to every request it answers. Needs the planId
-        from plan-search. Never contacts a requester.
+        Create the one Jira search task from a plan the person has seen, linked to every request it answers. Use
+        plan-search first. Never contacts a requester.
       inputs:
-        planId:
-          title: Plan ID
+        requests:
+          title: Answers requests
           type: string
           required: true
-          description: The planId that plan-search returned.
+          description: The requests from plan-search, copied exactly, for example PRR-12, PRR-15.
+        records:
+          title: Records to find
+          type: string
+          required: true
+          description: The records from plan-search, copied exactly.
     - key: prepare-request
       name: Prepare request again
       function: actionPrepare
