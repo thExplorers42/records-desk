@@ -15,18 +15,7 @@ repo `github.com/thexplorers42/records-desk`: **PUSH-READY: yes** (history clean
 
 **Name:** One Search
 
-| # | Elevator pitch | Words | Why it might work |
-|---|---|---|---|
-| 1 | **Two strangers want the same footage. Search once.** | 8 | Action and consequence. One concrete detail (footage). Holds back the twist: the 3:00 am footage is different, and each requester keeps their own reply and legal clock |
-| 2 | Your legal clock started before you opened it. | 8 | Puts the records officer on the spot; names the stakes, not the features |
-| 3 | One letter. Six asks. Due Tuesday. | 6 | Concrete, straight from the demo letter (due Tue 29 Dec 2026, Christmas Day skipped) |
-| 4 | Same corner, same night, different footage. | 6 | Teases the look-alike twist, but gives part of it away |
-| 5 | Half the look-alikes ask for different records. | 7 | The 46% finding from the City's logs; true, but more fact than hook |
-| 6 | Two strangers ask. One search answers both. | 7 | Clean rhythm, but no concrete detail |
-| 7 | The reply's drafted before anyone opens it. | 7 | Clear outcome; less curious |
-
-**Pick: #1, "Two strangers want the same footage. Search once."** It matches the YouTube thumbnail ("Two strangers.
-Same footage." / "ONE SEARCH · TWO REPLIES") and gallery image 2. Runner-up if the user prefers the deadline angle: #2.
+**Elevator pitch (final, chosen by the user):** Five people ask and the city searches once.
 
 ---
 
@@ -370,7 +359,7 @@ Gallery order on Devpost: 1 to 5, then the user flow, then the architecture.
 - [x] **DONE:** Make the judge installation link (section 5) and paste it into README, JUDGE-INSTALL.md and Devpost.
 - [ ] Record the film (SHOOT-SCRIPT.md), upload it to YouTube (Public), set the thumbnail, fill the CREDITS, and put
   the link in README and Devpost.
-- [ ] Devpost: name, pitch #1, story (upload the images first and swap in their CDN URLs), tags, try-it links,
+- [ ] Devpost: name, pitch, story (upload the images first and swap in their CDN URLs), tags, try-it links,
   category, the Best Agents opt-in with its write-up, testing instructions, video.
 - [ ] Team: names in README "Team" and on Devpost; invite the teammate and ask them to accept before the deadline.
 - [ ] Confirm the AI disclosure; add the voice and music tools if the film uses AI ones.

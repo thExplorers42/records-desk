@@ -6,7 +6,7 @@ the production install; nothing here needs a feature the app does not have.
 **The story in one line:** two people ask a city for the same footage, and the office searches once.
 **Who:** Dana, the one records officer in a small city, the Monday before Christmas. Dana, the city (Marlow Falls) and every
 name in the props are invented.
-**The line to remember:** "Two people ask. The city looks once."
+**The line to remember:** "Five people ask and the city searches once."
 
 ## Timing
 
@@ -149,9 +149,8 @@ sends it."
 say it can start a search. (The entry's one bonus is Best Agents, so this shot is optional.)
 
 ### Shot 10 · Close (2:38–2:50)
-**Say:** "Two people ask. The city looks once. One Search."
-**Do:** 3 s on the Today page → 5 s on `submission/cards/architecture.png` → 4 s on `submission/cards/end.png` (**One Search**, "Two people
-ask. The city looks once.", the GitHub link). Fade 300 ms, no other motion. Colours and font: `submission/THEME.md`.
+**Say:** "Five people ask and the city searches once. One Search."
+**Do:** 3 s on the Today page → 5 s on `submission/cards/architecture.png` → 4 s on `submission/cards/end.png` (**One Search**, "Five people ask and the city searches once.", the GitHub link). Fade 300 ms, no other motion. Colours and font: `submission/THEME.md`.
 
 ---
 
@@ -199,10 +198,12 @@ ask. The city looks once.", the GitHub link). Fade 300 ms, no other motion. Colo
 
 ## YouTube
 
-**Title:** One Search · Two people ask. The city looks once.
+**Title:** One Search · Five people ask and the city searches once.
 
 **Description:**
 
+> Five people ask and the city searches once.
+>
 > Two people ask a city for the same video, in different words. Today that means two searches. One Search reads each
 > public-records request as it arrives in Jira Service Management: it counts the legal due date, lists what is asked for, finds
 > what is already published in Confluence, and spots when two people want the same records. Staff search once, and each person

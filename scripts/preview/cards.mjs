@@ -9,8 +9,8 @@ const FONT = 'https://ds-cdn.prod-east.frontend.public.atl-paas.net/assets/fonts
 const BASE = `@font-face{font-family:"Atlassian Sans";src:url(${FONT}) format("woff2");font-weight:400 653}
   *{box-sizing:border-box;margin:0}body{font-family:"Atlassian Sans",ui-sans-serif,-apple-system,"Segoe UI",sans-serif;background:#FFFFFF;color:#292A2E}`;
 const TITLES = [
-  { out: 'submission/cards/title.png', head: 'One Search', line: 'Two people ask. The city looks once.' },
-  { out: 'submission/cards/end.png', head: 'One Search', line: 'Two people ask. The city looks once.', link: 'github.com/thexplorers42/records-desk' },
+  { out: 'submission/cards/title.png', head: 'One Search', line: 'Five people ask and the city searches once.' },
+  { out: 'submission/cards/end.png', head: 'One Search', line: 'Five people ask and the city searches once.', link: 'github.com/thexplorers42/records-desk' },
 ];
 
 const titlePage = (c) => `<style>${BASE}body{height:1080px;padding:96px;display:flex;flex-direction:column;justify-content:center}

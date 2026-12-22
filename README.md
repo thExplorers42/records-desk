@@ -1,5 +1,7 @@
 # One Search: public-records requests, prepared the moment they arrive
 
+**Five people ask and the city searches once.**
+
 One Search is a Forge app for Jira Service Management and Confluence. When a public-records request arrives, it
 sets the legal due date, splits the request into the items it asks for, finds the items that are already published
 or that another requester is already waiting for, and drafts the reply. The records officer checks it and sends it.

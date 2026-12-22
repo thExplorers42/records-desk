@@ -11,8 +11,7 @@ image gallery as well, followed by the five screenshots in `submission/gallery/`
 README.md).
 
 - **Project name:** One Search
-- **Tagline:** Every public-records request prepared the moment it arrives, in the Jira Service Management you
-  already run. You check it and send it.
+- **Tagline:** Five people ask and the city searches once.
 - **Category:** Apps for Business Teams (public-records offices of cities, counties and universities)
 - **Bonus prize:** Best Agents (the form takes one)
 - **Video:** *(human: YouTube link)*

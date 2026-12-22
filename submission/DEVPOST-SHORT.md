@@ -1,6 +1,5 @@
 # One Search
-
-Two people ask. The city looks once.
+Five people ask and the city searches once.
 
 ## The problem
 
