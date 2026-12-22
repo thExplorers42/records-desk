@@ -20,7 +20,7 @@ Request keys (PRR-…) change after a demo reset; the titles do not.
 | "And if I'm working in another AI assistant, I can ask it what's due, through Atlassian's MCP server." | Claude Code: type `What records requests are due this week in PRR?` Hold on the answer |
 | "One Search. Five people ask and the city searches once." | `cards/end.png` |
 
-**Bonus on screen:** the Rovo agent (Best Agents) must have started the task before 1:00. If the film runs long, cut the MCP row first.
+**Bonus on screen:** the Rovo agent (Best Agents) must be on screen, answering, well before 1:00. If the film runs long, cut the MCP row first.
 
 ## Prep
 
