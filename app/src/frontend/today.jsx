@@ -189,7 +189,7 @@ function App() {
   thisYear = String(data.today || '').slice(-4);
   const askRovo = async () => {
     try {
-      await rovo.open({ type: 'forge', agentKey: 'records-desk-agent', agentName: 'One Search', prompt: "What's due this week, and what must go out today?" });
+      await rovo.open({ type: 'forge', agentKey: 'records-desk-agent', agentName: 'One Search', prompt: 'Which requests can one search answer?' });
     } catch (e) {
       flag('Rovo is not available on this site', 'info');
     }
@@ -200,7 +200,7 @@ function App() {
       <Inline spread="space-between" alignBlock="center" shouldWrap space="space.100">
         <Text color="color.text.subtle">{`${data.today} · ${data.office} · ${data.law}`}</Text>
         <ButtonGroup label="Page actions">
-          <Button iconBefore="ai-agent" onClick={askRovo}>Ask Rovo</Button>
+          <Button iconBefore="ai-agent" onClick={askRovo}>Ask One Search</Button>
           <Button iconBefore="refresh" isDisabled={loading} onClick={load}>Refresh</Button>
           <Button appearance="subtle" onClick={tour.start}>Take the tour</Button>
         </ButtonGroup>
