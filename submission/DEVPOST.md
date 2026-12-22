@@ -77,6 +77,7 @@ Then the work moves at the officer's pace:
   records, due on the earliest of their legal dates.
 - **Release to each, publish for all.** **Release** gives each waiting requester their own reply with the files, and
   can publish the records as a reading-room page. The next request for them is answered with a link.
+  If the search finds nothing, **No records found** tells each of them so.
 - **Today**, under Queues: what is due soon, what can be sent, who we are waiting for, shared searches, look-alike
   requests, and what was answered.
 - **Ask in Rovo:** "Which requests can one search answer?" The agent finds the overlaps, and starts one task after your yes.

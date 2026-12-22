@@ -87,7 +87,7 @@ It shows why two requests match, and why one an hour earlier doesn't.
 
 ![The item dialog: the same records as another request because the intersection, date and time match. A third request is related, but at a different time.](devpost/gallery-2-same-records.png)
 
-One release sends each person their own reply.
+One release sends each person their own reply. If the search finds nothing, **No records found** tells each of them that instead.
 
 ![Release to 2 requests: a preview of each person's reply with the file, and a tick to publish it in the reading room.](devpost/gallery-3-release-to-each.png)
 
