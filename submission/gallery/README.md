@@ -1,10 +1,8 @@
 # Gallery
 
-Screenshots of the production install of One Search (3.5.0 to 3.7.0, what judges install) on the demo site, taken
-in a signed-in browser on 21 Dec 2026 between 12:08 and 12:50 UTC. The walk behind them is in
-[../proof/production-walkthrough-2026-12-21.txt](../proof/production-walkthrough-2026-12-21.txt). Each image is
-cropped to the part that matters. The only other edits blank a person: the page author on the reading-room page, and
-the name and picture of the signed-in account that raised the portal request in image 4.
+Screenshots of the production install of One Search on the demo site, in a signed-in browser. Images 1, 2, 4 and 5 were retaken on
+22 Dec 2026 (UTC) with the new design (3.14.0 to 3.18.0); image 3 is from 21 Dec. Each is cropped to the part that matters. The only
+other edits blank a person (the page author in image 3, the signed-in account in image 4) and the site's address in image 5.
 
 | Image | What it shows |
 |---|---|
@@ -12,7 +10,7 @@ the name and picture of the signed-in account that raised the portal request in 
 | [2-release-to-each.png](2-release-to-each.png) | **Release to 2 requests**: two people asked for the same camera footage in different words. Each gets their own reply naming their own item, with the file attached, and the records can also be published in the reading room. The file is a stand-in text file. |
 | [3-reading-room-page.png](3-reading-room-page.png) | The page One Search published in the reading room: what the records are, the year they cover, the released file (attached to the page) and when it was released. |
 | [4-next-request-answered.png](4-next-request-answered.png) | The next person asks for that footage in the customer portal. One Search finds the page just published, so the reply is ready with the link: **Answer ready**, 1 item already published. |
-| [5-rovo-and-today.png](5-rovo-and-today.png) | The Today page (Queues → One Search) and the One Search agent in Rovo answering "What's due this week, and what must go out today?" at 12:21 UTC, before the portal request in image 4 arrived (12 due then, 13 after). |
+| [5-rovo-and-today.png](5-rovo-and-today.png) | The One Search agent in Rovo beside the Today page. After "Yes, start the red light video search.", Rovo's review card names the two requests and the records and waits for **Confirm selected**. Full run: [../proof/rovo-shared-search-production-2026-12-22.txt](../proof/rovo-shared-search-production-2026-12-22.txt). |
 
 Request descriptions are verbatim from the City of Chicago FOIA request logs. Requester names were never read. We
 wrote the requester labels (such as "Data website", generalised from the log's organisation column), the

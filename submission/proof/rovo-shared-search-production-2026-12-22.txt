@@ -1,0 +1,67 @@
+# One shared search, started by the One Search agent in Rovo on PRODUCTION, 22 Dec 2026 (UTC)
+# Site: the demo site, project PRR, production 3.18.0, right after a demo reset (13 example requests, all prepared).
+# Rovo chat in Jira, in a signed-in browser driven by a script: it clicked "Ask One Search", typed one sentence and
+# clicked "Confirm selected". The words below are Rovo's, as shown; "Copy", "Good response" and similar buttons and the
+# suggested follow-up questions are left out. Rovo's "Referencing" line shows the site's address: "[demo site]" here
+# and in the screenshots, which are also cropped to leave out the account bar.
+# Screenshots: rovo-shared-search-plan.png, rovo-shared-search-confirm.png, rovo-shared-search-started.png
+
+## 1. The question (filled in and sent by the Today page's "Ask One Search" button)
+Which requests can one search answer?
+
+Actions: get-due-work, find-similar-requests (twice), plan-search (twice). All read-only: Rovo showed no card.
+Answer (complete by 01:00:37):
+  One search can answer the following groups of requests:
+
+  Plan 1: Ticket Payment Methods
+  One search for Camera and parking ticket payment methods can answer:
+  - PRR-182 (Due: Tue 22 Dec 2026)
+  - PRR-187 (Due: Thu 24 Dec 2026)
+  Search Task Due: Tue 22 Dec 2026
+
+  Plan 2: Red Light Camera Footage
+  One search for Red light camera footage, Narragansett and Fullerton, 16 Sep 2019, 4:00–4:30 am can answer:
+  - PRR-181 (Due: Tue 22 Dec 2026)
+  - PRR-184 (Due: Wed 23 Dec 2026)
+  Search Task Due: Tue 22 Dec 2026
+
+  Note: PRR-180 is related but asks for a different time (3:00–3:30 am), so it requires a separate search.
+  Would you like me to start either of these searches for you?
+
+## 2. The yes (typed, 01:00:37)
+Yes, start the red light video search.
+
+## 3. Rovo asks before anything is created (01:00:45)
+  Please review
+  [x] Start one shared search
+      Answers requests: PRR-181, PRR-184
+      Records to find: Red light camera footage, Narragansett and Fullerton, 16 Sep 2019, 4:00–4:30 am
+  [Confirm selected] [Cancel]
+Clicked: Confirm selected.
+Action: start-search.
+
+## 4. One task (01:01:00)
+  The search task PRR-193 has been started and now covers both PRR-181 and PRR-184.
+  Next steps:
+  1. Attach the records to the search task PRR-193.
+  2. Choose Release in its One Search panel to provide the records to the requesters.
+
+## 5. Read back from Jira over REST
+PRR-193  "Search: Red light camera footage, Narragansett and Fullerton, 16 Sep 2019, 4:00–4:30 am"
+         due 2026-12-22 (the earlier of the two legal dates), status Open, linked to PRR-181 and PRR-184.
+PRR-180, the 3:00 am request, is not linked to it.
+
+## forge logs -e production (invocation ids left out, lines cut after the caller's field names)
+INFO    2026-12-22T01:00:18.085Z records-desk: action {"name":"get-due-work","ms":1159,"ok":true,"caller":{"payload":"context,days,orgId","context":"accountId,agentId,cloudId,moduleKey,userAccess"
+INFO    2026-12-22T01:00:21.712Z records-desk: action {"name":"find-similar-requests","ms":860,"ok":true,"caller":{"payload":"context,issueKey,orgId","context":"accountId,agentId,cloudId,moduleKey,userAccess"
+INFO    2026-12-22T01:00:23.776Z records-desk: action {"name":"find-similar-requests","ms":292,"ok":true,"caller":{"payload":"context,issueKey,orgId","context":"accountId,agentId,cloudId,moduleKey,userAccess"
+INFO    2026-12-22T01:00:27.569Z records-desk: action {"name":"plan-search","ms":1223,"ok":true,"caller":{"payload":"context,issueKey,item,orgId","context":"accountId,agentId,cloudId,moduleKey,userAccess"
+INFO    2026-12-22T01:00:30.095Z records-desk: action {"name":"plan-search","ms":741,"ok":true,"caller":{"payload":"context,issueKey,item,orgId","context":"accountId,agentId,cloudId,moduleKey,userAccess"
+INFO    2026-12-22T01:00:53.011Z records-desk: action {"name":"start-search","ms":3744,"ok":true,"caller":{"payload":"context,orgId,records,requests","context":"accountId,agentId,cloudId,moduleKey,userAccess"
+
+## Notes
+- The task was deleted afterwards by the next demo reset, so its key no longer opens.
+- The run before it (3.17.0, 00:53) started the same search the same way, as task PRR-179; that one was then released:
+  a file attached, "Release to 2 requests", and the panel showed both requests Released and the page published.
+- Rovo words its answers itself, so the order and wording change from run to run. What may be started does not: the
+  start-search action refuses anything that differs from a plan this person was shown in the last 30 minutes.

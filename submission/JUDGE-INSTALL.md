@@ -39,21 +39,25 @@ One Search makes no calls outside Atlassian. Every scope is listed with its use 
 | 2 | Open the new six-item letter (summary "Red light and speed camera data", or the newest request) | The **One Search** panel in the request's details: the due date with **How it’s counted** (each step with its citation, 5 ILCS 140/3(d) for Illinois), six items quoted from the letter, and for each its outcome and source. One item is already published (Red Light Camera Locations); at least one is partly published, with the gap stated ("It covers July 1, 2014 to the present, so earlier records are not in it."); the rest need a search. Above the items: **Partial answer ready** |
 | 3 | **Review reply** | The exact reply the requester will get: the published item with its link, and what happens next. Click **Send reply** to post it as a public reply |
 | 4 | Open the request "Red light camera video, Narragansett & Fullerton, 16 Sep 2019 (4:00 am)" | Its item is **Shared**: another requester asked for the same footage under a different name and wording. The panel shows why ("Same intersection", "Same date", "Same time") and Jira links both requests ("shares records with") |
-| 5 | Click **Create search task** | One task for both requests, due on the earlier of their two legal dates, linked to both |
+| 5 | Click item 1, then **Create search task** (or let the agent do it: section 4) | One task for both requests, due on the earlier of their two legal dates, linked to both |
 | 6 | Attach any file to the task, open the task's One Search panel and click **Release to 2 requests** | A preview of each requester's own reply. Tick **Publish in the reading room**, then **Release**. Both requests get their reply with the file, and a page with the file attached appears in the reading room |
-| 7 | Open the request for the same corner at **3:00 am** | Still needs a search: "Different times: 3:00–3:30 am / 4:00–4:30 am". Different records are never merged |
+| 7 | In the 4:00 am request, look at item 1 again, then open the request for the same corner at **3:00 am** | The 4:00 am item lists the other one under **Related, not the same**: "Different times: 4:00–4:30 am / 3:00–3:30 am". The 3:00 am request still needs its own search. Different records are never merged |
 | 8 | Create a new request in the portal asking for the red light camera video at Fullerton and Narragansett on 16 Sep 2019, 4:00–4:30 am | A few seconds later its item is **Published**, matched to the page from step 6 ("Same intersection", "Same date", "Same time"), and the reply links it |
 
 One Search never sends anything by itself: every reply, question, extension notice and release is a click.
 
-## 4. Rovo agent (Best Agents)
+## 4. Rovo agent (our bonus entry: Best Agents)
 
-- On the Today page click **Ask Rovo**, or open Rovo chat and choose the **One Search** agent.
-- Ask: "What's due this week, and what must go out today?" The agent calls the app's **Get due work** action and
-  answers from your requests, with keys and due dates: which can be answered in full now, which only get a partial
-  answer or an acknowledgement, and which must be answered or extended today.
-- Also try: "Is speed camera violation data already published?" (Find published records) and "Why is PRR-12 due on
-  that date?" with one of your request keys (Explain deadline).
+Best tried **instead of step 5 above**, while both shared searches are still "Not started".
+
+1. **Queues → One Search → Ask One Search**. Rovo opens and asks "Which requests can one search answer?" After about 30 s the agent
+   answers with the groups that share records, each request's due date, and the 3:00 am request kept apart. Nothing is created.
+2. Reply "Yes, start the red light video search." Rovo shows a **Please review** card: the two requests and the records.
+3. Choose **Confirm selected**. The agent answers with the key of one new search task. Open it and continue with step 6 above.
+
+Rovo words its own answers, so yours will differ a little. If you choose **Cancel**, nothing is created. Also try "What's due this
+week, and what must go out today?", "Is speed camera violation data already published?" and "Why is PRR-12 due on that date?" with
+one of your request keys.
 
 ## 5. MCP tools (optional)
 

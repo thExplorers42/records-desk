@@ -1,4 +1,4 @@
-# UI upgrade (production 3.9.0 to 3.12.0, 2026-12-21)
+# UI upgrade (production 3.9.0 to 3.18.0, 2026-12-21 and 22)
 
 Goal: each screen is understood in one glance, looks like an established Marketplace app, and explains itself once, to
 new users only. Same behaviour, data and permissions: no new scopes and no egress.
@@ -29,6 +29,10 @@ date. It is marked as soon as it is shown, can be skipped, and **Take the tour**
 - Two charts used blue and purple for different things. One chart is left, with two colours that follow THEME.md.
 - Six overlapping tabs became three. The table has four columns, so it still reads beside the Rovo panel (about 600 px).
 - One card style, one loading line, one error message with **Try again**, no fake buttons in the tour.
+
+## After looking at every screen on production (3.13.0 to 3.18.0)
+- Even spacing, no cut titles, each date stated once, settings tour copy that matches the tabs.
+- The Today button is **Ask One Search**, not "Ask Rovo" (Jira's own top bar already has that), and asks what the page cannot do.
 
 ## Removed from the UI
 "Sample" and "demo" wording, repeated disclaimers and long explanations. "Not legal advice." stays as one quiet line under

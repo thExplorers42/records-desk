@@ -29,7 +29,13 @@ production. Proof: [submission/proof/production-walkthrough-2026-12-21.txt](subm
 $2.50 per million tokens). An app not sold on Marketplace may spend $1.00 an hour across all its installations, so
 about 32 judge runs an hour fit. Rovo and MCP make no model calls. Results are cached per installation for 30 days.
 
-## 2. The Rovo agent on production (21 Dec 2026, 12:21–12:25 UTC)
+## 2. The Rovo agent on production
+
+**One shared search (22 Dec 2026, 01:00 UTC, 3.18.0):** two plans found, the 3:00 am request kept apart, one yes, Rovo's review card,
+one task for two requests. 01:00:18 first lookup, 01:00:45 card on screen, 01:00:53 `start-search` ok (3.7 s). Proof:
+[rovo-shared-search-production-2026-12-22.txt](submission/proof/rovo-shared-search-production-2026-12-22.txt).
+
+### Earlier questions (21 Dec 2026, 12:21–12:25 UTC)
 
 Proof, with the answers, two screenshots and the log lines:
 [submission/proof/rovo-agent-production-2026-12-21.txt](submission/proof/rovo-agent-production-2026-12-21.txt).
@@ -129,7 +135,7 @@ Each call took 0.3–1.2 s in the app (`forge logs`).
 |---|---|---|
 | Unit tests (`cd app && npm test`) | 76 of 76 pass | [tests-and-lint.txt](submission/proof/tests-and-lint.txt) |
 | `forge lint` | No issues found | same |
-| Production 3.11.0, `forge eligibility` | Eligible for Runs on Atlassian | [forge-production-deploy.txt](submission/proof/forge-production-deploy.txt) |
+| Production 3.18.0, `forge eligibility` | Eligible for Runs on Atlassian | [forge-production-deploy.txt](submission/proof/forge-production-deploy.txt) |
 
 ## 6. Cited numbers
 

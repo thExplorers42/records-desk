@@ -33,12 +33,12 @@ submission/proof/production-walkthrough-2026-12-21.txt).
   stop working after that until it is replaced.
 
 ## 5. Submission (when the film is ready)
-- **Installation link for judges (5 minutes, developer console, needs a browser login):** open
+- ✅ Done, the link is in README.md: **Installation link for judges (5 minutes, developer console, needs a browser login):** open
   https://developer.atlassian.com/console/myapps/d6488451-8ff1-424f-8813-72b963453509/manage/distribution →
   Edit → turn sharing on and answer the privacy and security questions (One Search stores data only in Atlassian:
   Forge storage and Jira issue properties; no external calls; production is eligible for Runs on Atlassian) →
   Save → choose the **production** environment and Jira (Confluence is added with it) → copy the installation link
-  into README.md, submission/JUDGE-INSTALL.md and the Devpost form. Production **3.11.0** is deployed for this, and it
+  into README.md, submission/JUDGE-INSTALL.md and the Devpost form. Production **3.18.0** is deployed for this, and it
   is the install the demo site runs (D47); it is eligible for Runs on Atlassian.
 - Devpost submission, team names (README "Team", Devpost), and the YouTube upload of the film need the user's
   accounts.

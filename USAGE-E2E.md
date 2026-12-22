@@ -93,7 +93,7 @@ Atlassian, and production is eligible for Runs on Atlassian (`forge eligibility 
    On production it read **Ready** 26 s after the click (11:34:42 → 11:35:08), and all 13 requests were prepared
    87 s after the click, each 10 to 65 s after it arrived.
 
-   ![Space settings → One Search after "Set up with example data": four steps Done, then Ready and "Send a test request"](submission/usage/01-setup-ready.png)
+   ![Space settings → One Search → Example data after setup: 13 of 13 loaded, and "Send a test request"](submission/usage/01-setup-ready.png)
 
 3. Click **Send a test request**. A 14th request arrives (summary "Red light and speed camera data") and is
    prepared like any other: 8.9 s after it arrived with nothing cached (PRR-160, 11:46), 6.4 s after the click when
@@ -141,15 +141,14 @@ same site has no One Search entry (checked 11:5x).
 
 ![Today on production: Next up, open requests by due day, then the tabs](submission/usage/02-today.png)
 
-- The header names the day, the office and the law, with **Ask Rovo**, **Refresh** and **Take the tour**.
+- The header names the day, the office and the law, with **Ask One Search**, **Refresh** and **Take the tour**.
 - **Next up**: the earliest request with a reply waiting, and one button that opens it.
 - **Open requests by due day**: blue has a reply to send, grey is in progress.
 - Tabs: **Open** (every open request, by due date), **Shared searches** and **Answered** (ready to resolve in Jira).
 - **Shared searches** draws each shared search as a map: the requests on the left, the one search they wait for on the right.
 - Each row: the request key (opens it), what was asked for and its items ("2 partly published · 3 to search"), the due
   date with the time left ("1 business day overdue"), and what is ready next ("Partial answer ready").
-- **Ask Rovo** opens Rovo chat with the agent and the question "What's due this week, and what must
-  go out today?" (section 3). **Refresh** reloads the counts.
+- **Ask One Search** opens Rovo chat with the agent and the question "Which requests can one search answer?" (section 3). **Refresh** reloads the counts.
 
 ### 2.3 A request: the One Search panel
 
@@ -190,7 +189,7 @@ controls are covered by the automated tests only.
 Click an item row. The dialog shows the item in the requester's words, what One Search reads it as (editable), the
 outcome (editable) and why.
 
-![Item 1 of PRR-147: "Shared: same records as another request", the same records as PRR-150 item 1, with the reasons](submission/usage/04-item-dialog.png)
+![Item 1 of PRR-195: Shared, the same records as PRR-198 with the reasons; PRR-194 is related but at a different time](submission/usage/04-item-dialog.png)
 
 - **In the requester's words**: the exact quote from the letter.
 - **Records asked for**: a text box. Changing the wording checks it again against published records and open requests.
@@ -225,7 +224,7 @@ the reasons (picture in 2.5). The 3:00 am request for the same corner (PRR-146) 
 
 In the item dialog click **Create search task** (PRR-147, 11:54:46). One Search creates **PRR-161**:
 
-![The search task PRR-161: label records-desk-search, the records to gather, the two waiting requests, due on the earlier date](submission/usage/06-search-task.png)
+![A search task: the records to gather, the attached file, Release to 2 requests, and the two waiting requests](submission/usage/06-search-task.png)
 
 - a Task in the same project, summary "Search: Red light camera footage, Narragansett and Fullerton, 16 Sep 2019,
   4:00–4:30 am", label `records-desk-search`;
@@ -353,30 +352,36 @@ the demo project:
 
 ## 3. The Rovo agent
 
-Open it from the Today page (**Ask Rovo**) or from Rovo chat (choose the **One Search** agent). It
-answers from your requests through six actions; Rovo's own model writes the answer, so these questions use none of
-the app's Forge LLM quota.
+Open it from the Today page (**Ask One Search**) or from Rovo chat (choose the **One Search** agent). It answers from your requests
+through eight actions; Rovo's own model writes the answer, so it uses none of the app's Forge LLM quota.
 
-| Ask | Action it calls | What came back on production |
+**Start one search for several requests** (checked on production 3.18.0, 22 Dec 2026):
+1. The button asks "Which requests can one search answer?". The agent lists each group of requests that want the same records, with
+   due dates, and says which look-alikes stay apart and why. This only reads.
+2. Reply "Yes, start the red light video search.". Rovo shows a **Please review** card with the requests and the records.
+3. **Confirm selected** creates one search task, due on the earliest date and linked to every request. **Cancel** creates nothing.
+4. Open the task, attach the records and choose **Release** (section 2.8).
+
+![Rovo: two plans, the review card, and the one task it created](submission/devpost/gallery-5-today-and-rovo.png)
+
+A plan belongs to the person who saw it, lasts 30 minutes and works once. If the requests change in between, the agent has to plan
+again. Transcript and log lines: [rovo-shared-search-production-2026-12-22.txt](submission/proof/rovo-shared-search-production-2026-12-22.txt).
+
+| Also ask | Action it calls | What came back on production |
 |---|---|---|
-| "What's due this week, and what must go out today?" (the Today button, 12:21) | Get due work | The overdue PRR-146 under "Must go out today", then each request due this week with its due date, items and what is ready |
-| "Is speed camera violation data already published?" (12:24) | Find published records | "Yes, speed camera violation data is already published: Speed Camera Violations …", with related datasets |
-| "Why is PRR-160 due on that date?" (12:25) | Explain deadline | Received Mon 21 Dec 2026; 5 business days → Tue 29 Dec 2026; skips Christmas Day; 5 ILCS 140/3(d) |
-| "Has anyone else asked for traffic counts?" | Find similar requests | *Not asked on production for this guide* |
+| "What's due this week, and what must go out today?" | Get due work | The overdue request first, then each request due this week with its due date, items and what is ready |
+| "Is speed camera violation data already published?" | Find published records | "Yes, speed camera violation data is already published: Speed Camera Violations …", with related datasets |
+| "Why is PRR-160 due on that date?" | Explain deadline | Received Mon 21 Dec 2026; 5 business days → Tue 29 Dec 2026; skips Christmas Day; 5 ILCS 140/3(d) |
 | "Prepare PRR-152 again" | Prepare request again | *Not asked on production for this guide* |
-
-![Rovo beside the Today page: the agent's answer to "What's due this week, and what must go out today?"](submission/gallery/5-rovo-and-today.png)
 
 ![Rovo: "Is speed camera violation data already published?"](submission/proof/rovo-production-find-published.png)
 
-**What needs a person.** Five actions only read: Get due work, Find published records, Find similar requests, Explain
-deadline and Get request brief. **Prepare request again** is the one action that changes something (it re-reads a
-request; it sends nothing). It is declared as a trigger action; whether Rovo asks you to confirm it before it
-runs was *not checked on production for this guide*. Nothing the agent does reaches a requester: replies, questions,
-extension notices and releases are always a person's click in Jira. Agents started by automation rules cannot run
-the Prepare action (Atlassian runs only read actions there).
+**What needs a person.** Six actions only read. **Start one shared search** creates a task, after Rovo's card. **Prepare request
+again** re-reads a request and sends nothing; whether Rovo asks before it runs was *not checked*. Nothing the agent does reaches a
+requester: replies, questions, extension notices and releases are always a person's click in Jira. Agents started by automation rules
+cannot run the start or prepare actions (Atlassian runs only read actions there).
 
-The full answers and their log lines: [submission/proof/rovo-agent-production-2026-12-21.txt](submission/proof/rovo-agent-production-2026-12-21.txt).
+The three other answers and their log lines: [rovo-agent-production-2026-12-21.txt](submission/proof/rovo-agent-production-2026-12-21.txt).
 
 ## 4. MCP
 

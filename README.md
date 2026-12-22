@@ -44,8 +44,33 @@ requester still gets their own reply on their own legal clock.
 - **Install link for judges:** [Install One Search (production)](https://developer.atlassian.com/console/install/d6488451-8ff1-424f-8813-72b963453509?signature=AYABeAu%2BZRV9BBMeqLsNQjVi6KYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBnE6NFW3OKv%2FMjcMs9lP0EAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOCPavY1rxt3KqbShwIBEIA7YfOFpCfr3jC3AAWsk3vcGISRJppzjFqibp4IeMiS4nNa7YECYrzTCQSFK2P0RGC%2BtpdrewCCNOEeXM4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHLwl2ASsMgrSy%2FBGywKDxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMg25rwSUzSn34ZLHKAgEQgDtI%2BWdJDv5brei4ci8zApQ6ThRD0dMHsbvLsdAy1LAVjhDDCYpbWYDcVV9F5mRX5Zzhd2aLRPxTg9pRwQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAeEansp1eS%2F70EHTZyoCQjgAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy1ab07XG4lPLEg2zUCARCAOx7bE4wpEmdMbKxLEPnSPm4emhbCz9URHFcjYgemxVSiZNbVrug%2BxAD1mZ5sAdxLTFlB42DLyePqBKEwAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOACJNtR1X0uD5YkIWewpTX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIaOqDIfBcKgMj%2FEv7HER2POEYO7BHD9odEzdl6en2x9k%2B%2FclbUgvqtKkX7ltfHQ8UYVBOaPDblxDiHkR1PVIQIkC4%3D&product=jira&product=confluence) (see [Install and try it](#install-and-try-it))
 - **Usage guide, end to end:** [USAGE-E2E.md](USAGE-E2E.md) (install, every screen, Rovo, MCP, automation, reset, limits, troubleshooting)
 - **Code:** https://github.com/thexplorers42/records-desk (MIT licence, see [License](#license))
-- **Category:** Apps for Business Teams. **Bonus:** Best Agents (a Rovo agent, skill and actions); the same tools
-  are exposed over MCP.
+- **Category:** Apps for Business Teams. **Bonus:** [Best Agents](#bonus-best-agents)
+
+## Bonus: Best Agents
+
+Two people ask for the same camera footage in different words. The records officer clicks **Ask One Search** on the Today page, and
+the agent in Rovo is asked: "Which requests can one search answer?"
+
+1. **It finds the overlaps.** The agent reads the office's due requests and answers with two plans: one search for the ticket
+   payment records (two requests), one for the red light footage (two requests), each with its due date.
+2. **It keeps a look-alike apart.** "PRR-180 is related but asks for a different time (3:00–3:30 am), so it requires a separate
+   search."
+3. **It waits for a person.** The officer types "Yes, start the red light video search." Rovo shows a review card naming the two
+   requests and the records. Nothing exists until **Confirm selected**.
+4. **One task.** "The search task PRR-193 has been started and now covers both PRR-181 and PRR-184", due on the earlier of the two
+   legal dates.
+
+![The One Search agent in Rovo: two plans, the review card, and the one task it created](submission/devpost/gallery-5-today-and-rovo.png)
+
+That is a real run on production (22 Dec 2026, 01:00 UTC; 35 s from the agent's first lookup to the task). The transcript, screenshots and
+`forge logs` lines are in [rovo-shared-search-production-2026-12-22.txt](submission/proof/rovo-shared-search-production-2026-12-22.txt).
+
+**What is built:** the agent (`rovo:agent`), two skills (`rovo:skill`: [shared-search](app/skills/shared-search/SKILL.md) and
+[records-triage](app/skills/records-triage/SKILL.md)) and eight actions that other Rovo agents can use too. Seven of them read or
+prepare; only `start-search` creates something.
+
+**Guard rails:** `start-search` accepts only a plan this person was shown in the last 30 minutes, word for word, and only once. It
+refuses if the requests changed since. The agent never sends anything to a requester: replies and releases are a person's click.
 
 ## The problem
 
@@ -80,7 +105,7 @@ doing this job alongside other work. More in [USER.md](USER.md).
 | The records are ready | **Release**: each waiting requester gets their own reply with the files. Optionally, a **reading-room page** is published | Clicks Release |
 | The next request for them | Matches it to the published page, so the reply is a link | Sends it |
 | Every morning | **Queues → One Search**: what is overdue, what must be answered or extended today, which replies are full answers and which only acknowledge; tabs due soon, to send, waiting, shared, asked again, answered | Works down the list |
-| Any time | **Rovo**: the One Search agent answers "What's due this week, and what must go out today?" from the office's own requests. The same read-only tools work in any **MCP** client | Asks |
+| Any time | **Rovo**: the One Search agent finds which requests one search can answer, and starts that search after a yes. It also answers what is due and why. Five read-only tools work in any **MCP** client | Asks, and confirms |
 
 Nothing reaches a requester until a person clicks. There are no "AI-written" labels and no judgments of motive:
 look-alike requests are shown as information, never as a reason to refuse.
@@ -152,8 +177,8 @@ Everything runs on Atlassian. The app makes no outside calls, and the production
      property that JQL can search (`recordsStage`, `recordsOutcome`, `recordsDue`, `recordsItems`, `recordsSharesWith`).
 2. **The screens** are UI Kit: the One Search panel on each request, the Today page under Queues, and the settings
    page under Space settings (Project settings on sites that still say "project").
-3. **Rovo and MCP.** A Rovo agent with a skill ([`records-triage`](app/skills/records-triage/SKILL.md)) and six
-   actions. Five read-only actions are also MCP tools through `rovo:mcp`: `get-due-work`, `find-published`,
+3. **Rovo and MCP.** A Rovo agent with two skills ([`shared-search`](app/skills/shared-search/SKILL.md) and
+   [`records-triage`](app/skills/records-triage/SKILL.md)) and eight actions. Five read-only actions are also MCP tools through `rovo:mcp`: `get-due-work`, `find-published`,
    `find-similar-requests`, `explain-deadline` and `get-request-brief`.
 
 ### What happens to each item
@@ -188,7 +213,7 @@ stateDiagram-v2
 | Jira Service Management | Requests by email and portal, public replies, internal notes, "Waiting for customer", the queue page (`jiraServiceManagement:queuePage`) |
 | Jira | Due date, issue links ("Shares records"), search tasks, issue properties indexed for JQL (`jira:entityProperty`), the request panel (`jira:issueContext`), the settings page (`jira:projectSettingsPage`) |
 | Confluence | The reading room: one page per published dataset or released set of records |
-| Rovo | The One Search agent (`rovo:agent`), the `records-triage` skill (`rovo:skill`), six actions (`action`) |
+| Rovo | The One Search agent (`rovo:agent`), the `shared-search` and `records-triage` skills (`rovo:skill`), eight actions (`action`) |
 | MCP | Five read-only tools (`rovo:mcp`) |
 | Forge platform | `trigger`, async events (`consumer`), Forge LLM (`llm`, Claude Haiku), KVS, UI Kit |
 
@@ -222,8 +247,9 @@ developer sites do not have Rovo; a Forge demo site does (`forge site provision`
    Click **Create search task**, attach any file to the new task, open the task and click **Release to 2 requests**.
    Tick "Publish in the reading room" and click **Release**. Each requester gets their own reply, and the
    footage request for 3:00 am stays open: it asks for different records.
-6. **Rovo:** on the Today page, click **Ask Rovo**, or open Rovo chat, choose the One Search agent
-   and ask "What's due this week, and what must go out today?".
+6. **Rovo:** best tried before step 5, while both shared searches are open. On the Today page click **Ask One Search**. The
+   agent answers "Which requests can one search answer?". Reply "Yes, start the red light video search.", then choose
+   **Confirm selected** on Rovo's review card. The new task is the one step 5 releases.
 7. **MCP (optional):** a site admin turns the tools on in Atlassian Administration: **Apps → Sites → your site →
    Connected apps → One Search → View app details → Expose tools to MCP-compatible apps → Enable tools →
    Enable**. Then add
@@ -255,7 +281,8 @@ that judges get (3.2.0 to 3.7.0). The walkthrough and every `forge logs` line ar
 | The next request for that footage, raised in the customer portal | Ready 6.7 s after it arrived, answered with the page |
 | Rovo agent and MCP | The agent answered three questions with three actions; an MCP client called all five tools under their production names |
 | Forge LLM for one judge run | 23 calls, about $0.03 (split median 1.3 s, check median 1.1 s); Rovo and MCP make none |
-| Unit tests, `forge lint`, production 3.11.0 | 76 of 76 pass; no issues; eligible for Runs on Atlassian |
+| The agent starts a shared search (3.18.0, 22 Dec) | 35 s from its first lookup to the task; one task for two requests after **Confirm selected** |
+| Unit tests, `forge lint`, production 3.18.0 | 76 of 76 pass; no issues; eligible for Runs on Atlassian |
 
 ## Run it yourself
 
@@ -338,7 +365,7 @@ Requester names are dropped when the logs are read. Bulk request text stays out 
 ## Repository layout
 
 ```
-app/                Forge app: manifest.yml, src/, test/, skills/records-triage/SKILL.md
+app/                Forge app: manifest.yml, src/, test/, skills/ (shared-search, records-triage)
   src/core/         pure logic: deadlines, calendars, jurisdictions, split, match, coverage, outcomes, letters, views
   src/forge/        Atlassian calls: Jira, JSM, Confluence, Forge LLM, settings, the pipeline, actions
   src/frontend/     UI Kit screens: request panel, Today page, settings

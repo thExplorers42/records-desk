@@ -1,14 +1,21 @@
-# Production deploys on 21 Dec 2026 (UTC). Latest first. Read back at 23:35 with `forge deploy list -e production`
+# Production deploys on 21 and 22 Dec 2026 (UTC). Latest first. Read back on 22 Dec with `forge deploy list -e production`
 # (contributor column left out; the version numbers are from each deploy's output), `forge eligibility -e production`
 # and `forge install list` (site name left out).
 #
 # forge eligibility -e production:
-ℹ The version of your app [3.11.0] that's deployed to [production] is eligible for the Runs on Atlassian program.
+ℹ The version of your app [3.18.0] that's deployed to [production] is eligible for the Runs on Atlassian program.
 #
 # forge install list:
 # 8d0ff045-631b-43a7-95ee-d591cc7a4c4e │ production │ Site │ <demo site>: Jira (required), <demo site>: Confluence │ 3 │ Up-to-date
 #
 # forge deploy list -e production (every deploy: major version 3, status Success):
+#   2026-12-22T00:56:45Z  3.18.0 the plan and Rovo's card use the same full title as the task
+#   2026-12-22T00:50:23Z  3.17.0 Rovo's card names the requests and records, checked against the plan
+#   2026-12-22T00:45:07Z  3.16.0 "Ask One Search" on the Today page
+#   2026-12-22T00:40:49Z  3.15.0 plan-search, start-search and the shared-search skill
+#   2026-12-22T00:29:47Z  3.14.0 polish from the production check
+#   2026-12-22T00:10:27Z  3.13.0 Today table spacing
+#   2026-12-21T23:40:40Z  3.12.0 the polish pass (D55)
 #   2026-12-21T23:12:22Z  3.11.0 chart labels that fit, the shared-search map drawn when its tab opens (UI-UPGRADE.md)
 #   2026-12-21T23:05:11Z  3.10.0 the new name, One Search (DECISIONS.md D54)
 #   2026-12-21T23:01:15Z  3.9.0  the UI upgrade: new Today page, panel, settings and first-run tour

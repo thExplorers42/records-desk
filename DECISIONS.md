@@ -259,3 +259,12 @@ The user set a gate: nothing messy, unfinished or haphazard. Production 3.12.0 d
 tabs, two table columns, the panel's progress tracker and the settings page's fact boxes, because each repeated something
 already on the screen. "Asked again" went with them: look-alike pairs show in the request panel and in Shared searches.
 Details in UI-UPGRADE.md. No new scopes, no reinstall.
+
+## D56 (2026-12-22 01:20 UTC): the agent starts a shared search, and Rovo's own card is the confirmation
+The user chose Best Agents as the one bonus. The agent now does the app's core job in chat: overlaps, a plan, a yes, one task.
+- **Two actions, not one.** `plan-search` reads; `start-search` creates and is declared a create action, so Rovo shows its review card.
+  Checked on production: a card for `start-search`, none for the read actions.
+- **The card must be readable.** Its first version showed a plan ID, which nobody can check. It now names the requests and the records.
+  The app compares both with the plan it showed that person (30 minutes, one use) and refuses anything else.
+- **MCP stays read-only** (five tools), so no other client can create a task.
+- The film shows this run in its first minute. Proof: submission/proof/rovo-shared-search-production-2026-12-22.txt.

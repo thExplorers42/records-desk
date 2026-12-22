@@ -1,5 +1,8 @@
 # Demo film: story brief, script and shot list (One Search)
 
+> **Film from [SHOOT-SCRIPT.md](SHOOT-SCRIPT.md).** This is the earlier plan, kept for its story notes. The shots changed: the Rovo
+> agent run now comes in the first minute, and some labels below are from before the redesign.
+
 The film for Devpost: under 3:00, story first, recorded on the demo site by a person (or by the video step in the
 finish plan). Nothing is uploaded by the agent. Written with the story-first-demo-film method; hand it to the
 recording and editing step (hackathon-demo-video).

@@ -132,6 +132,7 @@ sequenceDiagram
 | A search task's waiting requests and release record | Issue property on the task |
 | "One Search is on for this project" | Project property `records-desk-project` (also the panel's display condition) |
 | Settings per project (jurisdiction, time zone, closures, reading room, AI on/off) | Forge KVS |
+| A shared-search plan the agent showed (one person, one use, 30 minutes) | Forge KVS |
 | The reading room index (published records, in chunks), model split and check caches, the link type id | Forge KVS |
 | Published datasets and released records | Confluence pages in the reading-room space |
 | Requester messages | JSM public replies; the app's notes are internal notes |
@@ -147,8 +148,9 @@ sequenceDiagram
 | `jira:projectSettingsPage` | `records-desk-settings` | One-click setup with sample data; jurisdiction, time zone, closures, reading room, AI |
 | `jira:entityProperty` | `records-desk-index` | JQL aliases over the request state |
 | `rovo:agent` | `records-desk-agent` | The One Search agent |
+| `rovo:skill` | `shared-search` | Find requests one search can answer, plan it, start it on request (`app/skills/shared-search/SKILL.md`) |
 | `rovo:skill` | `records-triage` | Reusable triage skill (`app/skills/records-triage/SKILL.md`) |
-| `action` | six keys | `get-due-work`, `find-published`, `find-similar-requests`, `explain-deadline`, `get-request-brief`, `prepare-request` |
+| `action` | eight keys | `plan-search` (read), `start-search` (create: Rovo asks the person to confirm), `get-due-work`, `find-published`, `find-similar-requests`, `explain-deadline`, `get-request-brief`, `prepare-request` |
 | `rovo:mcp` | `records-desk-mcp` | The five read-only actions as MCP tools |
 | `llm` | `records-llm` | Forge LLM, Claude models |
 

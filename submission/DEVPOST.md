@@ -14,7 +14,7 @@ README.md).
 - **Tagline:** Every public-records request prepared the moment it arrives, in the Jira Service Management you
   already run. You check it and send it.
 - **Category:** Apps for Business Teams (public-records offices of cities, counties and universities)
-- **Bonus prizes:** Best Agents; Best app with Atlassian MCP
+- **Bonus prize:** Best Agents (the form takes one)
 - **Video:** *(human: YouTube link)*
 - **Install link:** [Install One Search (production)](https://developer.atlassian.com/console/install/d6488451-8ff1-424f-8813-72b963453509?signature=AYABeAu%2BZRV9BBMeqLsNQjVi6KYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBnE6NFW3OKv%2FMjcMs9lP0EAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOCPavY1rxt3KqbShwIBEIA7YfOFpCfr3jC3AAWsk3vcGISRJppzjFqibp4IeMiS4nNa7YECYrzTCQSFK2P0RGC%2BtpdrewCCNOEeXM4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHLwl2ASsMgrSy%2FBGywKDxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMg25rwSUzSn34ZLHKAgEQgDtI%2BWdJDv5brei4ci8zApQ6ThRD0dMHsbvLsdAy1LAVjhDDCYpbWYDcVV9F5mRX5Zzhd2aLRPxTg9pRwQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAeEansp1eS%2F70EHTZyoCQjgAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy1ab07XG4lPLEg2zUCARCAOx7bE4wpEmdMbKxLEPnSPm4emhbCz9URHFcjYgemxVSiZNbVrug%2BxAD1mZ5sAdxLTFlB42DLyePqBKEwAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOACJNtR1X0uD5YkIWewpTX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIaOqDIfBcKgMj%2FEv7HER2POEYO7BHD9odEzdl6en2x9k%2B%2FclbUgvqtKkX7ltfHQ8UYVBOaPDblxDiHkR1PVIQIkC4%3D&product=jira&product=confluence)
 - **Repository:** *(human: link, if published)*
@@ -80,7 +80,7 @@ Then the work moves at the officer's pace:
   can publish the records as a reading-room page. The next request for them is answered with a link.
 - **Today**, under Queues: what is due soon, what can be sent, who we are waiting for, shared searches, look-alike
   requests, and what was answered.
-- **Ask in Rovo:** "What's due this week, and what must go out today?"
+- **Ask in Rovo:** "Which requests can one search answer?" The agent finds the overlaps, and starts one task after your yes.
 
 Nothing reaches a requester without a person's click. One Search gives no legal advice, never labels a request as
 "AI-written", and never treats a look-alike request as a reason to refuse.
@@ -99,7 +99,7 @@ site on 21 Dec 2026. Times, answers and `forge logs` lines are in the repository
 - The 3:00 am request for the same corner stayed separate. The next request for the 4:00 am footage, raised in the
   customer portal, was answered with the page 6.7 s after it arrived.
 - One judge run makes 23 Forge LLM calls, about $0.03 (split median 1.3 s, check median 1.1 s). Rovo and MCP make
-  none. 76 of 76 unit tests pass; `forge lint` is clean; production 3.11.0 is eligible for Runs on Atlassian.
+  none. 76 of 76 unit tests pass; `forge lint` is clean; production 3.18.0 is eligible for Runs on Atlassian.
 
 ## How we built it (technology requirement)
 
@@ -127,39 +127,52 @@ Atlassian.
 - **Confluence:** the reading room, one page per published dataset or released set of records.
 - **UI Kit:** the request panel (`jira:issueContext`), the Today page (`jiraServiceManagement:queuePage`) and the
   settings page (`jira:projectSettingsPage`) with one-click setup and sample data.
-- **Rovo:** an agent, a skill and six actions; five read-only actions are also MCP tools (`rovo:mcp`).
+- **Rovo:** an agent, two skills and eight actions; five read-only actions are also MCP tools (`rovo:mcp`).
 - **Forge KVS:** settings and caches.
-- **Tests:** 72 unit tests (`npm test`), `forge lint` clean, and the judge steps walked by hand on the production
+- **Tests:** 76 unit tests (`npm test`), `forge lint` clean, and the judge steps walked by hand on the production
   install (`submission/proof/`).
 
 ## Bonus: Best Agents
 
-The **One Search** agent (`rovo:agent`) works for the records officer in Rovo chat, with a reusable skill
-(`rovo:skill` records-triage, an open [SKILL.md](../app/skills/records-triage/SKILL.md)) and six actions that any
-Rovo agent can use:
+Two people ask for the same camera footage in different words. The records officer clicks **Ask One Search** on the Today page, and
+the agent in Rovo is asked: "Which requests can one search answer?"
 
-| Action | What it answers |
+1. **It finds the overlaps.** The agent reads the office's due requests and answers with two plans: one search for the ticket
+   payment records (two requests), one for the red light footage (two requests), each with its due date.
+2. **It keeps a look-alike apart.** "PRR-180 is related but asks for a different time (3:00–3:30 am), so it requires a separate
+   search."
+3. **It waits for a person.** The officer types "Yes, start the red light video search." Rovo shows a review card naming the two
+   requests and the records. Nothing exists until **Confirm selected**.
+4. **One task.** "The search task PRR-193 has been started and now covers both PRR-181 and PRR-184", due on the earlier of the two
+   legal dates.
+
+![The One Search agent in Rovo: two plans, the review card, and the one task it created](devpost/gallery-5-today-and-rovo.png)
+
+That is a real run on production (22 Dec 2026, 01:00 UTC; 35 s from the agent's first lookup to the task). The transcript, screenshots and
+`forge logs` lines are in [rovo-shared-search-production-2026-12-22.txt](proof/rovo-shared-search-production-2026-12-22.txt).
+
+**What is built:** the agent (`rovo:agent`), two skills (`rovo:skill`: [shared-search](../app/skills/shared-search/SKILL.md) and
+[records-triage](../app/skills/records-triage/SKILL.md)) and eight actions that other Rovo agents can use too. Seven of them read or
+prepare; only `start-search` creates something.
+
+**Guard rails:** `start-search` accepts only a plan this person was shown in the last 30 minutes, word for word, and only once. It
+refuses if the requests changed since. The agent never sends anything to a requester: replies and releases are a person's click.
+
+| Action | What it does |
 |---|---|
-| Get due work | Requests due in the next N business days: due dates, items, whether the reply waiting to be sent is a full answer, a partial answer or an acknowledgement, and which must be answered or extended today |
+| Plan a shared search | The records, the requests one search would answer, and when the task would be due. Creates nothing |
+| Start one shared search | Creates that one task, after Rovo's review card |
+| Get due work | Requests due in the next days, and what must be answered or extended today |
+| Find similar requests | Open requests that want the same records, and why (place, date, time, wording) |
 | Find published records | Whether records are already in the reading room, with the link and why |
-| Find similar requests | Open requests that want the same records, and the reason (place, date, wording) |
-| Explain deadline | How one request's due date was calculated, step by step, with citations |
+| Explain deadline | How a due date was counted, step by step, with citations |
 | Get request brief | One request's items, outcomes, linked requests and reply status |
-| Prepare request again | Recompute a request's due date, items and matches |
+| Prepare request again | Recomputes a request's due date, items and matches |
 
-The **Today** page has an **Ask Rovo** button that opens Rovo chat with the agent and asks "What's due
-this week, and what must go out today?". On production (21 Dec 2026, 12:21 UTC) the agent called **Get due work** and
-answered from the real requests: "There are 12 requests due within the next 5 business days. One request is currently
-overdue and must be addressed immediately", with that request first under "Must go out today". Asked "Is speed camera
-violation data already published?", it called **Find published records** and named the dataset and why it matches.
-Asked "Why is PRR-160 due on that date?", it called **Explain deadline** and gave each step: "5 business days after
-receipt → Tue 29 Dec 2026", skipping Christmas Day, citing 5 ILCS 140/3(d). The answers, screenshots and `forge logs`
-lines are in `submission/proof/rovo-agent-production-2026-12-21.txt`.
+An earlier run (21 Dec 2026) checked Get due work, Find published records and Explain deadline the same way:
+`submission/proof/rovo-agent-production-2026-12-21.txt`.
 
-**Guard rails:** the agent never sends anything to a requester, gives no legal advice (it quotes the configured rule
-and its citation), and never describes a requester's motives.
-
-## Bonus: Best app with Atlassian MCP
+## Also: the same tools over Atlassian MCP
 
 The same five read-only tools are exposed to MCP clients through `rovo:mcp`: `get-due-work`, `find-published`,
 `find-similar-requests`, `explain-deadline` and `get-request-brief`. A records officer can ask Claude, ChatGPT or

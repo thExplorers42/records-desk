@@ -24,9 +24,9 @@ Anyone can ask a city for its records, such as video or data, and the law sets a
 
 ![A new request with its answer ready to send](devpost/gallery-4-next-request-answered.png)
 
-- Staff can ask Rovo, Atlassian's AI helper, what must go out today.
+- Staff can ask Rovo, Atlassian's AI helper, which requests one search can answer. Say yes, confirm, and it starts one task.
 
-![The Today page beside Rovo's answer](devpost/gallery-5-today-and-rovo.png)
+![Rovo finds the overlaps, asks for a confirmation, and creates one task](devpost/gallery-5-today-and-rovo.png)
 
 The screens show a demo site with real requests from Chicago's public logs, names removed. The last request and the released file are stand-ins. The City of Chicago is not a customer.
 
@@ -45,4 +45,6 @@ One app on Forge, Atlassian's app platform, working inside Jira Service Manageme
 
 ## Category and bonus
 
-Category: Apps for Business Teams. Bonus prizes: Best Agents, and Best app with Atlassian MCP.
+Category: Apps for Business Teams. Bonus prize: Best Agents.
+
+The One Search agent in Rovo finds requests that want the same records, keeps a look-alike with a different time apart, and shows a review card. Only after a person confirms does it create one search task for all of them. [See the real run](https://github.com/thexplorers42/records-desk/blob/main/submission/proof/rovo-shared-search-production-2026-12-22.txt).

@@ -1,13 +1,13 @@
 # STATUS: records-requests ("One Search")
 
-**2026-12-21 23:40 UTC. Renamed by the user from Records Desk to One Search; repo, app ID and project keys unchanged.**
-- **Production 3.12.0** has the UI upgrade and polish pass (UI-UPGRADE.md, D55). 75 of 75
-  tests pass, `forge lint` is clean, eligible for Runs on Atlassian.
-- **Not yet checked live on 3.12.0:** every screen; the browser check is queued.
-- **Theme:** submission/THEME.md; diagrams and video cards (submission/cards/) follow it.
-- **Still showing the old UI and name:** gallery-1 to 5 (submission/devpost, submission/gallery) and submission/usage.
-- **Before recording:** the demo project PRR needs its reset (`scripts/demo-reset.sh PRR`). Not done yet.
-- **Film:** the user records it from submission/SHOOT-SCRIPT.md.
+**2026-12-22 01:30 UTC. Renamed by the user from Records Desk to One Search; repo, app ID and project keys unchanged.**
+- **Production 3.18.0**: every screen checked on real screenshots; 76 of 76 tests pass, `forge lint` clean, eligible for Runs on
+  Atlassian, no scope change since the install. MCP tools are on (five listed).
+- **Bonus: Best Agents.** The agent run is proven on production (submission/proof/rovo-shared-search-production-2026-12-22.txt, D56).
+- **Images:** gallery, usage and after-screenshots retaken with the new design and name.
+- **Demo project PRR is reset and ready to film:** 13 examples and the six-item letter (PRR-194 to PRR-207), all prepared, both shared
+  searches "Not started".
+- **Left for a person:** film from submission/SHOOT-SCRIPT.md, upload it, submit the Devpost form.
 
 Everything below was written before the rename.
 
