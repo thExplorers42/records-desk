@@ -18,7 +18,7 @@ flowchart LR
     end
     subgraph FORGE["Forge app, runs on Atlassian"]
         ACT["`**Actions**
-        read-only tools`"]
+        find, plan, start a search`"]
         PREP["`**Prepare on arrival**
         trigger, queue, worker`"]
         LLM["`**Forge LLM**
@@ -33,7 +33,7 @@ flowchart LR
     UI ==>|"Release and publish:<br/>a person clicks"| ROOM
     UI ==>|"Send reply:<br/>a person clicks"| ISSUE
     ROVO <--> ACT
-    ACT -.->|"reads requests and<br/>the reading room"| SITE
+    ACT -.->|"reads, and starts a search<br/>once a person confirms"| SITE
     ROOM -->|"published records"| PREP
     ISSUE <-->|"due date, items,<br/>reply draft"| PREP
     PREP <-->|"split and check"| LLM

@@ -1,5 +1,7 @@
 # One Search: submission pack (Codegeist 2026)
 
+> The form is filled from the shorter final texts (story, captions, answers) prepared for it on 22 Dec. This pack is the longer source.
+
 Prepared 21 Dec 2026 for the Devpost form, the GitHub repo and the YouTube upload. Nothing here has been published.
 Everything below is ready to paste; items marked **HUMAN** need the user's accounts or decision.
 
@@ -115,7 +117,7 @@ Nothing goes out until the records officer clicks.
 
 ## How we built it
 
-![Architecture. People: the requester, the records officer and an MCP client such as Claude. On the Atlassian site: Jira Service Management (requests by email or portal), the One Search screens (request panel, Today page, settings), the Confluence reading room, and Rovo (agent and MCP server). In the Forge app, which runs on Atlassian: prepare on arrival (trigger, queue, worker), read-only actions, Forge LLM (Claude Haiku) and Forge KVS. Send reply and Release and publish happen only when a person clicks.](devpost/diagram-architecture.png)
+![Architecture. People: the requester, the records officer and an MCP client such as Claude. On the Atlassian site: Jira Service Management (requests by email or portal), the One Search screens (request panel, Today page, settings), the Confluence reading room, and Rovo (agent and MCP server). In the Forge app, which runs on Atlassian: prepare on arrival (trigger, queue, worker), actions that find, plan and start a search once a person confirms, Forge LLM (Claude Haiku) and Forge KVS. Send reply and Release and publish happen only when a person clicks.](devpost/diagram-architecture.png)
 
 One Forge app (Node.js 24) on Jira Service Management, Jira and Confluence. A trigger and an async worker prepare
 each request. Forge LLM (Claude Haiku) splits letters; every item must quote the letter. Deadlines are cited data.

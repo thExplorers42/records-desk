@@ -221,4 +221,4 @@ ask. The city looks once.", the GitHub link). Fade 300 ms, no other motion. Colo
 > [If used: "Voice: AI, made with <tool>." "Music: <track, artist, licence>."]
 
 **Settings:** Public (the rules ask for a public video), not made for kids, thumbnail
-`submission/devpost/youtube-thumbnail-1280x720.png`. Then put the link in README.md and the Devpost video field.
+`submission/devpost/thumbnail-youtube.png`. Then put the link in README.md and the Devpost video field.
