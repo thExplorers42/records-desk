@@ -181,6 +181,7 @@ say it can start a search. (The entry's one bonus is Best Agents, so this shot i
       summary `Red light camera video, Fullerton & Narragansett`; description `Requesting the red light camera video for Fullerton Ave
       and Narragansett Ave on September 16, 2019, between 4:00 and 4:30 AM, for an insurance claim.` Wait about 10 s.
       Send it only after the release, or there is no page to match.
+      Do this off camera: the form shows your name and email.
 
 **Screen**
 - [ ] 1920×1080, browser zoom 110%, sidebar collapsed after shot 4 (it lists other apps on the shared site).
