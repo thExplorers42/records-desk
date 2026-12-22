@@ -2,11 +2,11 @@ import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
   Box, Button, ButtonGroup, Code, DatePicker, DynamicTable, EmptyState, Heading, HelperMessage, Icon, Inline, Label, Link,
   Lozenge, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle, ModalTransition, Pressable, ProgressBar,
-  ProgressTracker, SectionMessage, Select, Stack, Tab, TabList, TabPanel, Tabs, TagGroup, Tag, Text, Textfield,
+  ProgressTracker, SectionMessage, Select, Stack, Tab, TabList, TabPanel, Tabs, TagGroup, Tag, Textfield,
   Toggle, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { Card, ClockStrip, Problem, Tour, Waiting, flag, useTour } from './kit.jsx';
+import { Text, Card, ClockStrip, Problem, Tour, Waiting, flag, useTour } from './kit.jsx';
 
 const pane = xcss({ paddingBlock: 'space.300', width: '100%', maxWidth: '760px' });
 const linkStyle = xcss({ padding: 'space.0', backgroundColor: 'color.background.neutral.subtle' });
@@ -67,7 +67,7 @@ function Setup({ data, progress, onSetup, onLetter, onAbout, busy }) {
         </Stack>
         {progress ? <ProgressTracker label="Setup progress" items={items} /> : null}
         {running && of ? <Stack space="space.050"><ProgressBar value={n / of} ariaLabel={`${label[at]}: ${progress.detail}`} /><Text size="small" color="color.text.subtle">{`${label[at]}: ${progress.detail}`}</Text></Stack> : null}
-        {progress?.step === 'error' ? <SectionMessage appearance="error" title="Setup stopped"><Text>{progress.error}</Text><Text>Set up again to continue where it stopped.</Text></SectionMessage> : null}
+        {progress?.step === 'error' ? <SectionMessage appearance="error" title="Setup stopped"><Text>{`${progress.error} Set up again to continue where it stopped.`}</Text></SectionMessage> : null}
         <Inline space="space.150" alignBlock="center" shouldWrap>
           {done
             ? <Button appearance="primary" iconBefore="email" isDisabled={Boolean(busy)} onClick={onLetter}>{busy === 'letter' ? 'Sending…' : 'Send a test request'}</Button>
@@ -110,7 +110,7 @@ const JQL = [
 const TOUR = [
   {
     title: 'Pick the law, get the due dates',
-    text: 'Choose your jurisdiction and office hours under General. Every request gets a due date from that rule, with holidays counted.',
+    text: 'Choose your jurisdiction under General. Every request gets its due date from that law, skipping weekends and holidays when the law does.',
     picture: <ClockStrip clock={{ skips: [], used: 1, total: 3, days: [['Wed', 9, 'received'], ['Thu', 10, 'today'], ['Fri', 11, 'left'], ['Mon', 14, 'left']].map(([dow, num, state], i) => ({ date: String(i), dow, num, state, due: i === 3, gap: i === 3 })) }} />,
   },
   {
@@ -252,7 +252,7 @@ function App() {
               <Stack space="space.200">
                 <Heading size="small">Office</Heading>
                 <Field label="Office name" id="rd-office" help="Signs every reply.">
-                  <Inline space="space.100">
+                  <Inline space="space.100" alignBlock="center">
                     <Textfield id="rd-office" value={office} onChange={(e) => setOffice(e.target.value)} />
                     <Button isDisabled={!office.trim() || office === s.office || busy === 'save'} onClick={() => save({ office: office.trim() }, 'Saved')}>Save</Button>
                   </Inline>
@@ -306,7 +306,7 @@ function App() {
                   primaryAction={<Button appearance="primary" isDisabled={working} onClick={() => run('room', 'settings.setupReadingRoom', { create: true }, load)}>{busy === 'room' ? 'Creating…' : 'Create reading room'}</Button>}
                 />
                 <Field label="Use an existing space" id="rd-space">
-                  <Inline space="space.100">
+                  <Inline space="space.100" alignBlock="center">
                     <Textfield id="rd-space" placeholder="Space key" value={spaceKey} onChange={(e) => setSpaceKey(e.target.value)} />
                     <Button isDisabled={!spaceKey.trim() || working} onClick={() => run('room', 'settings.setupReadingRoom', { spaceKey: spaceKey.trim(), create: false }, load)}>Use space</Button>
                   </Inline>
@@ -342,7 +342,7 @@ function App() {
                   {data.sources.count < data.datasetTotal ? <Button isDisabled={working || setupRunning} onClick={() => runChunked('seed', 'settings.seedReadingRoom', (r) => `${r.total - r.remaining} of ${r.total}`)}>{busy?.startsWith('seed') ? `Adding… ${label('seed') || ''}`.trim() : 'Add published datasets'}</Button> : null}
                   {s.enabled ? <Button isDisabled={working} onClick={() => run('letter', 'settings.sendSampleLetter', {})}>{busy === 'letter' ? 'Sending…' : 'Send a test request'}</Button> : null}
                 </Inline>
-                <Pressable xcss={linkStyle} onClick={() => setAbout(true)}><Text as="span" size="small" color="color.link" align="start">About the example data</Text></Pressable>
+                <Inline><Pressable xcss={linkStyle} onClick={() => setAbout(true)}><Text size="small" color="color.link">About the example data</Text></Pressable></Inline>
               </Stack>
             </Card>
           </Box>

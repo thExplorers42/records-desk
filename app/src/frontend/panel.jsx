@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ForgeReconciler, {
-  Box, Stack, Inline, Text, Heading, Icon, Lozenge, Button, Link, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle,
+  Box, Stack, Inline, Heading, Icon, Lozenge, Button, Link, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle,
   ModalTransition, Popup, SectionMessage, TextArea, Textfield, Select, DatePicker, Label,
-  Checkbox, Pressable, List, ListItem, xcss,
+  Checkbox, Pressable, xcss,
 } from '@forge/react';
 import { invoke, view } from '@forge/bridge';
-import { ClockStrip, MixBar, OUTCOME, Problem, Tour, Waiting, flag, useTour } from './kit.jsx';
+import { Text, ClockStrip, MixBar, OUTCOME, Problem, Tour, Waiting, flag, useTour } from './kit.jsx';
 
 // Pressable is filled grey by default in Jira; a list row is clear until hovered.
 const rowStyle = xcss({
@@ -18,12 +18,6 @@ const rowStyle = xcss({
 const linkStyle = xcss({ padding: 'space.0', backgroundColor: 'color.background.neutral.subtle' });
 const menuStyle = xcss({ padding: 'space.075', width: '200px' });
 const menuRow = xcss({ width: '100%', paddingBlock: 'space.100', paddingInline: 'space.150', borderRadius: 'radius.small', textAlign: 'left', backgroundColor: 'color.background.neutral.subtle', ':hover': { backgroundColor: 'color.background.neutral.subtle.hovered' } });
-const quoteStyle = xcss({
-  paddingInlineStart: 'space.150',
-  borderInlineStartWidth: 'border.width.outline',
-  borderInlineStartStyle: 'solid',
-  borderInlineStartColor: 'color.border',
-});
 const cardStyle = xcss({
   padding: 'space.150',
   borderRadius: 'radius.large',
@@ -58,9 +52,9 @@ function ago(iso) {
 function Reasons({ reasons }) {
   if (!reasons?.length) return null;
   return (
-    <List type="unordered">
-      {reasons.map((r, i) => <ListItem key={i}><Text size="small" color="color.text.subtle">{r}</Text></ListItem>)}
-    </List>
+    <Stack space="space.050">
+      {reasons.map((r, i) => <Text key={i} size="small" color="color.text.subtle">{r}</Text>)}
+    </Stack>
   );
 }
 
@@ -89,7 +83,7 @@ function ItemModal({ item, busy, onClose, onSave, onCreateTask }) {
         <Stack space="space.200">
           <Stack space="space.050">
             <Text size="small" weight="semibold">In the requester's words</Text>
-            <Box xcss={quoteStyle}><Text color="color.text.subtle">{item.quote}</Text></Box>
+            <Box><Text color="color.text.subtle">{item.quote}</Text></Box>
           </Stack>
           {item.source || item.partial || item.helpful || item.shared || item.sharedBy?.length || item.related?.length ? (
             <Box xcss={cardStyle}>
@@ -210,13 +204,18 @@ function DeadlineModal({ data, busy, onClose, onReceived, onTrack }) {
       </ModalHeader>
       <ModalBody>
         <Stack space="space.300">
-          <ClockStrip clock={data.clock} tone={data.due.tone} />
+          <ClockStrip clock={data.clock} tone={data.due.tone} note={false} />
           <Stack space="space.150">
             {data.steps.map((s, i) => (
               <Inline key={i} space="space.150" alignBlock="start">
                 <Icon glyph={i === 0 ? 'email' : i === data.steps.length - 1 ? 'flag' : 'calendar'} label="" color="color.icon.subtle" />
-                <Stack space="space.0">
-                  <Text>{s.text}</Text>
+                <Stack space="space.025">
+                  {i === 0 && !changing ? (
+                    <Inline space="space.100" alignBlock="center" shouldWrap>
+                      <Text>{`Received ${data.received.label}`}</Text>
+                      <Button spacing="compact" onClick={() => setChanging(true)}>Change received date</Button>
+                    </Inline>
+                  ) : <Text>{s.text}</Text>}
                   {s.citation ? <Text size="small" color="color.text.subtlest">{s.citation}</Text> : null}
                 </Stack>
               </Inline>
@@ -233,12 +232,7 @@ function DeadlineModal({ data, busy, onClose, onReceived, onTrack }) {
                 <Button appearance="subtle" onClick={() => { setDate(data.received.date); setChanging(false); }}>Cancel</Button>
               </Inline>
             </Stack>
-          ) : (
-            <Inline space="space.100" alignBlock="center" shouldWrap>
-              <Text>{`Received ${data.received.label}`}</Text>
-              <Button spacing="compact" onClick={() => setChanging(true)}>Change received date</Button>
-            </Inline>
-          )}
+          ) : null}
           {data.law.tracks.length ? (
             <Stack space="space.050">
               <Label labelFor="rd-track">Handled as</Label>
@@ -433,15 +427,15 @@ function ItemRow({ item, onOpen }) {
     <Pressable onClick={onOpen} xcss={rowStyle}>
       <Stack space="space.050">
         <Inline spread="space-between" alignBlock="start" space="space.100">
-          <Text as="span" weight="medium" maxLines={2} align="start">{`${item.n}. ${item.title}`}</Text>
+          <Text as="span" weight="medium" align="start">{`${item.n}. ${item.title}`}</Text>
           <Box><Lozenge appearance={toneOf(item)}>{item.outcomeLabel}</Lozenge></Box>
         </Inline>
-        {item.outcome === 'published' && ref && ref.title.toLowerCase() !== item.title.toLowerCase() ? <Text as="span" size="small" color="color.text.subtle" align="start" maxLines={1}>{ref.title}</Text> : null}
-        {(item.outcome === 'search' || item.outcome === 'shared') && item.partial ? <Text as="span" size="small" color="color.text.subtle" align="start" maxLines={2}>{item.partlyPublished ? `${item.partial.title} · the rest needs a search` : `Part published: ${item.partial.title}`}</Text> : null}
+        {item.outcome === 'published' && ref && ref.title.toLowerCase() !== item.title.toLowerCase() ? <Text as="span" size="small" color="color.text.subtle" align="start">{ref.title}</Text> : null}
+        {(item.outcome === 'search' || item.outcome === 'shared') && item.partial ? <Text as="span" size="small" color="color.text.subtle" align="start">{item.partlyPublished ? `${item.partial.title} · the rest needs a search` : `Part published: ${item.partial.title}`}</Text> : null}
         {item.outcome === 'shared' && item.shared ? <Text as="span" size="small" color="color.text.subtle" align="start">{`Same records as ${item.shared.issueKey} item ${item.shared.n}`}</Text> : null}
         {item.sharedBy?.length ? <Text as="span" size="small" color="color.text.subtle" align="start">{`Also asked in ${item.sharedBy.map((s) => s.issueKey).join(', ')}`}</Text> : null}
-        {item.outcome === 'clarify' ? <Text as="span" size="small" color="color.text.subtle" align="start" maxLines={2}>{item.question}</Text> : null}
-        {item.outcome === 'done' && item.doneNote ? <Text as="span" size="small" color="color.text.subtle" align="start" maxLines={2}>{item.doneNote}</Text> : null}
+        {item.outcome === 'clarify' ? <Text as="span" size="small" color="color.text.subtle" align="start">{item.question}</Text> : null}
+        {item.outcome === 'done' && item.doneNote ? <Text as="span" size="small" color="color.text.subtle" align="start">{item.doneNote}</Text> : null}
         {item.searchTask ? <Text as="span" size="small" color="color.text.subtle" align="start">{`Search task ${item.searchTask}`}</Text> : null}
       </Stack>
     </Pressable>
@@ -514,7 +508,7 @@ function Request({ data, setData, reload, startTour }) {
           {data.lastReply ? (
             <Stack space="space.050">
               <Text size="small" weight="semibold">{`Requester replied ${data.lastReply.label}`}</Text>
-              <Box xcss={quoteStyle}><Text size="small" maxLines={4}>{data.lastReply.text}</Text></Box>
+              <Box><Text size="small" maxLines={4}>{data.lastReply.text}</Text></Box>
             </Stack>
           ) : null}
           {data.reply.sendable ? <Button appearance={data.sent.length && data.stage === 'searching' ? 'default' : 'primary'} shouldFitContainer onClick={() => setModal({ type: 'reply' })} isDisabled={busy}>Review reply</Button> : null}

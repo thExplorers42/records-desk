@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ForgeReconciler, {
   Box, Button, ButtonGroup, DynamicTable, EmptyState, Frame, Heading, Inline, Link, Lozenge,
-  ModalTransition, Stack, StackBarChart, Tab, TabList, TabPanel, Tabs, Text, xcss,
+  ModalTransition, Stack, StackBarChart, Tab, TabList, TabPanel, Tabs, xcss,
 } from '@forge/react';
 import { events, invoke, router, rovo } from '@forge/bridge';
-import { Card, MixBar, Problem, Tour, Waiting, flag, mixText, useTour } from './kit.jsx';
+import { Text, Card, MixBar, Problem, Tour, Waiting, flag, mixText, useTour } from './kit.jsx';
 
 const pad = xcss({ paddingBlock: 'space.200', width: '100%' });
 const side = xcss({ width: '38%', minWidth: '290px', flexGrow: 1 });
@@ -41,7 +41,7 @@ function Requests({ rows, title, description }) {
         key: r.key,
         cells: [
           { key: 'key', content: keyCell(r.key) },
-          { key: 'summary', content: <Stack space="space.025"><Text>{r.summary}</Text><Box><Text size="small" color="color.text.subtle">{mixText(r.mix)}</Text></Box></Stack> },
+          { key: 'summary', content: <Stack space="space.025"><Text>{r.summary}</Text><Text size="small" color="color.text.subtle">{mixText(r.mix)}</Text></Stack> },
           { key: 'due', content: <Stack space="space.025"><Text>{day(r.dueLabel)}</Text><Box><Lozenge appearance={r.tone}>{r.daysLabel}</Lozenge></Box></Stack> },
           { key: 'stage', content: <Text>{r.stageLabel}</Text> },
         ],

@@ -1,10 +1,16 @@
 // Pieces the three screens share: cards, the item bar, facts, and the first-run tour.
 import React, { useState } from 'react';
 import {
-  Box, Button, Heading, Inline, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle, SectionMessage, Spinner, Stack, Text,
+  Box, Button, Heading, Inline, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle, SectionMessage, Spinner, Stack, Text as ForgeText,
   xcss,
 } from '@forge/react';
 import { invoke, showFlag } from '@forge/bridge';
+
+/**
+ * Text without the margin that Jira and Forge add between paragraphs, so every gap comes from the Stack around it.
+ * Use it for all text on the three screens.
+ */
+export const Text = (props) => <ForgeText as="span" {...props} />;
 
 export const card = xcss({
   padding: 'space.200',
@@ -156,9 +162,9 @@ const DAY_LOOK = {
 const DUE_LOOK = { default: ['color.background.success', 'color.text.success', 'color.border.success'], moved: ['color.background.warning', 'color.text.warning', 'color.border.warning'], removed: ['color.background.danger.bold', 'color.text.inverse', 'color.border.danger'] };
 
 /** One box per day that counts, from the day the request arrived to its due date. Days off show as a gap. */
-export function ClockStrip({ clock, tone = 'default' }) {
+export function ClockStrip({ clock, tone = 'default', note = true }) {
   if (!clock) return null;
-  const skipped = clock.skips.length ? `Skips ${clock.skips.map((s) => `${s.label} (${s.name})`).join(', ')}` : null;
+  const skipped = note && clock.skips.length ? `Skips ${clock.skips.map((s) => `${s.label} (${s.name})`).join(', ')}` : null;
   if (!clock.days) {
     const pct = Math.min(100, Math.max(0, Math.round((clock.used / Math.max(1, clock.total)) * 100)));
     return (
@@ -188,7 +194,9 @@ export function ClockStrip({ clock, tone = 'default' }) {
                 paddingBlock: 'space.050',
                 borderRadius: 'radius.small',
                 backgroundColor: look.bg,
-                ...(d.due ? { borderWidth: 'border.width', borderStyle: 'solid', borderColor: due[2] } : {}),
+                borderWidth: 'border.width',
+                borderStyle: 'solid',
+                borderColor: d.due ? due[2] : 'color.border.inverse',
                 textAlign: 'center',
               })}
             >
