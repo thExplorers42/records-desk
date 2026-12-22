@@ -246,13 +246,17 @@ export async function sendExtension(issueKey, { reason, until, text } = {}, acco
 
 // ---- Shared searches -----------------------------------------------------------------------------------------
 
+// The task, the plan and any page published say which records: place, date and time, not only "video footage".
+const searchTitle = (ask) => anchorTitle(ask.label || ask.text, fingerprint(ask.text || ''));
+
 /** What createSearchTask would do for a request, without doing it (the Rovo action shows this first). */
 export async function planSearch(issueKey, n) {
   const { state } = await load(issueKey);
   if (!state?.asks) return { message: 'This request has not been prepared yet.' };
   const requests = await openRequests(await enabledProjects());
   const others = requests.filter((r) => r.issueKey !== issueKey).map((r) => ({ issueKey: r.issueKey, state: r.state }));
-  return searchChoice(issueKey, state, [{ issueKey, state }, ...others], n);
+  const choice = searchChoice(issueKey, state, [{ issueKey, state }, ...others], n);
+  return choice.ask ? { ...choice, title: searchTitle(choice.ask) } : choice;
 }
 
 export async function createSearchTask(issueKey, askId) {
@@ -274,8 +278,7 @@ export async function createSearchTask(issueKey, askId) {
   const type = taskIssueType(project);
   if (!type) throw new UserError('This project has no task issue type for search tasks.');
   const due = earliestDue(group);
-  // The task and any page published from it say which records: place, date and time, not only "video footage".
-  const title = anchorTitle(ask.label || ask.text, fingerprint(ask.text || ''));
+  const title = searchTitle(ask);
   const summary = `Search: ${title}`.slice(0, 250);
   const desc = [
     { type: 'p', text: `Records to gather: ${ask.text}` },

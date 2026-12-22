@@ -233,7 +233,7 @@ export async function planSharedSearch(payload, context) {
     if (!seen || seen.__status) return fail('Another request for these records is in a project you cannot open. Ask someone who can see both to start the search.');
   }
   const keys = group.map((g) => g.issueKey).sort();
-  const records = ask.label || ask.text;
+  const records = choice.title;
   await kvs.set(planKeyOf(who, keys), { issueKey, n: ask.n, keys, records, at: Date.now() });
   const first = group.find((g) => g.due);
   return {
