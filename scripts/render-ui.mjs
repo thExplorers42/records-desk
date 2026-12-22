@@ -10,7 +10,7 @@
 // fixtures, and the component tree UI Kit sends to the host is saved to .dev/ui/<case>.json (drawn with Atlaskit by
 // scripts/preview/shoot.mjs) and as a readable outline in .dev/ui/<case>.txt. It catches runtime errors and shows what
 // a clerk would read and click. The host's own frame and styling are approximated, not reproduced.
-import { releaseNotice, toText } from '../app/src/core/letters.js';
+import { noRecordsNotice, releaseNotice, toText } from '../app/src/core/letters.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -116,6 +116,10 @@ function derived(fixtures) {
       text: toText(releaseNotice({ ask: { n: w.n, label: w.label, text: w.askText }, files: task.files.map((f) => f.filename), office })),
     }));
     out['panel:task-open'] = { 'panel.load': { ...task, waiting, previews, releasedAll: false, page: null } };
+    // The same task with nothing attached, and after "No records found" has been sent.
+    const none = waiting.map((w) => ({ issueKey: w.issueKey, text: toText(noRecordsNotice({ ask: { n: w.n, label: w.label, text: w.askText }, office })) }));
+    out['panel:task-nofile'] = { 'panel.load': { ...task, waiting, files: [], previews: none, releasedAll: false, page: null } };
+    out['panel:task-none'] = { 'panel.load': { ...task, waiting: waiting.map((w) => ({ ...w, released: true })), files: [], previews: [], releasedAll: true, page: null, nothingFound: true } };
   }
   for (const [name, from, fn] of [['panel:tour', 'panel:PRR-163', 'panel.load'], ['today:tour', 'today:live', 'today.load'], ['settings:tour', 'settings:prr', 'settings.load']]) {
     if (fixtures[from]) out[name] = { ...fixtures[from], [fn]: { ...fixtures[from][fn], tour: true }, 'tour.seen': { ok: true } };

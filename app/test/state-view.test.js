@@ -5,7 +5,7 @@ import { panelView, daysPhrase, toneFor, localDay, todayRow, stageLabel, dueWork
 import { summaryLine, outcomeLabelOf } from '../src/core/outcomes.js';
 import { preparedNote } from '../src/core/letters.js';
 import { textToAdf, adfToText, blocksToAdf } from '../src/core/adf.js';
-import { gapSentence, reasonClause, extensionNotice, toText } from '../src/core/letters.js';
+import { gapSentence, reasonClause, extensionNotice, noRecordsNotice, toText } from '../src/core/letters.js';
 import { pageToSource, datasetPageBody } from '../src/forge/confluence.js';
 
 const ask = (n, outcome, extra = {}) => ({ id: `a${n}`, n, text: `Item ${n}`, quote: `item ${n}`, outcome, why: '', ...extra });
@@ -227,6 +227,17 @@ test('an extension reason reads as part of the sentence, as typed or not', () =>
   assert.doesNotMatch(text, /\.\./);
 });
 
+
+test('the no-records reply says only that nothing was found, and names what is already published', () => {
+  const a = { n: 2, label: 'Inspection reports for the Pratt Avenue bridge' };
+  const text = toText(noRecordsNotice({ ask: a, office: 'City Records Office' }));
+  assert.match(text, /We searched for the records in item 2 of your request \(.*Pratt Avenue bridge.*\) and did not find any\./);
+  assert.doesNotMatch(text, /attached|ready|published|den(y|ied)|exempt/i);
+  assert.match(text, /Kind regards,\nCity Records Office$/);
+  const part = toText(noRecordsNotice({ ask: a, partial: { title: 'Bridge inspections 2025', url: 'https://example.org/b' } }));
+  assert.match(part, /did not find any beyond what is already published\./);
+  assert.match(part, /Bridge inspections 2025\.\n   https:\/\/example\.org\/b/);
+});
 
 test('a reply is only called an answer when it answers every item', () => {
   const part = { title: 'Red Light Camera Violations', url: 'https://data.cityofchicago.org/d/spqx-js37', reasons: [] };

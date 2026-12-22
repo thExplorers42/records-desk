@@ -350,7 +350,6 @@ function ReleaseModal({ data, onClose, onDone }) {
       <ModalBody>
         <Stack space="space.200">
           <Text color="color.text.subtle">Each requester gets their own reply with the attached files.</Text>
-          {data.files.length === 0 ? <SectionMessage appearance="warning"><Text>No files are attached to this task. Attach the records first, or send the reply without files.</Text></SectionMessage> : null}
           {data.previews.map((p) => (
             <Stack key={p.issueKey} space="space.050">
               <Inline space="space.100">{issueLink(p.issueKey)}</Inline>
@@ -379,10 +378,46 @@ function ReleaseModal({ data, onClose, onDone }) {
   );
 }
 
+/** The search found nothing: each requester's reply is shown before it is sent. Nothing is published. */
+function NoRecordsModal({ data, onClose, onDone }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const n = data.previews.length;
+  const go = async () => {
+    setBusy(true);
+    const r = await invoke('panel.release', { nothingFound: true });
+    setBusy(false);
+    if (r?.error) { setError(r.error); return; }
+    onDone(r);
+  };
+  return (
+    <Modal onClose={onClose} width="large">
+      <ModalHeader><ModalTitle>No records found</ModalTitle></ModalHeader>
+      <ModalBody>
+        <Stack space="space.200">
+          <Text color="color.text.subtle">{n === 1 ? 'The requester gets this reply.' : 'Each requester gets their own reply.'}</Text>
+          {data.previews.map((p) => (
+            <Stack key={p.issueKey} space="space.050">
+              <Inline space="space.100">{issueLink(p.issueKey)}</Inline>
+              <Box xcss={cardStyle}><Letter text={p.text} /></Box>
+            </Stack>
+          ))}
+          {error ? <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage> : null}
+        </Stack>
+      </ModalBody>
+      <ModalFooter>
+        <Button appearance="subtle" onClick={onClose}>Cancel</Button>
+        <Button appearance="primary" isDisabled={busy} onClick={go}>{busy ? 'Sending…' : n === 1 ? 'Send reply' : `Send ${n} replies`}</Button>
+      </ModalFooter>
+    </Modal>
+  );
+}
+
 function SearchTask({ data, reload }) {
   const [open, setOpen] = useState(false);
   const pending = data.waiting.filter((w) => !w.released && !w.closed && w.exists);
   const attached = data.files.length > 0;
+  const Dialog = attached ? ReleaseModal : NoRecordsModal;
   return (
     <Stack space="space.200">
       <Stack space="space.050">
@@ -391,10 +426,11 @@ function SearchTask({ data, reload }) {
       </Stack>
       <Box xcss={cardStyle}>
         <Stack space="space.100">
-          {attached ? data.files.map((f) => <Inline key={f.id} space="space.075" alignBlock="center"><Icon glyph="attachment" label="" size="small" /><Text>{f.filename}</Text></Inline>) : <Text color="color.text.subtle">Attach the records to this task.</Text>}
-          {pending.length
-            ? <Button appearance="primary" shouldFitContainer onClick={() => setOpen(true)}>{`Release to ${pending.length} request${pending.length === 1 ? '' : 's'}`}</Button>
-            : <Text color="color.text.success">Every request has these records.</Text>}
+          {data.nothingFound && !attached ? <Text>No records found.</Text> : attached ? data.files.map((f) => <Inline key={f.id} space="space.075" alignBlock="center"><Icon glyph="attachment" label="" size="small" /><Text>{f.filename}</Text></Inline>) : <Text color="color.text.subtle">Attach the records to this task.</Text>}
+          {pending.length && !attached
+            ? <Button shouldFitContainer onClick={() => setOpen(true)}>No records found</Button>
+            : pending.length ? <Button appearance="primary" shouldFitContainer onClick={() => setOpen(true)}>{`Release to ${pending.length} request${pending.length === 1 ? '' : 's'}`}</Button>
+            : <Text color="color.text.success">{data.nothingFound ? 'Every request has been answered.' : 'Every request has these records.'}</Text>}
           {data.page ? <Inline space="space.050" alignBlock="baseline"><Text>Published:</Text><Link href={data.page.url} openNewTab>{data.page.title}</Link></Inline> : null}
         </Stack>
       </Box>
@@ -406,12 +442,12 @@ function SearchTask({ data, reload }) {
               <Inline space="space.050" alignBlock="baseline">{issueLink(w.issueKey)}<Text size="small" color="color.text.subtle">{`item ${w.n}`}</Text></Inline>
               <Text size="small" color="color.text.subtlest">{w.dueLabel}</Text>
             </Stack>
-            <Box>{w.released ? <Lozenge appearance="success">Released</Lozenge> : w.closed ? <Lozenge>Closed</Lozenge> : <Lozenge appearance={w.tone}>{w.daysLabel || 'Open'}</Lozenge>}</Box>
+            <Box>{w.released ? <Lozenge appearance="success">{data.nothingFound ? 'Answered' : 'Released'}</Lozenge> : w.closed ? <Lozenge>Closed</Lozenge> : <Lozenge appearance={w.tone}>{w.daysLabel || 'Open'}</Lozenge>}</Box>
           </Inline>
         ))}
       </Stack>
       <ModalTransition>
-        {open ? <ReleaseModal data={data} onClose={() => setOpen(false)} onDone={(r) => { setOpen(false); flag(r.message || 'Released'); reload(r); }} /> : null}
+        {open ? <Dialog data={data} onClose={() => setOpen(false)} onDone={(r) => { setOpen(false); flag(r.message || 'Sent'); reload(r); }} /> : null}
       </ModalTransition>
     </Stack>
   );

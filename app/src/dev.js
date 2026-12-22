@@ -73,7 +73,7 @@ const OPS = {
   previewExtension: ({ key, reason, until }) => previewExtension(key, { reason, until }),
   sendExtension: ({ key, reason, until }) => sendExtension(key, { reason, until }, null),
   createSearchTask: ({ key, askId }) => createSearchTask(key, askId),
-  release: ({ key, publish, title }) => release(key, { publish, title }, null),
+  release: ({ key, publish, title, nothingFound }) => release(key, { publish, title, nothingFound }, null),
   action: ({ name, payload }) => ACTIONS[name](payload || {}),
   // A resolver call exactly as a screen makes it (scripts/render-ui.mjs captures screen data with this).
   resolve: async ({ screen, functionKey, payload = {}, issueKey, projectKey }) => {

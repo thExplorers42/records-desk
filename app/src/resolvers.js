@@ -109,7 +109,7 @@ export function buildResolver() {
   define(resolver, 'panel.previewExtension', (p, c) => { only(c, PANEL); return previewExtension(issueKeyOf(c), { reason: p.reason, until: p.until }); });
   define(resolver, 'panel.sendExtension', (p, c) => { only(c, PANEL); return sendExtension(issueKeyOf(c), { reason: p.reason, until: p.until, text: p.text }, c.accountId); });
   define(resolver, 'panel.createSearchTask', (p, c) => { only(c, PANEL); return createSearchTask(issueKeyOf(c), p.askId); });
-  define(resolver, 'panel.release', (p, c) => { only(c, PANEL); return release(issueKeyOf(c), { publish: Boolean(p.publish), title: p.title }, c.accountId); });
+  define(resolver, 'panel.release', (p, c) => { only(c, PANEL); return release(issueKeyOf(c), { publish: Boolean(p.publish), title: p.title, nothingFound: Boolean(p.nothingFound) }, c.accountId); });
 
   // ---- Today (queue page) ----
   define(resolver, 'today.load', (_, c) => { only(c, TODAY); return withTour(c, loadToday(projectOf(c))); });

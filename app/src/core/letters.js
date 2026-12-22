@@ -137,6 +137,15 @@ export function releaseNotice({ ask, files = [], page = null, office = 'Records 
   return blocks;
 }
 
+/** The other way a search ends: nothing was found. States only that; it is not a denial and cites no exemption. */
+export function noRecordsNotice({ ask, partial = null, office = 'Records office' }) {
+  const blocks = [p('Hello,')];
+  blocks.push(p(`We searched for the records in item ${ask.n} of your request (${itemTitle(ask)}) and did not find any${partial ? ' beyond what is already published' : ''}.`));
+  if (partial) blocks.push({ type: 'item', n: ask.n, title: 'Already published', lines: [named(`${partial.title}.`, partial)] });
+  blocks.push(p(`Kind regards,\n${office}`));
+  return blocks;
+}
+
 /** Internal note summarising what One Search did. Visible to agents only. */
 export function preparedNote({ deadline, rule, asks, links = [] }) {
   const blocks = [];

@@ -5,7 +5,7 @@ import { blocksToAdf, textToAdf } from '../core/adf.js';
 import { formatDate } from '../core/deadlines.js';
 import { ruleFor, getJurisdiction } from '../core/jurisdictions.js';
 import { replyFor } from '../core/prepare.js';
-import { extensionNotice, releaseNotice, toText } from '../core/letters.js';
+import { extensionNotice, releaseNotice, noRecordsNotice, toText } from '../core/letters.js';
 import { clarificationQuestion, OUTCOMES } from '../core/outcomes.js';
 import { sameRecordsGroup, searchChoice, earliestDue } from '../core/state.js';
 import { askPeriod } from '../core/coverage.js';
@@ -334,20 +334,26 @@ async function waitingStatus(prop, settings) {
       released: Boolean(prop.released?.[w.issueKey]) || a?.outcome === 'done',
       askText: a?.text || '',
       label: a?.label || a?.text || '',
+      partial: a?.partial ? { title: a.partial.title, url: a.partial.url } : null,
       closed: i?.fields?.status?.statusCategory?.key === 'done',
       exists: Boolean(i),
     };
   });
 }
 
+const askOf = (w) => ({ n: w.n, label: w.label, text: w.askText });
+
 export async function searchView(issue, settings) {
   const prop = issue.properties?.[SEARCH_KEY] || { waiting: [], label: issue.fields.summary };
   const waiting = await waitingStatus(prop, settings);
   const files = (issue.fields.attachment || []).map((a) => ({ id: a.id, filename: a.filename, size: a.size, mimeType: a.mimeType }));
   const open = waiting.filter((w) => !w.released && !w.closed && w.exists);
+  // With files, the reply that releases them; without, the reply that says nothing was found.
   const previews = open.map((w) => ({
     issueKey: w.issueKey,
-    text: toText(releaseNotice({ ask: { n: w.n, label: w.label, text: w.askText }, files: files.map((f) => f.filename), office: settings.office })),
+    text: toText(files.length
+      ? releaseNotice({ ask: askOf(w), files: files.map((f) => f.filename), office: settings.office })
+      : noRecordsNotice({ ask: askOf(w), partial: w.partial, office: settings.office })),
   }));
   return {
     kind: 'search',
@@ -361,6 +367,7 @@ export async function searchView(issue, settings) {
     previews,
     readingRoom: Boolean(settings.readingRoom?.spaceId),
     page: prop.page || null,
+    nothingFound: Boolean(prop.nothingFound),
     releasedAll: waiting.length > 0 && open.length === 0,
   };
 }
@@ -372,20 +379,23 @@ function coversLabel(text, day) {
   return p.to != null && p.to !== p.from ? `${p.from} to ${p.to}` : String(p.from);
 }
 
-/** Release the records on a search task: each waiting requester gets their own reply and the files. */
-export async function release(taskKey, { publish = false, title } = {}, accountId) {
+/** Ends a search: sends each waiting requester their own reply and the files or, with `nothingFound`, tells each that there are none. */
+export async function release(taskKey, { publish = false, title, nothingFound = false } = {}, accountId) {
   const { issue, settings, search } = await load(taskKey);
   if (!search) throw new UserError('This is not a search task.');
   const sv = await searchView(issue, settings);
   const targets = sv.waiting.filter((w) => !w.released && !w.closed && w.exists);
-  if (!targets.length) throw new UserError('Every waiting request has already had these records.');
+  if (!targets.length) throw new UserError('Every waiting request has already been answered.');
+  // The screen can be older than the task, so what is attached now decides which of the two replies may go out.
+  if (nothingFound && sv.files.length) throw new UserError('Files are attached to this task now. Reload the page and release them, or remove them first.');
+  if (!nothingFound && !sv.files.length) throw new UserError('No files are attached to this task. Attach the records first.');
   const totalSize = sv.files.reduce((s, f) => s + (f.size || 0), 0);
   if (totalSize > 20 * 1024 * 1024) throw new UserError('The files are larger than 20 MB. Release them from Jira directly.');
   const files = [];
   for (const f of sv.files) files.push({ filename: f.filename, mimeType: f.mimeType, data: await downloadAttachment(f.id) });
 
-  let page = search.page || null;
-  if (publish && !page) {
+  let page = nothingFound ? null : search.page || null;
+  if (publish && !page && !nothingFound) {
     if (!settings.readingRoom?.spaceId) throw new UserError('Set up the reading room in Space settings → One Search first.');
     const pageTitle = (title || search.label || issue.fields.summary).slice(0, 200);
     const pageBody = (linkFiles) => releasePageBody({ summary: search.text || pageTitle, requests: targets, files: files.map((f) => f.filename), released: formatDate(today(settings)), covers: coversLabel(search.text, today(settings)), linkFiles });
@@ -406,8 +416,10 @@ export async function release(taskKey, { publish = false, title } = {}, accountI
   for (const w of targets) {
     const reqIssue = await getIssue(w.issueKey, { fields: ['project', 'summary'] });
     const sd = await serviceDeskFor(reqIssue.fields.project.key);
-    const text = toText(releaseNotice({ ask: { n: w.n, label: w.label, text: w.askText }, files: files.map((f) => f.filename), page, office: settings.office }));
-    if (sd) {
+    const text = toText(nothingFound
+      ? noRecordsNotice({ ask: askOf(w), partial: w.partial, office: settings.office })
+      : releaseNotice({ ask: askOf(w), files: files.map((f) => f.filename), page, office: settings.office }));
+    if (sd && files.length) {
       await attachPublicly({ serviceDeskId: sd.id, issueKey: w.issueKey, files, comment: text, who: 'user' });
     } else {
       await addComment(w.issueKey, textToAdf(text), { internal: false, who: 'user' });
@@ -416,11 +428,12 @@ export async function release(taskKey, { publish = false, title } = {}, accountI
     const a = st?.asks?.find((x) => x.id === w.askId);
     if (a) {
       a.outcome = 'done';
-      a.doneNote = `Released on ${formatDate(today(settings))}${page ? ' and published' : ''}.`;
+      a.doneNote = nothingFound ? `No records found. We answered on ${formatDate(today(settings))}.` : `Released on ${formatDate(today(settings))}${page ? ' and published' : ''}.`;
       a.why = a.doneNote;
       st.sent = [...(st.sent || []), { at: new Date().toISOString(), by: accountId || null, kind: 'release', items: [a.n], task: taskKey }];
       await saveState(w.issueKey, st);
     }
+    search.nothingFound = nothingFound;
     search.released = { ...(search.released || {}), [w.issueKey]: new Date().toISOString() };
     await setIssueProperty(taskKey, SEARCH_KEY, search);
     done.push(w.issueKey);
@@ -428,7 +441,7 @@ export async function release(taskKey, { publish = false, title } = {}, accountI
   // No comment on the task here: a comment just before closing can trigger the site's "reopen on comment" automation.
   // The release is recorded on the task (property, history) and on each request (the reply with the files).
   const moved = await transitionTo(taskKey, { category: 'done' }, 'user').catch(() => null);
-  console.log('records-desk: released', JSON.stringify({ taskKey, to: done, files: files.length, page: page?.id || null }));
+  console.log('records-desk: released', JSON.stringify({ taskKey, to: done, nothingFound, files: files.length, page: page?.id || null }));
   const fresh = await getIssue(taskKey, { fields: ISSUE_FIELDS });
-  return { ...(await searchView(fresh, settings)), message: `Released to ${done.length} request${done.length === 1 ? '' : 's'}${page ? ' and published' : ''}.${moved ? ` Task moved to ${moved}.` : ''}` };
+  return { ...(await searchView(fresh, settings)), message: `${nothingFound ? 'Told' : 'Released to'} ${done.length} request${done.length === 1 ? '' : 's'}${nothingFound ? ' that no records were found' : ''}${page ? ' and published' : ''}.${moved ? ` Task moved to ${moved}.` : ''}` };
 }
