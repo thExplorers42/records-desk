@@ -70,123 +70,54 @@ Not entered: **Best app with Atlassian MCP** (the tools exist and work, but the 
 
 ## 3. Devpost story ("About the project")
 
-Upload the images through the Devpost gallery first, then replace each local path below (`devpost/…png`, relative to
-this file) with the image's Devpost CDN URL, so the story images also form the gallery.
+Upload the images first, then replace each path (relative to this file) with its Devpost URL.
 
 ```markdown
 ## Inspiration
 
-"As soon as I get one or two off my desk, I get two or three more." A city clerk, February 2026
-([Michigan Advance](https://michiganadvance.com/2026/02/21/process-of-foia-the-unseen-work-of-providing-government-transparency/)).
-Each one has a legal clock.
+"As soon as I get one or two off my desk, I get two or three more." [A city clerk](https://michiganadvance.com/2026/02/21/process-of-foia-the-unseen-work-of-providing-government-transparency/), on public-records requests. Each one has a legal deadline.
 
 ## What it does
 
-![User flow. A requester writes in by email or the portal. One Search sets the due date, splits the items, finds matches and drafts the reply. The records officer checks the items and sends the reply. Items already published go back to the requester as a link. Items that need a search become one search task for all the requests that want the same records; the officer releases the records, each requester gets their own reply, and One Search publishes them in the reading room, so the next request for them gets a link.](devpost/diagram-user-flow.png)
+Two people ask a city for the same camera footage, in different words. Staff ask Rovo which requests one search can answer. They say yes, confirm, and there is one task.
 
-A public-records request arrives. Seconds later One Search has set the **legal due date**, every step cited;
-split the letter into the **items** it asks for, each quoted; checked each against the Confluence **reading room**,
-naming any gap; matched it to **other people's requests** with the reason ("Same intersection · Same date · Same
-time"; a different time window blocks it); and drafted the **reply**.
+![Three views of the One Search agent in Rovo: two plans, with the 3:00 am request kept apart; the review card naming two requests and the records; and the new search task that covers both.](devpost/gallery-5-today-and-rovo.png)
 
-Items several people want become **one search task**; one release answers each requester and can publish the
-records, so the next request gets a link. Ask the
-**Rovo agent** "Which requests can one search answer?" and it finds the overlaps, then starts one task after your yes.
-Nothing goes out until the records officer clicks.
+It shows why two requests match, and why one an hour earlier doesn't.
 
-![One letter. Six asks. A legal clock. The One Search panel on the real six-item letter "Red light and speed camera data": Due Tue 29 Dec 2026, Illinois FOIA, 5 ILCS 140/3(d), 5 business days left, with a How it’s counted link. Partial answer ready. Six items quoted from the letter: 1. Red light camera locations, published; 2. Red light violations by camera, partly published; 3 to 6 need a search.](devpost/gallery-1-letter-prepared.png)
+![The item dialog: the same records as another request because the intersection, date and time match. A third request is related, but at a different time.](devpost/gallery-2-same-records.png)
 
-![Two strangers. Same footage. One search. The item dialog for "RLC video footage: Narragansett & Fullerton on Sept 16, 2019 between 4 am - 4:30 am". Outcome: Shared, the same records as PRR-198 item 1, because of the same intersection (Fullerton & Narragansett), the same date (16 Sep 2019) and the same time (4:00–4:30 am). A third request is listed as related, not the same: "Different times: 4:00–4:30 am / 3:00–3:30 am".](devpost/gallery-2-same-records.png)
+One release sends each person their own reply.
 
-![Release once. Everyone gets their own reply. The Release to 2 requests dialog: a preview of each requester's own reply, PRR-166 and PRR-169, each naming its own item and attaching the same file, and the ticked option "Publish in the reading room".](devpost/gallery-3-release-to-each.png)
+![Release to 2 requests: a preview of each person's reply with the file, and a tick to publish it in the reading room.](devpost/gallery-3-release-to-each.png)
 
-![The next request gets a link, not a wait. A new request, raised in the customer portal for the same footage, prepared 6.7 s after it arrived: Answer ready, 1 item already published, matched to the page that was just published. The officer still clicks Send.](devpost/gallery-4-next-request-answered.png)
+The next person gets a link.
 
-![Ask which requests one search can answer. Say yes. One task. Three views of the One Search agent in Rovo: two plans, with the 3:00 am request kept apart; the review card naming two requests and the records, with Confirm selected; and the new search task that covers both requests.](devpost/gallery-5-today-and-rovo.png)
+![A new request for the same footage: Answer ready, already published.](devpost/gallery-4-next-request-answered.png)
+
+Long letters are split, checked against what's published, and given a counted due date.
+
+![A six-item letter: due Tue 29 Dec 2026, Christmas Day skipped, each item with its outcome.](devpost/gallery-1-letter-prepared.png)
+
+Nothing goes out until a person clicks.
 
 ## How we built it
 
-![Architecture. People: the requester, the records officer and an MCP client such as Claude. On the Atlassian site: Jira Service Management (requests by email or portal), the One Search screens (request panel, Today page, settings), the Confluence reading room, and Rovo (agent and MCP server). In the Forge app, which runs on Atlassian: prepare on arrival (trigger, queue, worker), actions that find, plan and start a search once a person confirms, Forge LLM (Claude Haiku) and Forge KVS. Send reply and Release and publish happen only when a person clicks.](devpost/diagram-architecture.png)
+One Forge app on Jira Service Management, Confluence and Rovo. The agent plans a search; Rovo asks before it creates anything. Forge LLM splits the letters, and cited rules count the dates. Nothing leaves Atlassian.
 
-One Forge app (Node.js 24) on Jira Service Management, Jira and Confluence. A trigger and an async worker prepare
-each request. Forge LLM (Claude Haiku) splits letters; every item must quote the letter. Deadlines are cited data.
-No outside calls.
-
-## Challenges we ran into
-
-- **Look-alike is not the same.** In the City of Chicago's logs (363,559 requests), 11.4% have a near-copy within
-  30 days, but in 46% of those pairs a number differs: an address, a date, a ticket. Closing "duplicates" would be
-  wrong half the time. Places, dates and time windows decide first, and are shown as the reason.
-- **Partly published is the common case.** A dataset that "covers July 1, 2014 to the present" does not answer a
-  request about 2012. Coverage is read from each dataset's description, and Forge LLM can only make a match more
-  careful.
-- **Our own harness hid a bug.** Forge's `ignoreSelf` drops events the app causes, so a letter sent from the setup
-  page was never prepared. Walking the judge steps by hand on production found it; version 3.4.0 fixed it.
-
-## Accomplishments that we're proud of
-
-- Measured on production, the install judges get (21 Dec 2026): the six-item letter was ready 8.9 s after it
-  arrived, nothing cached; one release answered both requesters and published the page in 9.4 s; the next request
-  for that footage was answered with the page 6.7 s after it arrived.
-- The deadline engine matches 74.2% of the 473,433 due dates in the City of Chicago's logs, and 200
-  real date pairs are a regression test.
-- One judge run makes 23 Forge LLM calls, about $0.03; Rovo and MCP make none. 76 of 76 unit tests pass and
-  `forge lint` is clean.
+![Architecture: people, the Atlassian site, and the Forge app that runs on Atlassian.](devpost/diagram-architecture.png)
 
 ## What's next
 
-Link the reading room as the portal's knowledge base by default, add jurisdictions, and have practising records
-officers review every rule.
+More states' deadline rules, checked with real records offices.
 
 ## Links
 
-- **Install for judges:** [Install One Search (production)](https://developer.atlassian.com/console/install/d6488451-8ff1-424f-8813-72b963453509?signature=AYABeAu%2BZRV9BBMeqLsNQjVi6KYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBnE6NFW3OKv%2FMjcMs9lP0EAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOCPavY1rxt3KqbShwIBEIA7YfOFpCfr3jC3AAWsk3vcGISRJppzjFqibp4IeMiS4nNa7YECYrzTCQSFK2P0RGC%2BtpdrewCCNOEeXM4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHLwl2ASsMgrSy%2FBGywKDxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMg25rwSUzSn34ZLHKAgEQgDtI%2BWdJDv5brei4ci8zApQ6ThRD0dMHsbvLsdAy1LAVjhDDCYpbWYDcVV9F5mRX5Zzhd2aLRPxTg9pRwQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAeEansp1eS%2F70EHTZyoCQjgAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy1ab07XG4lPLEg2zUCARCAOx7bE4wpEmdMbKxLEPnSPm4emhbCz9URHFcjYgemxVSiZNbVrug%2BxAD1mZ5sAdxLTFlB42DLyePqBKEwAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOACJNtR1X0uD5YkIWewpTX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIaOqDIfBcKgMj%2FEv7HER2POEYO7BHD9odEzdl6en2x9k%2B%2FclbUgvqtKkX7ltfHQ8UYVBOaPDblxDiHkR1PVIQIkC4%3D&product=jira&product=confluence)
-- **Judge steps (about 10 minutes):** https://github.com/thexplorers42/records-desk/blob/main/submission/JUDGE-INSTALL.md
-- **Code (MIT):** https://github.com/thexplorers42/records-desk
-- **Proof from production (answers, timings, `forge logs`):** https://github.com/thexplorers42/records-desk/tree/main/submission/proof
-- **Video:** [HUMAN: YouTube link]
+- [Install One Search](https://developer.atlassian.com/console/install/d6488451-8ff1-424f-8813-72b963453509?signature=AYABeAu%2BZRV9BBMeqLsNQjVi6KYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBnE6NFW3OKv%2FMjcMs9lP0EAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOCPavY1rxt3KqbShwIBEIA7YfOFpCfr3jC3AAWsk3vcGISRJppzjFqibp4IeMiS4nNa7YECYrzTCQSFK2P0RGC%2BtpdrewCCNOEeXM4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHLwl2ASsMgrSy%2FBGywKDxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMg25rwSUzSn34ZLHKAgEQgDtI%2BWdJDv5brei4ci8zApQ6ThRD0dMHsbvLsdAy1LAVjhDDCYpbWYDcVV9F5mRX5Zzhd2aLRPxTg9pRwQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAeEansp1eS%2F70EHTZyoCQjgAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy1ab07XG4lPLEg2zUCARCAOx7bE4wpEmdMbKxLEPnSPm4emhbCz9URHFcjYgemxVSiZNbVrug%2BxAD1mZ5sAdxLTFlB42DLyePqBKEwAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOACJNtR1X0uD5YkIWewpTX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIaOqDIfBcKgMj%2FEv7HER2POEYO7BHD9odEzdl6en2x9k%2B%2FclbUgvqtKkX7ltfHQ8UYVBOaPDblxDiHkR1PVIQIkC4%3D&product=jira&product=confluence)
+- [Judge guide](https://github.com/thexplorers42/records-desk/blob/main/submission/JUDGE-INSTALL.md)
+- [Code](https://github.com/thexplorers42/records-desk)
 
-## How it meets the Forge requirement
-
-One Search is a Forge app (`app/manifest.yml`, runtime `nodejs24.x`) on Jira Service Management, Jira, Confluence
-and Rovo:
-
-- `trigger` (request created, updated, commented) and a `consumer` on a Forge events queue prepare each request on
-  arrival.
-- UI Kit screens: `jira:issueContext` (the request panel), `jiraServiceManagement:queuePage` (the Today page) and
-  `jira:projectSettingsPage` (one-click setup and settings).
-- `jira:entityProperty` indexes the app's work for JQL: `recordsStage`, `recordsOutcome`, `recordsDue`,
-  `recordsItems`, `recordsSharesWith`.
-- `rovo:agent`, two `rovo:skill` and eight `action` modules; `rovo:mcp` exposes the five read-only actions to MCP clients.
-- `llm` (Forge LLM, Claude Haiku) splits letters and checks published matches; Forge KVS holds settings and caches.
-- Jira and JSM APIs set the Due date, post replies and internal notes, link requests ("Shares records") and create
-  search tasks; Confluence APIs write the reading-room pages.
-
-It stores nothing outside Atlassian and makes no outside calls. Production 3.18.0 is eligible for Runs on Atlassian.
-Built during the submission period: the first commit is from 20 Dec 2026.
-
-## Testing
-
-Testing needs a site with Rovo: Jira Service Management, Confluence and Rovo, as site admin. Cloud developer sites
-have no Rovo; a Forge demo site does (`forge site provision`). Install, then Space settings → One Search → **Set up
-with example data** → **Send a test request**, and open the new request. The MCP tools stay off until a site
-admin switches them on (Connected apps → One Search → View app details → "Expose tools to MCP-compatible apps" →
-Enable tools → Enable).
-
-## Data
-
-Request texts from the City of Chicago FOIA Request Logs and dataset descriptions from the Chicago Data Portal
-(data.cityofchicago.org), under the City's Data Portal Terms of Use; requester names removed. One Search is not
-affiliated with or endorsed by the City of Chicago. Requester labels, summaries and received dates in the sample
-are ours.
-
-## AI assistance
-
-We built One Search with an AI coding agent (Claude Code), directed and reviewed by the entrant: research, code,
-tests, documents and diagrams. At run time the app uses Forge LLM (Claude Haiku) to split letters into items, read
-published matches and read a requester's answer to a clarification question; with the model off, rules do the same
-jobs. Libraries: the Forge SDKs and React; diagrams in Mermaid. No pre-existing project code was used; the commit
-history shows the build.
+The requests come from the City of Chicago's public logs, names removed. The last request and the released file are stand-ins. Not affiliated with the City of Chicago.
 ```
 
 **Testing instructions field** (if the form has one, paste this):
