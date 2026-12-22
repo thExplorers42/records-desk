@@ -103,22 +103,27 @@ modules:
         - "Why is PRR-12 due on that date?": call explain-deadline and quote each step with its citation.
         - "Summarise PRR-12": call get-request-brief.
         - "Prepare PRR-12 again": call prepare-request.
+        - "Which requests can one search answer?" or "Start a search for PRR-12": follow the shared-search skill. Use plan-search, show the
+          plan, and use start-search with its planId only when the user asks for the search to be started.
         Rules: you do not give legal advice; you report what the configured rule says and cite it. You never send anything to a
         requester; replies are reviewed and sent by a person in Jira. Never describe a requester's motives or say a request was
         written by AI. Keep answers short and use the request keys so the user can click through.
       conversationStarters:
         - What's due this week, and what must go out today?
         - Is speed camera violation data already published?
-        - Has anyone else asked for traffic counts?
+        - Which requests can one search answer?
       actions:
         - get-due-work
         - find-published
         - find-similar-requests
         - explain-deadline
         - get-request-brief
+        - plan-search
+        - start-search
         - prepare-request
       skills:
         - records-triage
+        - shared-search
   rovo:skill:
     - key: records-triage
       source:
@@ -130,6 +135,15 @@ modules:
           - find-similar-requests
           - explain-deadline
           - get-request-brief
+    - key: shared-search
+      source:
+        dir: skills/shared-search
+      dependencies:
+        tools:
+          - get-due-work
+          - find-similar-requests
+          - plan-search
+          - start-search
   rovo:mcp:
     - key: records-desk-mcp
       name: One Search
@@ -211,6 +225,37 @@ modules:
           type: string
           required: true
           description: The request, for example PRR-12.
+    - key: plan-search
+      name: Plan a shared search
+      function: actionPlanSearch
+      actionVerb: GET
+      description: |
+        Show what one search for a request's records would cover: every open request asking for the same records, their due dates
+        and when the search is due. Creates nothing. Returns a planId for start-search.
+      inputs:
+        issueKey:
+          title: Request key
+          type: string
+          required: true
+          description: The request that needs the records, for example PRR-12.
+        item:
+          title: Item number
+          type: number
+          required: false
+          description: Which item of the request, when more than one needs a search.
+    - key: start-search
+      name: Start one shared search
+      function: actionStartSearch
+      actionVerb: CREATE
+      description: |
+        Create the one Jira search task from a plan the person has seen, linked to every request it answers. Needs the planId
+        from plan-search. Never contacts a requester.
+      inputs:
+        planId:
+          title: Plan ID
+          type: string
+          required: true
+          description: The planId that plan-search returned.
     - key: prepare-request
       name: Prepare request again
       function: actionPrepare
@@ -249,6 +294,10 @@ modules:
       handler: index.actionRequestBrief
     - key: actionPrepare
       handler: index.actionPrepare
+    - key: actionPlanSearch
+      handler: index.actionPlanSearch
+    - key: actionStartSearch
+      handler: index.actionStartSearch
 
 resources:
   - key: panel

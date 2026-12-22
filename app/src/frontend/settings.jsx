@@ -260,7 +260,7 @@ function App() {
                 <Field label="Time zone" id="rd-tz">
                   <Select inputId="rd-tz" options={TIMEZONES} value={TIMEZONES.find((o) => o.value === s.timezone) || { label: s.timezone, value: s.timezone }} onChange={(o) => save({ timezone: o.value }, 'Saved')} />
                 </Field>
-                <Field label="Office closures" id="rd-closure" help="Public holidays are already counted.">
+                <Field label="Office closures" id="rd-closure" help="Public holidays are already skipped.">
                   <Inline space="space.100" alignBlock="center">
                     <DatePicker id="rd-closure" value={closure} placeholder="Choose a date" onChange={(v) => setClosure(v)} />
                     <Button isDisabled={!closure} onClick={() => { save({ closures: [...closures, { date: closure, name: 'Office closed' }] }, 'Closure added'); setClosure(''); }}>Add</Button>

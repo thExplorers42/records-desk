@@ -6,7 +6,7 @@ import { prepareIssue, handleComment, enqueue } from './forge/pipeline.js';
 import { enabledProjects } from './forge/settings.js';
 import { refreshSources } from './forge/sources.js';
 import { getSettings } from './forge/settings.js';
-import { getDueWork, findPublished, findSimilar, explainDeadline, requestBrief, prepareAgain } from './forge/actions.js';
+import { getDueWork, findPublished, findSimilar, explainDeadline, requestBrief, prepareAgain, planSharedSearch, startSearch } from './forge/actions.js';
 
 export const resolver = buildResolver();
 
@@ -109,3 +109,5 @@ export const actionFindSimilar = action('find-similar-requests', findSimilar);
 export const actionExplainDeadline = action('explain-deadline', explainDeadline);
 export const actionRequestBrief = action('get-request-brief', requestBrief);
 export const actionPrepare = action('prepare-request', prepareAgain);
+export const actionPlanSearch = action('plan-search', planSharedSearch);
+export const actionStartSearch = action('start-search', startSearch);

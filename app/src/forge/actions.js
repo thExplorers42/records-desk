@@ -1,7 +1,8 @@
-// Rovo actions, also exposed as MCP tools. Read-only except prepare-request. They read Jira as the person asking
+// Rovo actions. The five read-only ones are also MCP tools; start-search and prepare-request change Jira. They read Jira as the person asking
 // (asUser), so nobody sees a request they could not open in Jira.
 
 import { route } from '@forge/api';
+import { kvs } from '@forge/kvs';
 import { jira } from './api.js';
 import { matchPublished, matchAsks, indexAsk } from '../core/match.js';
 import { formatDate, daysLeft } from '../core/deadlines.js';
@@ -12,7 +13,7 @@ import { outcomeLabelOf } from '../core/outcomes.js';
 import { searchIssues, STATE_KEY, SEARCH_LABEL } from './jira.js';
 import { getSettings, enabledProjects, coreSettings, localDate } from './settings.js';
 import { getSources } from './sources.js';
-import { requestPrepare } from './work.js';
+import { requestPrepare, planSearch, createSearchTask } from './work.js';
 
 const KEY_RE = /^[A-Z][A-Z0-9_]+-\d+$/;
 
@@ -206,6 +207,64 @@ export async function requestBrief(payload) {
     })),
     linked: st.links,
     replySent: (st.sent || []).some((s) => s.kind === 'reply'),
+  };
+}
+
+const PLAN_MINUTES = 30;
+
+const personOf = (context) => context?.principal?.accountId || context?.accountId || null;
+const planKeyOf = (who) => `searchplan:${who}`;
+
+/** What one shared search for a request would cover. Changes nothing in Jira; keeps the plan so start-search can run it. */
+export async function planSharedSearch(payload, context) {
+  const who = personOf(context);
+  if (!who) return fail('Open One Search in Jira to plan a search.');
+  const issueKey = cleanKey(payload?.issueKey) || cleanKey(contextIssueKey(payload));
+  if (!issueKey) return fail('Which request? Give its key, for example PRR-12.');
+  const issue = await issueAsUser(issueKey);
+  if (!issue || issue.__status) return fail(`You cannot see ${issueKey}, or it does not exist.`);
+  const choice = await planSearch(issueKey, payload?.item);
+  if (choice.message) return fail(choice.message);
+  const { ask, group } = choice;
+  for (const g of group) {
+    const seen = g.issueKey === issueKey ? issue : await issueAsUser(g.issueKey);
+    if (!seen || seen.__status) return fail('Another request for these records is in a project you cannot open. Ask someone who can see both to start the search.');
+  }
+  const id = Math.random().toString(36).slice(2, 10);
+  await kvs.set(planKeyOf(who), { id, issueKey, n: ask.n, keys: group.map((g) => g.issueKey), at: Date.now() });
+  const first = group.find((g) => g.due);
+  return {
+    ok: true,
+    planId: id,
+    records: ask.label || ask.text,
+    answers: group.map((g) => ({ request: g.issueKey, item: g.n, asks: String(g.quote || g.text).slice(0, 200), due: g.due ? formatDate(g.due) : 'clock paused' })),
+    taskDue: first ? formatDate(first.due) : null,
+    message: 'Nothing has been created yet. Show this plan, then use start-search with this planId if the person wants it.',
+  };
+}
+
+/**
+ * Creates the search task of a plan the person was shown, as that person (Jira checks their permission). A plan belongs
+ * to one person, works once and expires, and it is refused if the requests changed since.
+ */
+export async function startSearch(payload, context) {
+  const who = personOf(context);
+  if (!who) return fail('Open One Search in Jira to start a search.');
+  const plan = await kvs.get(planKeyOf(who));
+  if (!plan || plan.id !== String(payload?.planId || '').trim() || Date.now() - plan.at > PLAN_MINUTES * 60000) return fail('There is no current plan with that ID. Use plan-search first.');
+  const issue = await issueAsUser(plan.issueKey);
+  if (!issue || issue.__status) return fail(`You cannot see ${plan.issueKey}.`);
+  const now = await planSearch(plan.issueKey, plan.n);
+  if (now.message) return fail(now.message);
+  if (now.group.map((g) => g.issueKey).join() !== plan.keys.join()) return fail('The requests changed since the plan was made. Use plan-search again.');
+  await kvs.delete(planKeyOf(who));
+  const r = await createSearchTask(plan.issueKey, now.ask.id);
+  return {
+    ok: true,
+    searchTask: r.taskKey,
+    answers: plan.keys,
+    message: `Search task ${r.taskKey} ${r.existed ? 'already covers' : 'now covers'} ${plan.keys.join(' and ')}.`,
+    next: `Attach the records to ${r.taskKey}, then choose Release in its One Search panel. Nothing was sent to a requester.`,
   };
 }
 

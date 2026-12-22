@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { stageOf, awaitingClarification, indexState, fitState, sameRecordsGroup, earliestDue, replyKind } from '../src/core/state.js';
+import { stageOf, awaitingClarification, indexState, fitState, sameRecordsGroup, searchChoice, earliestDue, replyKind } from '../src/core/state.js';
 import { panelView, daysPhrase, toneFor, localDay, todayRow, stageLabel, dueWorkSummary } from '../src/core/view.js';
 import { summaryLine, outcomeLabelOf } from '../src/core/outcomes.js';
 import { preparedNote } from '../src/core/letters.js';
@@ -282,4 +282,20 @@ test('the Rovo and MCP summary never counts an acknowledgement as an answer', ()
   const text = dueWorkSummary(rows, 5, 1);
   assert.equal(text, '4 requests are due within 5 business days. 1 is overdue. 1 is due today with records still to find: answer it or send the extension notice today. 1 can be answered in full now with published records. 1 has only a partial answer or an acknowledgement ready: its searches still have to be done by the due date. 1 answered request is not counted: every item has its answer, so it can be resolved in Jira.');
   assert.equal(dueWorkSummary([{ kind: 'acknowledgement', daysLeft: 4 }], 5), '1 request is due within 5 business days. None can be answered in full yet. 1 has only a partial answer or an acknowledgement ready: its searches still have to be done by the due date.');
+});
+
+test('starting a search picks the item other requests share, asks when unclear, and never starts one twice', () => {
+  const ask = (n, outcome, extra = {}) => ({ id: `a${n}`, n, text: `item ${n}`, label: `Item ${n}`, outcome, ...extra });
+  const st = (asks, due) => ({ asks, deadline: { due } });
+  const one = st([ask(1, 'published'), ask(2, 'search'), ask(3, 'search')], '2026-12-29');
+  const two = st([ask(1, 'shared', { shared: { issueKey: 'A-1', askId: 'a2' } })], '2026-12-24');
+  const open = [{ issueKey: 'A-1', state: one }, { issueKey: 'A-2', state: two }];
+  const pick = searchChoice('A-1', one, open);
+  assert.equal(pick.ask.n, 2);
+  assert.deepEqual(pick.group.map((g) => g.issueKey), ['A-2', 'A-1']);
+  assert.match(searchChoice('A-1', one, [open[0]]).message, /Which item of A-1\? 2\. Item 2; 3\. Item 3/);
+  assert.match(searchChoice('A-1', one, open, 1).message, /does not need a search/);
+  assert.match(searchChoice('A-1', one, open, 9).message, /has no item 9/);
+  two.asks[0].searchTask = 'A-9';
+  assert.match(searchChoice('A-2', two, open).message, /already started: A-9/);
 });

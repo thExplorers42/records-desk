@@ -117,6 +117,26 @@ export function sameRecordsGroup(issueKey, askId, openStates) {
   return [...seen].map((k) => info.get(k)).filter(Boolean).sort((a, b) => String(a.due || '9999').localeCompare(String(b.due || '9999')) || a.issueKey.localeCompare(b.issueKey, undefined, { numeric: true }));
 }
 
+/**
+ * Which item of a request a search should start for: the one named, or the only one that still needs a search. An item
+ * other requests also ask for wins, because one search then answers them all. Returns { ask, group } or { message }.
+ */
+export function searchChoice(issueKey, state, openStates, n) {
+  const all = state?.asks || [];
+  const named = n ? all.find((a) => a.n === Number(n)) : null;
+  if (n && !named) return { message: `${issueKey} has no item ${n}. It has ${all.length}.` };
+  if (named && !['search', 'shared'].includes(named.outcome)) return { message: `Item ${named.n} of ${issueKey} does not need a search.` };
+  const open = (named ? [named] : all.filter((a) => a.outcome === 'search' || a.outcome === 'shared'))
+    .map((ask) => ({ ask, group: sameRecordsGroup(issueKey, ask.id, openStates) }));
+  const todo = open.filter((o) => !o.group.some((g) => g.searchTask));
+  if (!open.length) return { message: `No item of ${issueKey} needs a search.` };
+  if (!todo.length) return { message: `The search has already started: ${[...new Set(open.map((o) => o.group.find((g) => g.searchTask).searchTask))].join(', ')}.` };
+  const shared = todo.filter((o) => o.group.length > 1);
+  if (shared.length === 1) return shared[0];
+  if (todo.length === 1) return todo[0];
+  return { message: `Which item of ${issueKey}? ${todo.map((o) => `${o.ask.n}. ${o.ask.label || o.ask.text}`).join('; ')}` };
+}
+
 /** Earliest legal due date among the requests waiting on one search. */
 export function earliestDue(group) {
   return group.map((g) => g.due).filter(Boolean).sort()[0] || null;

@@ -94,14 +94,14 @@ function ItemModal({ item, busy, onClose, onSave, onCreateTask }) {
                 {item.shared ? (
                   <Stack space="space.050">
                     <Text size="small" weight="semibold">Same records as</Text>
-                    <Inline space="space.050">{issueLink(item.shared.issueKey)}<Text>{`item ${item.shared.n}`}</Text></Inline>
+                    <Inline space="space.050" alignBlock="baseline">{issueLink(item.shared.issueKey)}<Text>{`item ${item.shared.n}`}</Text></Inline>
                     <Reasons reasons={item.shared.reasons} />
                   </Stack>
                 ) : null}
                 {item.sharedBy?.length ? (
                   <Stack space="space.050">
                     <Text size="small" weight="semibold">Also asked in</Text>
-                    <Inline space="space.100" shouldWrap>{item.sharedBy.map((s) => <Inline key={s.issueKey} space="space.050">{issueLink(s.issueKey)}<Text>{`item ${s.n}`}</Text></Inline>)}</Inline>
+                    <Inline space="space.100" shouldWrap>{item.sharedBy.map((s) => <Inline key={s.issueKey} space="space.050" alignBlock="baseline">{issueLink(s.issueKey)}<Text>{`item ${s.n}`}</Text></Inline>)}</Inline>
                   </Stack>
                 ) : null}
                 {item.related?.length ? (
@@ -109,7 +109,7 @@ function ItemModal({ item, busy, onClose, onSave, onCreateTask }) {
                     <Text size="small" weight="semibold">Related, not the same</Text>
                     {item.related.map((r, i) => (
                       <Stack key={i} space="space.025">
-                        {r.kind === 'request' ? <Inline space="space.050">{issueLink(r.issueKey)}<Text>{`item ${r.n}`}</Text></Inline> : (r.url ? <Link href={r.url} openNewTab>{r.title}</Link> : <Text>{r.title}</Text>)}
+                        {r.kind === 'request' ? <Inline space="space.050" alignBlock="baseline">{issueLink(r.issueKey)}<Text>{`item ${r.n}`}</Text></Inline> : (r.url ? <Link href={r.url} openNewTab>{r.title}</Link> : <Text>{r.title}</Text>)}
                         <Reasons reasons={r.reasons} />
                       </Stack>
                     ))}
@@ -137,7 +137,7 @@ function ItemModal({ item, busy, onClose, onSave, onCreateTask }) {
           {(item.outcome === 'search' || item.outcome === 'shared') ? (
             <Stack space="space.050">
               <Text size="small" weight="semibold">Search task</Text>
-              {item.searchTask ? <Inline space="space.050">{issueLink(item.searchTask)}<Text size="small" color="color.text.subtle">gathers these records for every request that needs them.</Text></Inline> : (
+              {item.searchTask ? <Inline space="space.050" alignBlock="baseline">{issueLink(item.searchTask)}<Text size="small" color="color.text.subtle">gathers these records for every request that needs them.</Text></Inline> : (
                 <Inline space="space.100" alignBlock="center">
                   <Button iconBefore="search" onClick={onCreateTask} isDisabled={busy}>Create search task</Button>
                   <Text size="small" color="color.text.subtle">Shared by every open request for these records.</Text>
@@ -395,7 +395,7 @@ function SearchTask({ data, reload }) {
           {pending.length
             ? <Button appearance="primary" shouldFitContainer onClick={() => setOpen(true)}>{`Release to ${pending.length} request${pending.length === 1 ? '' : 's'}`}</Button>
             : <Text color="color.text.success">Every request has these records.</Text>}
-          {data.page ? <Inline space="space.050"><Text size="small">Published:</Text><Link href={data.page.url} openNewTab>{data.page.title}</Link></Inline> : null}
+          {data.page ? <Inline space="space.050" alignBlock="baseline"><Text>Published:</Text><Link href={data.page.url} openNewTab>{data.page.title}</Link></Inline> : null}
         </Stack>
       </Box>
       <Stack space="space.100">
@@ -403,7 +403,7 @@ function SearchTask({ data, reload }) {
         {data.waiting.map((w) => (
           <Inline key={w.issueKey} spread="space-between" alignBlock="center">
             <Stack space="space.0">
-              <Inline space="space.050">{issueLink(w.issueKey)}<Text size="small" color="color.text.subtle">{`item ${w.n}`}</Text></Inline>
+              <Inline space="space.050" alignBlock="baseline">{issueLink(w.issueKey)}<Text size="small" color="color.text.subtle">{`item ${w.n}`}</Text></Inline>
               <Text size="small" color="color.text.subtlest">{w.dueLabel}</Text>
             </Stack>
             <Box>{w.released ? <Lozenge appearance="success">Released</Lozenge> : w.closed ? <Lozenge>Closed</Lozenge> : <Lozenge appearance={w.tone}>{w.daysLabel || 'Open'}</Lozenge>}</Box>

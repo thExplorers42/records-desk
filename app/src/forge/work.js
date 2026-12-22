@@ -7,7 +7,7 @@ import { ruleFor, getJurisdiction } from '../core/jurisdictions.js';
 import { replyFor } from '../core/prepare.js';
 import { extensionNotice, releaseNotice, toText } from '../core/letters.js';
 import { clarificationQuestion, OUTCOMES } from '../core/outcomes.js';
-import { sameRecordsGroup, earliestDue } from '../core/state.js';
+import { sameRecordsGroup, searchChoice, earliestDue } from '../core/state.js';
 import { askPeriod } from '../core/coverage.js';
 import { anchorTitle } from '../core/similarity.js';
 import { fingerprint } from '../core/text.js';
@@ -245,6 +245,15 @@ export async function sendExtension(issueKey, { reason, until, text } = {}, acco
 }
 
 // ---- Shared searches -----------------------------------------------------------------------------------------
+
+/** What createSearchTask would do for a request, without doing it (the Rovo action shows this first). */
+export async function planSearch(issueKey, n) {
+  const { state } = await load(issueKey);
+  if (!state?.asks) return { message: 'This request has not been prepared yet.' };
+  const requests = await openRequests(await enabledProjects());
+  const others = requests.filter((r) => r.issueKey !== issueKey).map((r) => ({ issueKey: r.issueKey, state: r.state }));
+  return searchChoice(issueKey, state, [{ issueKey, state }, ...others], n);
+}
 
 export async function createSearchTask(issueKey, askId) {
   const { issue, settings, state } = await load(issueKey);
